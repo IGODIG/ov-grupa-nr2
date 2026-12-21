@@ -52,9 +52,9 @@
       <div class="section-head"><h2>Calendar</h2><span class="subtle">2027</span></div>
       <div class="panel">
         <div class="monthbar"><button id="prev" aria-label="Luna precedentă">‹</button><strong id="monthTitle">Ianuarie 2027</strong><button id="next" aria-label="Luna următoare">›</button></div>
-        <div id="calendarGrid" class="calendar" style="margin-top:12px"></div>
+        <div id="calendarGrid" class="calendar" style="margin-top:12px"></div><div id="selectedDate" class="notice" style="margin-top:14px">Selectează o zi pentru a vedea detaliile activităților.</div>
       </div>
-      <div class="panel"><h3 style="font-size:15px;margin:0 0 8px">Evenimente recurente</h3><div class="event"><div class="datebox"><b>1</b><small>Lunar</small></div><div><strong>Broadcasting</strong><p>Prima zi de luni a fiecărei luni. Data exactă se calculează automat.</p></div></div></div>
+      <div class="panel"><h3 style="font-size:15px;margin:0 0 8px">Evenimente recurente</h3><div class="event"><div class="datebox"><b>1</b><small>Lunar</small></div><div><strong>Broadcasting</strong><p>În prima zi de luni a fiecărei luni.</p></div></div></div>
       <div class="notice">Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate. Nu sunt stabilite date în această versiune.</div>
     </section>
     <section id="relax" class="view">
@@ -87,7 +87,8 @@
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
   let shown=new Date(2027,0,1); const names=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
   function firstMonday(y,m){const d=new Date(y,m,1);return 1+((8-d.getDay())%7);}
-  function renderCalendar(){const y=shown.getFullYear(),m=shown.getMonth();document.getElementById('monthTitle').textContent=names[m]+' '+y;const g=document.getElementById('calendarGrid');g.innerHTML='';['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';g.append(e)}const count=new Date(y,m+1,0).getDate();for(let d=1;d<=count;d++){const e=document.createElement('button');e.className='day'+(d===firstMonday(y,m)?' marked':'');e.textContent=d;e.title=d===firstMonday(y,m)?'Broadcasting':'';g.append(e)}}
+  function renderCalendar(){const y=shown.getFullYear(),m=shown.getMonth();document.getElementById('monthTitle').textContent=names[m]+' '+y;const g=document.getElementById('calendarGrid');g.innerHTML='';['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';g.append(e)}const count=new Date(y,m+1,0).getDate();for(let d=1;d<=count;d++){const e=document.createElement('button');const isBroadcasting=d===firstMonday(y,m);e.className='day'+(isBroadcasting?' marked':'');e.textContent=d;e.title=isBroadcasting?'Broadcasting':'';e.setAttribute('aria-label',d+' '+names[m]+(isBroadcasting?', Broadcasting':''));e.onclick=()=>showDay(y,m,d);g.append(e)}showDay(y,m,firstMonday(y,m))}
+  function showDay(y,m,d){const date=new Date(y,m,d);const weekday=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'][date.getDay()];const isBroadcasting=d===firstMonday(y,m);document.getElementById('selectedDate').textContent=weekday+', '+d+' '+names[m].toLowerCase()+' '+y+(isBroadcasting?' · Broadcasting lunar':' · Nu sunt activități confirmate pentru această zi.');}
   document.getElementById('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);renderCalendar()};document.getElementById('next').onclick=()=>{shown.setMonth(shown.getMonth()+1);renderCalendar()};renderCalendar();
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
