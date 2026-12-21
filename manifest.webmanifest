@@ -1,0 +1,11 @@
+{
+  "name": "OV – Grupa Nr. 2",
+  "short_name": "OV Grupa 2",
+  "description": "Orhei Vest – Grupa Nr. 2",
+  "lang": "ro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f6",
+  "theme_color": "#f7f8f6"
+}
