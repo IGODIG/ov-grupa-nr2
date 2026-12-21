@@ -30,11 +30,31 @@
     .navinner{width:min(720px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.navbtn{border:0;background:transparent;color:#7a827e;border-radius:12px;padding:7px 3px;font-size:10px}.navbtn span{display:block;font-size:18px;margin-bottom:2px}.navbtn.active{background:#edf1ed;color:var(--navy);font-weight:700}
     footer{text-align:center;color:#8a928d;font-size:11px;padding:12px 20px 24px}
     @media(min-width:600px){header{padding:30px 28px 22px}main{padding:26px 28px}.welcome{padding:30px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  
+    .app{display:none}.app.auth-ok{display:block}
+    .auth-wrap{max-width:480px;margin:8vh auto;padding:22px}.auth-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+    .auth-card h2{margin:0 0 6px;font-size:22px}.auth-card p{color:var(--muted);font-size:14px}
+    .auth-card label{display:block;font-size:13px;font-weight:650;margin:14px 0 5px}.auth-card input{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff}
+    .auth-card button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;background:var(--navy);color:white;font-weight:700}
+    #authMsg{font-size:13px;color:#9b4d3d;min-height:20px}.accountbar{font-size:12px;color:var(--muted);margin-top:8px}.accountbar button{border:0;background:none;color:var(--navy);font-weight:700}
   </style>
 </head>
 <body>
-<div class="app">
-  <header><div class="eyebrow">Orhei Vest</div><h1>OV – Grupa Nr. 2</h1><p>Un loc pentru a păstra legătura și a ne încuraja reciproc.</p></header>
+
+<div class="auth-wrap" id="authWrap"><div class="auth-card">
+  <div class="eyebrow">OV · Orhei Vest</div><h2 id="authTitle">Bine ai venit!</h2>
+  <p id="authIntro">Autentifică-te pentru a accesa spațiul privat al grupei.</p>
+  <form id="authForm">
+    <label for="authName" id="nameLabel" hidden>Numele administratorului</label><input id="authName" autocomplete="name" placeholder="Nume și prenume" hidden>
+    <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" required placeholder="nume@email.com">
+    <label for="authPassword">Parolă</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="12" placeholder="Minimum 12 caractere">
+    <label for="setupKey" id="keyLabel" hidden>Cheia unică de configurare</label><input id="setupKey" type="password" autocomplete="off" placeholder="Cheie de configurare" hidden>
+    <button id="authSubmit" type="submit">Autentificare</button>
+  </form><div id="authMsg" role="status"></div>
+  <div class="subtle" style="font-size:11px;margin-top:12px">Accesul este destinat exclusiv membrilor grupei.</div>
+</div></div>
+<div class="app" id="mainApp">
+  <header><div class="eyebrow">Orhei Vest</div><h1>OV – Grupa Nr. 2</h1><p>Un loc pentru a păstra legătura și a ne încuraja reciproc.</p><div class="accountbar" id="accountBar"></div></header>
   <main>
     <section id="home" class="view active">
       <div class="welcome"><div class="eyebrow">Bine ați venit</div><h2>Ne bucurăm să fim în legătură!</h2><p>Aici găsim informații utile, activitățile planificate și ocazii de a petrece timp împreună.</p></div>
@@ -90,6 +110,17 @@
   function renderCalendar(){const y=shown.getFullYear(),m=shown.getMonth();document.getElementById('monthTitle').textContent=names[m]+' '+y;const g=document.getElementById('calendarGrid');g.innerHTML='';['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';g.append(e)}const count=new Date(y,m+1,0).getDate();for(let d=1;d<=count;d++){const e=document.createElement('button');const isBroadcasting=d===firstMonday(y,m);e.className='day'+(isBroadcasting?' marked':'');e.textContent=d;e.title=isBroadcasting?'Broadcasting':'';e.setAttribute('aria-label',d+' '+names[m]+(isBroadcasting?', Broadcasting':''));e.onclick=()=>showDay(y,m,d);g.append(e)}showDay(y,m,firstMonday(y,m))}
   function showDay(y,m,d){const date=new Date(y,m,d);const weekday=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'][date.getDay()];const isBroadcasting=d===firstMonday(y,m);document.getElementById('selectedDate').textContent=weekday+', '+d+' '+names[m].toLowerCase()+' '+y+(isBroadcasting?' · Broadcasting lunar':' · Nu sunt activități confirmate pentru această zi.');}
   document.getElementById('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);renderCalendar()};document.getElementById('next').onclick=()=>{shown.setMonth(shown.getMonth()+1);renderCalendar()};renderCalendar();
+  
+  const API='https://ov-grupa-nr2-api.igdigori.workers.dev';
+  const authWrap=document.getElementById('authWrap'), mainApp=document.getElementById('mainApp'), authForm=document.getElementById('authForm');
+  const authTitle=document.getElementById('authTitle'), authIntro=document.getElementById('authIntro'), authSubmit=document.getElementById('authSubmit'), authMsg=document.getElementById('authMsg');
+  let setupMode=false, currentUser=null;
+  async function api(path,opts={}){const token=sessionStorage.getItem('ov_token');const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok)throw new Error(data.error||'A apărut o eroare');return data}
+  function showSetup(){setupMode=true;authTitle.textContent='Configurare inițială';authIntro.textContent='Creează primul cont de administrator al aplicației.';document.getElementById('authName').hidden=false;document.getElementById('nameLabel').hidden=false;document.getElementById('setupKey').hidden=false;document.getElementById('keyLabel').hidden=false;authSubmit.textContent='Creează administratorul';}
+  function showLogin(){setupMode=false;authTitle.textContent='Bine ai venit!';authIntro.textContent='Autentifică-te pentru a accesa spațiul privat al grupei.';document.getElementById('authName').hidden=true;document.getElementById('nameLabel').hidden=true;document.getElementById('setupKey').hidden=true;document.getElementById('keyLabel').hidden=true;authSubmit.textContent='Autentificare';}
+  async function enterApp(user){currentUser=user;authWrap.style.display='none';mainApp.classList.add('auth-ok');document.getElementById('accountBar').textContent='Conectat: '+user.display_name+' · '+(user.role==='admin'?'Administrator':'Membru');}
+  authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':document.getElementById('setupKey').value},body:JSON.stringify({name:document.getElementById('authName').value,email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Configurarea a eșuat')});showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value})});sessionStorage.setItem('ov_token',d.token);await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
+  (async()=>{try{const d=await fetch(API+'/api/setup-status').then(r=>r.json());if(d.setupRequired)showSetup();else{const t=sessionStorage.getItem('ov_token');if(t){try{const me=await api('/api/me');await enterApp(me.user);return}catch{sessionStorage.removeItem('ov_token')}}showLogin();}}catch{showLogin();authMsg.textContent='Serverul nu este momentan disponibil. Încearcă din nou.';}})();
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
