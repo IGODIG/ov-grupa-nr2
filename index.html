@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="OV – Grupa Nr. 2 · Orhei Vest">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>OV – Grupa Nr. 2 | Orhei Vest</title>
+  <style>
+    :root{--ink:#252b2a;--muted:#6d7773;--line:#e7ebe7;--paper:#f7f8f6;--white:#fff;--navy:#344c5a;--green:#728879;--gold:#b69a62;--shadow:0 8px 28px rgba(31,45,39,.06)}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button{font:inherit;cursor:pointer}.app{max-width:720px;margin:auto;min-height:100dvh;padding-bottom:92px}
+    header{padding:24px 20px 18px;background:var(--white);border-bottom:1px solid var(--line)}
+    .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:750}
+    h1{font-size:25px;line-height:1.15;margin:7px 0 3px;letter-spacing:-.035em}header p{margin:0;color:var(--muted);font-size:14px}
+    main{padding:20px;display:grid;gap:18px}.welcome{padding:24px;border-radius:22px;background:linear-gradient(135deg,#e9eee9,#f5f4ed);box-shadow:var(--shadow)}
+    .welcome .eyebrow{color:#65786b}.welcome h2{font-size:23px;line-height:1.25;margin:9px 0}.welcome p{color:#56615b;margin:0;max-width:42ch}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.section-head h2{font-size:18px;margin:0;letter-spacing:-.02em}
+    .subtle{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .tile,.panel{background:var(--white);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+    .tile{padding:16px;text-align:left;color:var(--ink);border:1px solid var(--line);min-height:112px}.tile .symbol{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#eef2ee;color:var(--navy);font-size:18px;margin-bottom:10px}.tile strong{display:block;font-size:15px}.tile small{color:var(--muted);font-size:12px}
+    .panel{padding:17px}.event{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0;padding-bottom:0}.datebox{width:48px;flex:0 0 48px;height:54px;border-radius:12px;background:#eff2ef;display:grid;align-content:center;text-align:center}.datebox b{font-size:18px;line-height:1.1}.datebox small{font-size:10px;color:var(--muted);text-transform:uppercase}.event strong{font-size:14px}.event p{font-size:12px;color:var(--muted);margin:2px 0}
+    .view{display:none}.view.active{display:grid;gap:16px}.back{border:0;background:none;color:var(--navy);padding:0;font-weight:650;text-align:left}
+    .monthbar{display:flex;align-items:center;justify-content:space-between}.monthbar button,.action{border:1px solid var(--line);background:white;border-radius:11px;padding:9px 12px;color:var(--ink)}.monthbar strong{font-size:16px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calendar span{font-size:11px;text-align:center;color:var(--muted);padding:6px 0}.day{border:1px solid transparent;background:white;border-radius:10px;min-height:42px;color:var(--ink)}.day.today{border-color:var(--gold)}.day.marked:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--green);margin:2px auto 0}.day.empty{background:transparent}
+    .food{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 12px;border-radius:99px;background:#eff2ef;color:#4e6256;font-size:13px}
+    .notice{padding:13px 15px;border-left:3px solid var(--gold);background:#f6f2e9;border-radius:0 12px 12px 0;color:#62583f;font-size:13px}
+    nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+    .navinner{width:min(720px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.navbtn{border:0;background:transparent;color:#7a827e;border-radius:12px;padding:7px 3px;font-size:10px}.navbtn span{display:block;font-size:18px;margin-bottom:2px}.navbtn.active{background:#edf1ed;color:var(--navy);font-weight:700}
+    footer{text-align:center;color:#8a928d;font-size:11px;padding:12px 20px 24px}
+    @media(min-width:600px){header{padding:30px 28px 22px}main{padding:26px 28px}.welcome{padding:30px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="eyebrow">Orhei Vest</div><h1>OV – Grupa Nr. 2</h1><p>Un loc pentru a păstra legătura și a ne încuraja reciproc.</p></header>
+  <main>
+    <section id="home" class="view active">
+      <div class="welcome"><div class="eyebrow">Bine ați venit</div><h2>Ne bucurăm să fim în legătură!</h2><p>Aici găsim informații utile, activitățile planificate și ocazii de a petrece timp împreună.</p></div>
+      <div class="section-head"><h2>Acces rapid</h2><span class="subtle">Alege o secțiune</span></div>
+      <div class="grid">
+        <button class="tile" data-go="calendar"><span class="symbol">▦</span><strong>Calendar</strong><small>Program și activități</small></button>
+        <button class="tile" data-go="relax"><span class="symbol">♡</span><strong>Destindere cu grupa</strong><small>Momente petrecute împreună</small></button>
+        <button class="tile" data-go="members"><span class="symbol">♧</span><strong>Membrii grupei</strong><small>Să ne cunoaștem mai bine</small></button>
+        <button class="tile" data-go="info"><span class="symbol">i</span><strong>Informații utile</strong><small>Detalii pentru grupă</small></button>
+      </div>
+      <div class="section-head"><h2>Următoarea activitate</h2><span class="subtle">Calendar</span></div>
+      <div class="panel"><div class="event"><div class="datebox"><b>—</b><small>Data</small></div><div><strong>Activitățile vor apărea aici</strong><p>Calendarul va fi completat cu datele confirmate.</p></div></div></div>
+    </section>
+    <section id="calendar" class="view">
+      <div class="section-head"><h2>Calendar</h2><span class="subtle">2027</span></div>
+      <div class="panel">
+        <div class="monthbar"><button id="prev" aria-label="Luna precedentă">‹</button><strong id="monthTitle">Ianuarie 2027</strong><button id="next" aria-label="Luna următoare">›</button></div>
+        <div id="calendarGrid" class="calendar" style="margin-top:12px"></div>
+      </div>
+      <div class="panel"><h3 style="font-size:15px;margin:0 0 8px">Evenimente recurente</h3><div class="event"><div class="datebox"><b>1</b><small>Lunar</small></div><div><strong>Broadcasting</strong><p>Prima zi de luni a fiecărei luni. Data exactă se calculează automat.</p></div></div></div>
+      <div class="notice">Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate. Nu sunt stabilite date în această versiune.</div>
+    </section>
+    <section id="relax" class="view">
+      <div><h2 style="margin:0 0 5px">Destindere cu grupa</h2><p class="subtle" style="margin:0">Ocazii simple de a petrece timp împreună.</p></div>
+      <div class="panel"><div class="eyebrow">Întâlnire lunară</div><h3 style="margin:7px 0">Următoarea destindere</h3><p class="subtle">Data, ora și gazda vor fi completate după confirmare.</p></div>
+      <div class="panel"><strong style="font-size:14px">Formate de mâncare</strong><div class="food" style="margin-top:12px"><span class="chip">Pizza</span><span class="chip">Burger</span><span class="chip">Sushi</span><span class="chip">Desert</span></div></div>
+    </section>
+    <section id="members" class="view">
+      <div><h2 style="margin:0 0 5px">Membrii grupei</h2><p class="subtle" style="margin:0">Un spațiu pentru a ne cunoaște mai bine.</p></div>
+      <div class="notice">Directorul membrilor va fi activat doar după configurarea accesului privat. Datele personale nu vor fi publicate în acest repository.</div>
+      <div class="panel"><strong>Profiluri de membri</strong><p class="subtle">Numele, fotografiile și datele de contact vor putea fi adăugate într-un spațiu securizat, cu acordul persoanelor.</p></div>
+    </section>
+    <section id="info" class="view">
+      <h2 style="margin:0">Informații utile</h2>
+      <div class="panel"><strong>Curățenie la sala Regatului</strong><p class="subtle">Sesiuni: miercuri la 18:30 și sâmbătă la 18:00, în săptămânile repartizate grupei. Datele exacte vor fi adăugate din programul primit.</p></div>
+      <div class="panel"><strong>Despre aplicație</strong><p class="subtle">OV înseamnă Orhei Vest. Aplicația este concepută pentru telefon și poate fi instalată pe ecranul principal după publicare.</p></div>
+    </section>
+  </main>
+  <footer>OV – Grupa Nr. 2 · Orhei Vest</footer>
+  <nav><div class="navinner">
+    <button class="navbtn active" data-go="home"><span>⌂</span>Acasă</button>
+    <button class="navbtn" data-go="calendar"><span>▦</span>Calendar</button>
+    <button class="navbtn" data-go="relax"><span>♡</span>Destindere</button>
+    <button class="navbtn" data-go="members"><span>♧</span>Membrii</button>
+  </div></nav>
+</div>
+<script>
+  const views=[...document.querySelectorAll('.view')], nav=[...document.querySelectorAll('.navbtn')];
+  function go(id){views.forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(n=>n.classList.toggle('active',n.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});}
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+  let shown=new Date(2027,0,1); const names=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+  function firstMonday(y,m){const d=new Date(y,m,1);return 1+((8-d.getDay())%7);}
+  function renderCalendar(){const y=shown.getFullYear(),m=shown.getMonth();document.getElementById('monthTitle').textContent=names[m]+' '+y;const g=document.getElementById('calendarGrid');g.innerHTML='';['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';g.append(e)}const count=new Date(y,m+1,0).getDate();for(let d=1;d<=count;d++){const e=document.createElement('button');e.className='day'+(d===firstMonday(y,m)?' marked':'');e.textContent=d;e.title=d===firstMonday(y,m)?'Broadcasting':'';g.append(e)}}
+  document.getElementById('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);renderCalendar()};document.getElementById('next').onclick=()=>{shown.setMonth(shown.getMonth()+1);renderCalendar()};renderCalendar();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
