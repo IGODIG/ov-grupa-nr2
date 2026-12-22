@@ -37,6 +37,48 @@
     .auth-card label{display:block;font-size:13px;font-weight:650;margin:14px 0 5px}.auth-card input{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff}
     .auth-card button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;background:var(--navy);color:white;font-weight:700}
     #authMsg{font-size:13px;color:#9b4d3d;min-height:20px}.accountbar{font-size:12px;color:var(--muted);margin-top:8px}.accountbar button{border:0;background:none;color:var(--navy);font-weight:700}
+  
+    /* OV visual refresh — clean editorial layout inspired by jw.org's clarity */
+    :root{--ink:#252b2a;--muted:#68716e;--line:#e8e9e6;--paper:#f8f8f6;--white:#fff;--navy:#344b59;--green:#758779;--gold:#b69a62;--shadow:0 5px 20px rgba(35,45,40,.045)}
+    body{background:#f8f8f6;color:var(--ink);font-family:Arial,Helvetica,sans-serif;letter-spacing:-.012em}
+    .app{max-width:760px;padding-bottom:88px}
+    header{padding:22px 22px 19px;background:#fff;border-bottom:1px solid #e8e9e6}
+    .eyebrow{font-size:10px;letter-spacing:.13em;color:#6e806f;font-weight:700}
+    h1{font-size:23px;font-weight:700;letter-spacing:-.045em;margin:5px 0 4px;color:#252b2a}
+    header p{font-size:13px;color:#66716d}
+    main{padding:18px 18px 24px;gap:22px}
+    .welcome{position:relative;overflow:hidden;padding:27px 23px;border-radius:5px;background:#f0f1ed;box-shadow:none;border-left:4px solid #b5a078}
+    .welcome .eyebrow{color:#657769}
+    .welcome h2{font-size:25px;line-height:1.22;letter-spacing:-.04em;color:#252b2a;margin:10px 0 9px;max-width:19ch}
+    .welcome p{font-size:14px;line-height:1.65;color:#58625e;max-width:42ch}
+    .section-head{padding-bottom:8px;border-bottom:1px solid #e4e6e2}
+    .section-head h2{font-size:18px;font-weight:700;letter-spacing:-.025em}
+    .subtle{color:#707976}
+    .grid{gap:10px}
+    .tile,.panel{border-radius:5px;box-shadow:none;border:1px solid #e5e7e3;background:#fff}
+    .tile{padding:16px 14px;min-height:118px;transition:background .15s,border-color .15s}
+    .tile:active{background:#f2f4f1}
+    .tile .symbol{width:34px;height:34px;border-radius:50%;background:#eef1ed;color:#405a4b;font-size:17px}
+    .tile strong{font-size:14px;font-weight:700}
+    .tile small{font-size:12px;line-height:1.45;color:#707976}
+    .panel{padding:16px}
+    .event{gap:12px}
+    .datebox{border-radius:4px;background:#f0f2ef;color:#344b59}
+    .monthbar button,.action{border-radius:4px;background:#fff}
+    .day{border-radius:4px}
+    .day.today{border:1px solid #a98e59}
+    .day.marked:after{background:#6f826f}
+    .notice{border-left:3px solid #b69a62;border-radius:0;background:#f4f2eb;color:#5e594c}
+    .chip{border-radius:3px;background:#eef1ed;color:#4b5e50}
+    nav{background:rgba(255,255,255,.98);border-top:1px solid #e4e6e2;box-shadow:0 -4px 18px rgba(25,35,30,.035);padding-top:7px}
+    .navinner{max-width:760px;gap:2px}
+    .navbtn{border-radius:4px;padding:7px 3px 6px;color:#6d7772;font-size:10px}
+    .navbtn span{font-size:19px;margin-bottom:3px}
+    .navbtn.active{background:#f0f2ef;color:#344b59}
+    footer{padding-bottom:18px}
+    @media(min-width:600px){header{padding:27px 30px 21px}main{padding:25px 30px 30px}.welcome{padding:34px 30px}.welcome h2{font-size:29px}}
+    @media(max-width:380px){main{padding:15px 14px 22px}.welcome{padding:22px 18px}.welcome h2{font-size:22px}.tile{padding:13px 11px}}
+
   </style>
 </head>
 <body>
@@ -54,10 +96,10 @@
   <div class="subtle" style="font-size:11px;margin-top:12px">Accesul este destinat exclusiv membrilor grupei.</div>
 </div></div>
 <div class="app" id="mainApp">
-  <header><div class="eyebrow">Orhei Vest</div><h1>OV – Grupa Nr. 2</h1><p>Un loc pentru a păstra legătura și a ne încuraja reciproc.</p><div class="accountbar" id="accountBar"></div></header>
+  <header><div class="eyebrow">ORHEI VEST</div><h1>OV – Grupa Nr. 2</h1><p>Un loc pentru a păstra legătura și a ne încuraja reciproc.</p><div class="accountbar" id="accountBar"></div></header>
   <main>
     <section id="home" class="view active">
-      <div class="welcome"><div class="eyebrow">Bine ați venit</div><h2>Ne bucurăm să fim în legătură!</h2><p>Aici găsim informații utile, activitățile planificate și ocazii de a petrece timp împreună.</p></div>
+      <div class="welcome"><div class="eyebrow">BINE AȚI VENIT</div><h2>Ne bucurăm să fim în legătură!</h2><p>Aici găsim informații utile, activitățile planificate și ocazii de a petrece timp împreună.</p></div>
       <div class="section-head"><h2>Acces rapid</h2><span class="subtle">Alege o secțiune</span></div>
       <div class="grid">
         <button class="tile" data-go="calendar"><span class="symbol">▦</span><strong>Calendar</strong><small>Program și activități</small></button>
