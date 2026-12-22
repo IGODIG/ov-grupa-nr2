@@ -1,4 +1,4 @@
-const CACHE = "ov-grupa-nr2-v4";
+const CACHE = "ov-grupa-nr2-v5";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
@@ -15,16 +15,47 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+// Push payloads must contain only non-sensitive event information.
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch { payload = { title: "OV – Grupa Nr. 2", body: event.data ? event.data.text() : "Ai o notificare nouă." }; }
+
+  const title = payload.title || "OV – Grupa Nr. 2";
+  const options = {
+    body: payload.body || "Există o noutate pentru grupă.",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/badge-72.png",
+    tag: payload.tag || "ov-grupa-notification",
+    renotify: Boolean(payload.renotify),
+    data: { url: payload.url || "./" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./", self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client && client.url !== target) await client.navigate(target);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
+});
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
   if (request.method !== "GET") return;
-
-  // Never cache API responses or requests to another origin.
   if (url.origin !== self.location.origin || url.pathname.includes("/api/")) return;
 
-  // Always check the network first for the app shell so deployments are not hidden by stale cache.
   if (request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/ov-grupa-nr2/") {
     event.respondWith(
       fetch(request).then(response => {
