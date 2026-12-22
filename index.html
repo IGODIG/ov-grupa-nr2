@@ -139,6 +139,40 @@ button:disabled{opacity:.6;cursor:wait}
  .admin-two{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* OV interactive page layer */
+.page-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.page-tools input,.page-tools select{min-height:42px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fffdf9;color:var(--ink);min-width:0;flex:1}
+.pill-btn{border:1px solid var(--line);border-radius:99px;background:#fffdf9;color:var(--muted);padding:8px 12px;font-size:12px;font-weight:700}
+.pill-btn.active{background:#f3e7dd;color:#985f4b;border-color:#e7d1c1}
+.event-type-tag{display:inline-flex;padding:4px 8px;border-radius:99px;background:#f4e8df;color:#915d49;font-size:10px;font-weight:800;margin-bottom:4px}
+.event-type-tag[data-type="vizita"]{background:#eaf0e9;color:#607c64}
+.event-type-tag[data-type="destindere"]{background:#f2eaf2;color:#80648a}
+.event-type-tag[data-type="broadcasting"]{background:#f5eddd;color:#967344}
+.event-type-tag[data-type="curatenie"]{background:#e9eef2;color:#61798b}
+.event-type-tag[data-type="predicare"]{background:#f5e9e2;color:#a15f4b}
+.empty-state{padding:22px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.day.has-event{position:relative;background:#f3e7dd;border-color:#e5cbb9;color:#8d5845;font-weight:800}
+.day.has-event:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:#a96852;margin:2px auto 0}
+.day.selected{box-shadow:inset 0 0 0 2px #a96852;background:#f8eee7}
+.event-card{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.event-card:last-child{border:0}
+.event-card-main{min-width:0;flex:1}
+.event-card-main strong{display:block;font-size:14px;line-height:1.35}
+.event-card-main p{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.5}
+.event-card-actions{display:flex;gap:6px;align-items:center}
+.small-action{border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:7px 9px;color:#8e5d49;font-size:11px;font-weight:700}
+.info-accordion{border:1px solid var(--line);border-radius:15px;background:#fffdf9;overflow:hidden}
+.info-accordion+.info-accordion{margin-top:9px}
+.info-accordion summary{cursor:pointer;list-style:none;padding:15px 16px;font-weight:750;font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.info-accordion summary::-webkit-details-marker{display:none}
+.info-accordion summary:after{content:"+";color:var(--terracotta);font-size:20px;line-height:1}
+.info-accordion[open] summary:after{content:"−"}
+.info-accordion .accordion-body{padding:0 16px 15px;color:var(--muted);font-size:13px;line-height:1.6}
+.profile-search{width:100%;min-height:45px;border:1px solid var(--line);border-radius:13px;padding:10px 13px;background:#fffdf9;color:var(--ink)}
+.support-private{border:1px solid #e8d8cd;background:#f8eee7;border-radius:17px;padding:15px;color:#725445;font-size:13px;line-height:1.6}
+@media(min-width:600px){.page-tools input,.page-tools select{flex:initial;min-width:190px}}
+
 </style>
 </head>
 <body>
@@ -272,6 +306,133 @@ button:disabled{opacity:.6;cursor:wait}
 
     authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':document.getElementById('setupKey').value},body:JSON.stringify({name:document.getElementById('authName').value,email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value})});sessionStorage.setItem('ov_token',d.token);await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
   (async()=>{try{const d=await fetch(API+'/api/setup-status').then(r=>r.json());if(d.setupRequired)showSetup();else{const t=sessionStorage.getItem('ov_token');if(t){try{const me=await api('/api/me');await enterApp(me.user);return}catch{sessionStorage.removeItem('ov_token')}}showLogin();}}catch{showLogin();authMsg.textContent='Serverul nu este momentan disponibil. Încearcă din nou.';}})();
+
+  // Interactive enhancements: event data remains in Cloudflare; the UI only renders authenticated API results.
+  let ovEvents=[];
+  let selectedCalendarDate='';
+  let calendarFilter='all';
+  const typeLabels={vizita:'Vizită',destindere:'Destindere',broadcasting:'Broadcasting',curatenie:'Curățenie la Sala Regatului',predicare:'Predicarea în grup',altele:'Altele'};
+  const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const parseLocalDate=s=>s?new Date(s+'T12:00:00'):null;
+  const dateLong=s=>{const d=parseLocalDate(s);return d?d.toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Data neprecizată'};
+  const eventTime=e=>e.event_time?String(e.event_time).slice(0,5):'Ora neprecizată';
+  const eventType=e=>e.event_type||'altele';
+  const safeDateSort=(a,b)=>(a.event_date||'9999').localeCompare(b.event_date||'9999')||(a.event_time||'').localeCompare(b.event_time||'');
+  function tagFor(e){const t=eventType(e);return '<span class="event-type-tag" data-type="'+safeText(t)+'">'+safeText(typeLabels[t]||'Altele')+'</span>'}
+  function eventCard(e,withCalendar=true){
+    const meta=[dateLong(e.event_date),eventTime(e),e.location].filter(Boolean).join(' · ');
+    return '<article class="event-card"><div class="datebox"><b>'+(e.event_date?String(parseLocalDate(e.event_date).getDate()):'—')+'</b><small>'+(e.event_date?parseLocalDate(e.event_date).toLocaleDateString('ro-RO',{month:'short'}):'data')+'</small></div><div class="event-card-main">'+tagFor(e)+'<strong>'+safeText(e.title)+'</strong><p>'+safeText(meta)+'</p>'+(e.description?'<p>'+safeText(e.description)+'</p>':'')+'</div>'+(withCalendar?'<div class="event-card-actions"><button class="small-action" type="button" data-ics="'+safeText(e.id||'')+'">Adaugă în calendar</button></div>':'')+'</article>';
+  }
+  function renderHomeEvents(){
+    const host=document.getElementById('homeUpcoming'); if(!host)return;
+    const upcoming=ovEvents.filter(e=>e.event_date&&e.event_date>=isoToday()).sort(safeDateSort).slice(0,3);
+    host.innerHTML=upcoming.length?upcoming.map(e=>eventCard(e,false)).join(''):'<div class="empty-state">Nu sunt activități viitoare publicate momentan.<br>Evenimentele confirmate vor apărea automat aici.</div>';
+  }
+  function renderSelectedDay(y,m,d){
+    const date=new Date(y,m,d), iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    selectedCalendarDate=iso;
+    const found=ovEvents.filter(e=>e.event_date===iso).sort(safeDateSort);
+    const broadcasting=d===firstMonday(y,m);
+    const box=document.getElementById('selectedDate');
+    box.innerHTML='<strong style="display:block;text-transform:capitalize;margin-bottom:8px">'+safeText(dateLong(iso))+'</strong>'+
+      (found.length?found.map(e=>'<div style="padding:9px 0;border-top:1px solid rgba(169,104,82,.15)">'+tagFor(e)+'<strong style="display:block">'+safeText(e.title)+'</strong><span>'+safeText([eventTime(e),e.location].filter(Boolean).join(' · '))+'</span>'+(e.description?'<p style="margin:4px 0 0">'+safeText(e.description)+'</p>':'')+'</div>').join(''):'')+
+      (broadcasting?'<div style="padding:9px 0;border-top:1px solid rgba(169,104,82,.15)"><span class="event-type-tag" data-type="broadcasting">Broadcasting</span><strong style="display:block">Broadcasting lunar</strong><span>Prima zi de luni a lunii</span></div>':'')+
+      (!found.length&&!broadcasting?'<span class="subtle">Nu sunt activități confirmate pentru această zi.</span>':'');
+    document.querySelectorAll('#calendarGrid .day').forEach(b=>b.classList.toggle('selected',b.dataset.iso===iso));
+  }
+  function renderEnhancedCalendar(){
+    const y=shown.getFullYear(),m=shown.getMonth(),g=document.getElementById('calendarGrid');
+    document.getElementById('monthTitle').textContent=names[m]+' '+y;g.innerHTML='';
+    ['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});
+    const offset=(new Date(y,m,1).getDay()+6)%7;
+    for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';g.append(e)}
+    const count=new Date(y,m+1,0).getDate();
+    for(let d=1;d<=count;d++){
+      const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const b=document.createElement('button');b.type='button';b.className='day';
+      if(ovEvents.some(e=>e.event_date===iso)||d===firstMonday(y,m))b.classList.add('has-event');
+      if(iso===isoToday())b.classList.add('today');
+      b.textContent=d;b.dataset.iso=iso;b.setAttribute('aria-label',dateLong(iso));
+      b.onclick=()=>renderSelectedDay(y,m,d);g.append(b);
+    }
+    renderSelectedDay(y,m,Math.min(parseInt((selectedCalendarDate||'').slice(-2),10)||firstMonday(y,m),count));
+  }
+  function renderEnhancedEventList(){
+    const host=document.getElementById('eventsList');
+    const filtered=ovEvents.filter(e=>calendarFilter==='all'||eventType(e)===calendarFilter).sort(safeDateSort);
+    if(!filtered.length){host.innerHTML='<div class="empty-state">Nu există evenimente pentru filtrul selectat.</div>';return}
+    host.innerHTML=filtered.map(e=>eventCard(e,true)).join('');
+  }
+  async function enhancedLoadEvents(){
+    const host=document.getElementById('eventsList');host.textContent='Se încarcă…';
+    try{
+      const d=await api('/api/events');ovEvents=Array.isArray(d.events)?d.events:(Array.isArray(d)?d:[]);
+      renderEnhancedCalendar();renderEnhancedEventList();renderHomeEvents();renderRelaxPage();
+    }catch(e){host.textContent='Nu am putut încărca evenimentele: '+e.message;ovEvents=[];renderHomeEvents()}
+  }
+  loadEvents=enhancedLoadEvents;
+  function renderRelaxPage(){
+    const host=document.getElementById('relaxEvents');if(!host)return;
+    const items=ovEvents.filter(e=>eventType(e)==='destindere').sort(safeDateSort);
+    const upcoming=items.filter(e=>e.event_date>=isoToday());
+    host.innerHTML=upcoming.length?upcoming.slice(0,2).map(e=>eventCard(e,false)).join(''):'<div class="empty-state">Întâlnirile confirmate vor apărea aici. Formatul poate fi Pizza, Burger, Sushi sau Desert.</div>';
+    const history=document.getElementById('relaxHistory');
+    if(history)history.innerHTML=items.filter(e=>e.event_date<isoToday()).sort((a,b)=>safeDateSort(b,a)).slice(0,5).map(e=>eventCard(e,false)).join('')||'<div class="empty-state">Istoricul va apărea după desfășurarea primelor activități înregistrate.</div>';
+  }
+  function downloadICS(id){
+    const e=ovEvents.find(x=>String(x.id||'')===String(id));if(!e||!e.event_date)return;
+    const compact=s=>s.replace(/[-:]/g,'');
+    const start=e.event_date.replace(/-/g,'')+(e.event_time?('T'+e.event_time.replace(':','')+'00'):'T090000');
+    const end=e.event_date.replace(/-/g,'')+(e.event_time?('T'+String((parseInt(e.event_time.slice(0,2),10)+1)%24).padStart(2,'0')+e.event_time.slice(3,5)+'00'):'T100000');
+    const esc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OV Grupa Nr 2//RO','BEGIN:VEVENT','UID:'+esc(e.id||Date.now())+'@ov-grupa-nr2','DTSTART;TZID=Europe/Chisinau:'+start,'DTEND;TZID=Europe/Chisinau:'+end,'SUMMARY:'+esc(e.title),'DESCRIPTION:'+esc(e.description),'LOCATION:'+esc(e.location),'END:VEVENT','END:VCALENDAR'];
+    const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='ov-eveniment-'+e.event_date+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ics]');if(b)downloadICS(b.dataset.ics)});
+  document.getElementById('eventsList').insertAdjacentHTML('beforebegin','<div class="page-tools" style="margin:10px 0 4px"><select id="eventFilter" aria-label="Filtrează evenimentele"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select><button class="pill-btn active" id="showAllEvents" type="button">Toate</button></div>');
+  document.getElementById('eventFilter').addEventListener('change',e=>{calendarFilter=e.target.value;renderEnhancedEventList()});
+  document.getElementById('showAllEvents').addEventListener('click',()=>{calendarFilter='all';document.getElementById('eventFilter').value='all';renderEnhancedEventList()});
+  // Home: replace the static placeholder with the next real events from the API.
+  const homePanel=document.querySelector('#home .panel');
+  if(homePanel){homePanel.innerHTML='<div id="homeUpcoming"><div class="empty-state">Evenimentele confirmate vor apărea aici.</div></div><button class="small-action" type="button" data-go="calendar" style="margin-top:12px">Deschide calendarul →</button>'}
+  // Calendar: make its event list a true searchable/filterable list and provide calendar view controls.
+  const calendarPanel=document.querySelector('#calendar .panel:last-of-type');
+  if(calendarPanel){const h=calendarPanel.querySelector('.section-head');if(h){const label=h.querySelector('h3');if(label)label.textContent='Lista activităților';}}
+  // Social page: show scheduled events and history, while keeping the confirmed food formats.
+  const relaxPanels=document.querySelectorAll('#relax .panel');
+  if(relaxPanels[0])relaxPanels[0].innerHTML='<div class="eyebrow">ÎNTÂLNIRI PLANIFICATE</div><h3 style="margin:7px 0">Următoarea destindere</h3><div id="relaxEvents"><div class="empty-state">Activitățile confirmate vor apărea aici.</div></div>';
+  if(relaxPanels[1])relaxPanels[1].insertAdjacentHTML('afterend','<div class="panel"><strong style="font-size:14px">Activități anterioare</strong><div id="relaxHistory" style="margin-top:8px"><div class="empty-state">Istoricul va apărea aici.</div></div></div>');
+  // Members: client-side search over the authenticated group list.
+  const memberHead=document.querySelector('#members .section-head');
+  if(memberHead)memberHead.insertAdjacentHTML('afterend','<input id="memberSearch" class="profile-search" type="search" placeholder="Caută un membru după nume…" aria-label="Caută membru">');
+  document.getElementById('memberSearch')?.addEventListener('input',e=>{
+    const q=e.target.value.trim().toLocaleLowerCase('ro');document.querySelectorAll('#group2Members .member-item').forEach(row=>{row.hidden=!row.textContent.toLocaleLowerCase('ro').includes(q)});
+  });
+  // Useful information: expandable sections, with only confirmed schedule details.
+  const info=document.getElementById('info');
+  if(info){
+    info.innerHTML='<div><div class="eyebrow">GHIDUL GRUPEI</div><h2 style="margin:5px 0">Informații utile</h2><p class="subtle" style="margin:0">Detalii practice, într-un singur loc.</p></div>'+
+      '<details class="info-accordion" open><summary>Curățenie la sala Regatului</summary><div class="accordion-body">Sesiunile sunt miercuri la 18:30, după întrunire, și sâmbătă la 18:00, în săptămânile repartizate grupei. Datele și repartizarea exactă vor fi publicate după confirmarea programului.</div></details>'+
+      '<details class="info-accordion"><summary>Calendar și activități</summary><div class="accordion-body">Evenimentele confirmate sunt publicate în Calendar. Poți filtra activitățile după categorie și adăuga un eveniment în calendarul telefonului.</div></details>'+
+      '<details class="info-accordion"><summary>Destindere cu grupa</summary><div class="accordion-body">Întâlnirile sunt planificate lunar. Data, ora și gazda se afișează doar după confirmare. Formatele de mâncare stabilite sunt Pizza, Burger, Sushi și Desert.</div></details>'+
+      '<details class="info-accordion"><summary>Despre OV</summary><div class="accordion-body">OV înseamnă Orhei Vest. Aplicația este un spațiu privat pentru membrii grupei, optimizat pentru telefon.</div></details>'+
+      '<div class="notice">Pentru a evita informațiile greșite, nu afișăm date de curățenie, contacte sau repartizări care nu au fost confirmate.</div>';
+  }
+  // Private support area is visible only to administrators. The current API supports secure reading only.
+  if(currentUser&&currentUser.role==='admin'){
+    const section=document.createElement('section');section.id='support';section.className='view';
+    section.innerHTML='<div><div class="eyebrow">DOAR ADMINISTRATORI</div><h2 style="margin:5px 0">Grijă și sprijin</h2><p class="subtle">Note private pentru urmărirea sprijinului oferit membrilor.</p></div><div class="support-private"><strong>Confidențialitate</strong><br>Acest spațiu este destinat exclusiv administratorilor. Înregistrează doar informații strict necesare și numai cu acordul persoanei. Nu include detalii sensibile care nu sunt necesare.</div><div class="panel"><strong>Note existente</strong><div id="supportNotes" class="empty-state">Se încarcă…</div></div>';
+    document.querySelector('main').appendChild(section);
+    try{const d=await api('/api/support-notes');const notes=Array.isArray(d.notes)?d.notes:[];document.getElementById('supportNotes').innerHTML=notes.length?notes.map(n=>'<div class="event-row"><strong>'+safeText(n.member_name||n.display_name||'Membru')+'</strong><p class="subtle">'+safeText(n.note)+'</p><small>'+safeText(n.created_at||'')+'</small></div>').join(''):'Nu există note salvate.';}catch(e){document.getElementById('supportNotes').textContent='Notele nu au putut fi încărcate.';}
+    const navInner=document.querySelector('.navinner');
+    if(navInner){const b=document.createElement('button');b.className='navbtn';b.dataset.go='support';b.innerHTML='<span class="nav-icon">♡</span>Sprijin';navInner.appendChild(b);b.addEventListener('click',()=>go('support'));}
+  }
+  // Add direct navigation to Info from the existing Home tile, without changing the four main tabs.
+  document.querySelectorAll('[data-go]').forEach(b=>{if(!b.dataset.boundGo){b.dataset.boundGo='1';b.addEventListener('click',()=>go(b.dataset.go))}});
+  // Refresh the calendar after loading events and use the richer event renderer for subsequent refreshes.
+  renderEnhancedCalendar();
+
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
