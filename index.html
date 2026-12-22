@@ -455,13 +455,19 @@ button:disabled{opacity:.6;cursor:wait}
   loadEvents=enhancedLoadEvents;
   function renderRelaxPage(){
     const host=document.getElementById('relaxEvents');if(!host)return;
-    const templates={Pizza:'Pizza',Burger:'Burger',Sushi:'Sushi',Desert:'Desert'};
-    document.querySelectorAll('.food-template').forEach(card=>{const name=card.querySelector('strong')?.textContent?.trim();card.classList.toggle('selected',ovEvents.some(e=>eventType(e)==='destindere'&&e.food_format===name&&e.event_date>=isoToday()));});
     const items=ovEvents.filter(e=>eventType(e)==='destindere').sort(safeDateSort);
-    const upcoming=expandRecurringEvents(items,isoToday(),(()=>{const d=new Date();d.setMonth(d.getMonth()+6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()).sort(safeDateSort);
+    const today=isoToday();
+    const futureEnd=(()=>{const d=new Date();d.setMonth(d.getMonth()+12);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+    const upcoming=expandRecurringEvents(items,today,futureEnd).sort(safeDateSort);
+    document.querySelectorAll('.food-template').forEach(card=>{const name=card.querySelector('strong')?.textContent?.trim();card.classList.toggle('selected',upcoming.some(e=>e.food_format===name));});
     host.innerHTML=upcoming.length?upcoming.map(e=>eventCard(e,false)).join(''):'<div class="empty-state">Întâlnirile confirmate vor apărea aici. Formatul poate fi Pizza, Burger, Sushi sau Desert.</div>';
     const history=document.getElementById('relaxHistory');
-    if(history)history.innerHTML=items.filter(e=>e.event_date<isoToday()).sort((a,b)=>safeDateSort(b,a)).map(e=>eventCard(e,false)).join('')||'<div class="empty-state">Istoricul va apărea după desfășurarea primelor activități înregistrate.</div>';
+    if(history){
+      const pastEnd=new Date();pastEnd.setDate(pastEnd.getDate()-1);const pastISO=pastEnd.getFullYear()+'-'+String(pastEnd.getMonth()+1).padStart(2,'0')+'-'+String(pastEnd.getDate()).padStart(2,'0');
+      const first=items.length?items.reduce((min,e)=>e.event_date<min?e.event_date:min,today):today;
+      const past=expandRecurringEvents(items,first,pastISO).filter(e=>e.event_date<today).sort((a,b)=>safeDateSort(b,a));
+      history.innerHTML=past.map(e=>eventCard(e,false)).join('')||'<div class="empty-state">Istoricul va apărea după desfășurarea primelor activități înregistrate.</div>';
+    }
   }
   function downloadICS(id,occurrenceDate){
     const source=ovEvents.find(x=>String(x.id||'')===String(id));if(!source||!source.event_date)return;const e={...source,event_date:occurrenceDate||source.event_date};
