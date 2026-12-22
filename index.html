@@ -156,6 +156,30 @@
     .members-count{font-size:12px;color:var(--muted);font-weight:500}
     .members-intro{font-size:14px;line-height:1.6;color:var(--muted);margin:0}
 
+  
+    /* Modern colour treatment for Vestitori */
+    #members{gap:18px}
+    #members>div:first-child{position:relative;overflow:hidden;padding:22px 20px;border-radius:18px;background:linear-gradient(120deg,#e7f0f3 0%,#eef3ef 58%,#f5f0e5 100%);border:1px solid #dfe8e5}
+    #members>div:first-child:after{content:"";position:absolute;width:130px;height:130px;right:-34px;top:-42px;border:22px solid rgba(65,111,128,.09);border-radius:50%}
+    #members>div:first-child .eyebrow{color:#3e7184}
+    #members>div:first-child h2{font-size:27px;letter-spacing:-.045em;color:#263d49}
+    #members .members-intro{max-width:36ch;color:#53666b}
+    #members .section-head{align-items:center}
+    #members .section-head h2{font-size:17px}
+    #members .members-count{padding:6px 11px;border-radius:99px;background:#e5efed;color:#3d7069;font-weight:700}
+    #members .group-card{border:1px solid #dfe7e5;border-radius:16px;box-shadow:0 8px 24px rgba(39,66,68,.07);overflow:hidden}
+    #members .group-toggle{padding:17px 18px;background:linear-gradient(100deg,#355f70,#477c83);color:#fff;font-size:16px}
+    #members .group-toggle .chevron{color:#fff;font-size:22px}
+    #members .member-list{padding:5px 16px 7px;background:#fff}
+    #members .member-item{gap:12px;padding:11px 2px;border-bottom:1px solid #eef1ef;min-height:60px}
+    #members .member-avatar{width:39px;height:39px;flex-basis:39px;border-radius:13px;background:#e8f0f3;color:#376477;font-size:13px;box-shadow:inset 0 0 0 1px rgba(55,100,119,.06)}
+    #members .member-item:nth-child(4n+2) .member-avatar{background:#edf1e9;color:#60784e}
+    #members .member-item:nth-child(4n+3) .member-avatar{background:#f5eee3;color:#987442}
+    #members .member-item:nth-child(4n+4) .member-avatar{background:#f0eaf2;color:#80638b}
+    #members .member-name{font-size:14px;font-weight:650;color:#293d43}
+    #members .group-toggle:focus-visible{outline:3px solid #9bc2ca;outline-offset:-3px}
+    @media(max-width:380px){#members>div:first-child{padding:19px 17px}#members>div:first-child h2{font-size:25px}}
+
   </style>
 </head>
 <body>
