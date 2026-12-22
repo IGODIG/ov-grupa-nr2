@@ -1,4 +1,4 @@
-const CACHE = "ov-grupa-nr2-v5";
+const CACHE = "ov-grupa-nr2-v6";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
