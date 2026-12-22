@@ -76,7 +76,8 @@ main{padding:18px 18px 26px;display:grid;gap:24px}
 .chip{padding:8px 13px;border-radius:99px;background:#f3e8df;color:#815743;font-size:13px;font-weight:650}
 .notice{padding:13px 15px;border-left:3px solid var(--gold);background:#f6f0e8;border-radius:0 13px 13px 0;color:#6c5849;font-size:13px;line-height:1.55}
 nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,249,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);box-shadow:0 -5px 22px rgba(93,62,45,.045);display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.app.admin-mode .navinner{grid-template-columns:repeat(5,minmax(0,1fr))}
 .navbtn{min-width:0;border:0;background:transparent;color:#887a70;border-radius:14px;padding:7px 2px 6px;font-size:10px;transition:background .2s,color .2s,transform .2s}
 .navbtn .nav-icon{display:grid;place-items:center;height:26px;margin-bottom:3px}
 .navbtn .nav-icon svg{width:21px;height:21px}
@@ -319,7 +320,7 @@ button:disabled{opacity:.6;cursor:wait}
   const adminCalendar=document.getElementById('adminCalendar');
   const eventForm=document.getElementById('eventForm');
   const eventsList=document.getElementById('eventsList');
-  function setAdminUi(user){const isAdmin=user&&user.role==='admin';adminCalendar.hidden=!isAdmin;document.getElementById('refreshEvents').hidden=false;}
+  function setAdminUi(user){const isAdmin=!!(user&&user.role==='admin');adminCalendar.hidden=!isAdmin;mainApp.classList.toggle('admin-mode',isAdmin);const supportNav=document.querySelector('[data-go="support"]');if(supportNav)supportNav.hidden=!isAdmin;document.getElementById('refreshEvents').hidden=false;}
   function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function eventDateLabel(v){if(!v)return '';const d=new Date(v+'T12:00:00');return d.toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'});}
 
