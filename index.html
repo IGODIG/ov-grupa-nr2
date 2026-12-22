@@ -424,7 +424,7 @@ button:disabled{opacity:.6;cursor:wait}
   }
   function renderEnhancedCalendar(){
     const y=shown.getFullYear(),m=shown.getMonth(),g=document.getElementById('calendarGrid');
-    document.getElementById('monthTitle').textContent=names[m]+' '+y;g.innerHTML='';
+    document.getElementById('monthTitle').textContent=names[m]+' '+y;document.getElementById('calendarYear').textContent=String(y);g.innerHTML='';
     ['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});
     const offset=(new Date(y,m,1).getDay()+6)%7;
     for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';g.append(e)}
@@ -473,7 +473,7 @@ button:disabled{opacity:.6;cursor:wait}
     const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='ov-eveniment-'+e.event_date+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  document.addEventListener('click',async ev=>{const edit=ev.target.closest('[data-edit-event]');if(edit){startEventEdit(edit.dataset.editEvent);return;}const del=ev.target.closest('[data-delete-event]');if(del){const item=ovEvents.find(e=>String(e.id)===String(del.dataset.deleteEvent));if(!item)return;const msg=item.recurrence==='weekly'?'Acest eveniment se repetă săptămânal. Ștergi întreaga serie?':'Ștergi definitiv acest eveniment?';if(!confirm(msg))return;del.disabled=true;try{await api('/api/events/'+encodeURIComponent(item.id),{method:'DELETE'});await loadEvents();}catch(e){alert('Nu s-a putut șterge: '+e.message);del.disabled=false;}return;}const b=ev.target.closest('[data-ics]');if(b)downloadICS(b.dataset.ics,b.dataset.icsDate)});
+  document.addEventListener('click',async ev=>{const edit=ev.target.closest('[data-edit-event]');if(edit){startEventEdit(edit.dataset.editEvent);return;}const del=ev.target.closest('[data-delete-event]');if(del){const item=ovEvents.find(e=>String(e.id)===String(del.dataset.deleteEvent));if(!item)return;const msg=item.recurrence==='weekly'?'Acest eveniment se repetă săptămânal. Ștergi întreaga serie?':item.recurrence==='monthly'?'Acest eveniment se repetă lunar. Ștergi întreaga serie?':'Ștergi definitiv acest eveniment?';if(!confirm(msg))return;del.disabled=true;try{await api('/api/events/'+encodeURIComponent(item.id),{method:'DELETE'});await loadEvents();}catch(e){alert('Nu s-a putut șterge: '+e.message);del.disabled=false;}return;}const b=ev.target.closest('[data-ics]');if(b)downloadICS(b.dataset.ics,b.dataset.icsDate)});
   document.getElementById('eventsList').insertAdjacentHTML('beforebegin','<div class="page-tools" style="margin:10px 0 4px"><select id="eventFilter" aria-label="Filtrează evenimentele"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select><button class="pill-btn active" id="showAllEvents" type="button">Toate</button></div>');
   document.getElementById('eventFilter').addEventListener('change',e=>{calendarFilter=e.target.value;renderEnhancedEventList()});
   document.getElementById('showAllEvents').addEventListener('click',()=>{calendarFilter='all';document.getElementById('eventFilter').value='all';renderEnhancedEventList()});
