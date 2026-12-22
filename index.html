@@ -331,6 +331,31 @@ button:disabled{opacity:.6;cursor:wait}
   const eventTime=e=>e.event_time?String(e.event_time).slice(0,5):'Ora neprecizată';
   const eventType=e=>e.event_type||'altele';
   const safeDateSort=(a,b)=>(a.event_date||'9999').localeCompare(b.event_date||'9999')||(a.event_time||'').localeCompare(b.event_time||'');
+  function expandRecurringEvents(events,startISO,endISO){
+    const start=new Date(startISO+'T12:00:00'),end=new Date(endISO+'T12:00:00'),out=[];
+    for(const source of events){
+      if(!source.event_date)continue;
+      const base=parseLocalDate(source.event_date);
+      if(source.recurrence==='weekly'){
+        const cursor=new Date(Math.max(base.getTime(),start.getTime()));
+        const days=Math.max(0,Math.ceil((cursor-base)/86400000));
+        cursor.setDate(cursor.getDate()+((7-(days%7))%7));
+        for(;cursor<=end;cursor.setDate(cursor.getDate()+7)){
+          const iso=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');
+          out.push({...source,event_date:iso,series_date:source.event_date,is_recurring_instance:iso!==source.event_date});
+        }
+      }else if(source.event_date>=startISO&&source.event_date<=endISO){
+        out.push(source);
+      }
+    }
+    return out;
+  }
+  function visibleCalendarEvents(y,m){
+    const first=new Date(y,m,1),last=new Date(y,m+1,0);
+    const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    return expandRecurringEvents(ovEvents,iso(first),iso(last));
+  }
+
   function tagFor(e){const t=eventType(e);return '<span class="event-type-tag" data-type="'+safeText(t)+'">'+safeText(typeLabels[t]||'Altele')+'</span>'}
   function eventCard(e,withCalendar=true){
     const meta=[dateLong(e.event_date),eventTime(e),e.location].filter(Boolean).join(' · ');
@@ -338,13 +363,13 @@ button:disabled{opacity:.6;cursor:wait}
   }
   function renderHomeEvents(){
     const host=document.getElementById('homeUpcoming'); if(!host)return;
-    const upcoming=ovEvents.filter(e=>e.event_date&&e.event_date>=isoToday()).sort(safeDateSort).slice(0,3);
+    const from=isoToday(),to=(()=>{const d=new Date();d.setDate(d.getDate()+120);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();const upcoming=expandRecurringEvents(ovEvents,from,to).sort(safeDateSort).slice(0,3);
     host.innerHTML=upcoming.length?upcoming.map(e=>eventCard(e,false)).join(''):'<div class="empty-state">Nu sunt activități viitoare publicate momentan.<br>Evenimentele confirmate vor apărea automat aici.</div>';
   }
   function renderSelectedDay(y,m,d){
     const date=new Date(y,m,d), iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     selectedCalendarDate=iso;
-    const found=ovEvents.filter(e=>e.event_date===iso).sort(safeDateSort);
+    const found=expandRecurringEvents(ovEvents,iso,iso).sort(safeDateSort);
     const broadcasting=d===firstMonday(y,m);
     const box=document.getElementById('selectedDate');
     box.innerHTML='<strong style="display:block;text-transform:capitalize;margin-bottom:8px">'+safeText(dateLong(iso))+'</strong>'+
@@ -363,7 +388,7 @@ button:disabled{opacity:.6;cursor:wait}
     for(let d=1;d<=count;d++){
       const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
       const b=document.createElement('button');b.type='button';b.className='day';
-      if(ovEvents.some(e=>e.event_date===iso)||d===firstMonday(y,m))b.classList.add('has-event');
+      if(expandRecurringEvents(ovEvents,iso,iso).length||d===firstMonday(y,m))b.classList.add('has-event');
       if(iso===isoToday())b.classList.add('today');
       b.textContent=d;b.dataset.iso=iso;b.setAttribute('aria-label',dateLong(iso));
       b.onclick=()=>renderSelectedDay(y,m,d);g.append(b);
@@ -387,7 +412,7 @@ button:disabled{opacity:.6;cursor:wait}
   function renderRelaxPage(){
     const host=document.getElementById('relaxEvents');if(!host)return;
     const items=ovEvents.filter(e=>eventType(e)==='destindere').sort(safeDateSort);
-    const upcoming=items.filter(e=>e.event_date>=isoToday());
+    const upcoming=expandRecurringEvents(items,isoToday(),(()=>{const d=new Date();d.setMonth(d.getMonth()+6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()).sort(safeDateSort);
     host.innerHTML=upcoming.length?upcoming.map(e=>eventCard(e,false)).join(''):'<div class="empty-state">Întâlnirile confirmate vor apărea aici. Formatul poate fi Pizza, Burger, Sushi sau Desert.</div>';
     const history=document.getElementById('relaxHistory');
     if(history)history.innerHTML=items.filter(e=>e.event_date<isoToday()).sort((a,b)=>safeDateSort(b,a)).map(e=>eventCard(e,false)).join('')||'<div class="empty-state">Istoricul va apărea după desfășurarea primelor activități înregistrate.</div>';
