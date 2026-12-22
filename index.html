@@ -382,13 +382,12 @@ button:disabled{opacity:.6;cursor:wait}
           out.push({...source,event_date:iso,series_date:source.event_date,is_recurring_instance:iso!==source.event_date});
         }
       }else if(source.recurrence==='monthly'){
-        const weekday=base.getDay(),weekIndex=Math.floor((base.getDate()-1)/7);
+        const firstMondayPattern=base.getDay()===1&&base.getDate()<=7;
         let cursor=new Date(Math.max(base.getTime(),start.getTime()));cursor.setDate(1);
         for(;cursor<=end;cursor.setMonth(cursor.getMonth()+1)){
           const first=new Date(cursor.getFullYear(),cursor.getMonth(),1);
-          let day=1+((7+weekday-first.getDay())%7)+weekIndex*7;
           const last=new Date(cursor.getFullYear(),cursor.getMonth()+1,0).getDate();
-          if(day>last)day-=7;
+          let day=firstMondayPattern?1+((8-first.getDay())%7):Math.min(base.getDate(),last);
           const occurrence=new Date(cursor.getFullYear(),cursor.getMonth(),day);
           if(occurrence<base||occurrence<start||occurrence>end)continue;
           const iso=occurrence.getFullYear()+'-'+String(occurrence.getMonth()+1).padStart(2,'0')+'-'+String(occurrence.getDate()).padStart(2,'0');
