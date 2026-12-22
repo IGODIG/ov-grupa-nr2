@@ -176,6 +176,21 @@ button:disabled{opacity:.6;cursor:wait}
 .info-accordion .accordion-body{padding:0 16px 15px;color:var(--muted);font-size:13px;line-height:1.6}
 .profile-search{width:100%;min-height:45px;border:1px solid var(--line);border-radius:13px;padding:10px 13px;background:#fffdf9;color:var(--ink)}
 .support-private{border:1px solid #e8d8cd;background:#f8eee7;border-radius:17px;padding:15px;color:#725445;font-size:13px;line-height:1.6}
+
+.relax-hero{position:relative;overflow:hidden;padding:24px 21px;border-radius:25px 25px 8px 25px;background:linear-gradient(130deg,#F8DCCB,#F7EBDD 62%,#E6EDE5);border:1px solid #EAD8CA;box-shadow:var(--shadow)}
+.relax-hero h2{font-size:27px;line-height:1.15;letter-spacing:-.04em;margin:9px 0;color:#3E302A}
+.relax-hero p{max-width:34ch;margin:0;color:#68564D;font-size:14px}
+.relax-upcoming h3,.relax-section-title h3{margin:6px 0 10px;font-size:18px}
+.relax-section-title p{margin:0;color:var(--muted);font-size:13px}
+.food-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.food-template{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.food-template img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;background:#F4E8DF}
+.food-template div{padding:11px 12px 13px}.food-template.selected{border-color:var(--terracotta);box-shadow:0 0 0 2px rgba(185,108,80,.13),var(--shadow)}.food-template.selected strong:after{content:" · programat";font-size:10px;color:var(--terracotta);font-weight:700}
+.food-template strong{display:block;font-size:15px;color:var(--ink)}
+.food-template span{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:3px}
+#relaxHistory .event-card{margin-top:6px}
+@media(max-width:360px){.food-template-grid{gap:8px}.food-template div{padding:9px}.food-template span{font-size:11px}}
+
 @media(min-width:600px){.page-tools input,.page-tools select{flex:initial;min-width:190px}}
 
 </style>
@@ -236,9 +251,20 @@ button:disabled{opacity:.6;cursor:wait}
       <div class="notice">Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate. Nu sunt stabilite date în această versiune.</div>
     </section>
     <section id="relax" class="view">
-      <div><h2 style="margin:0 0 5px">Destindere cu grupa</h2><p class="subtle" style="margin:0">Ocazii simple de a petrece timp împreună.</p></div>
-      <div class="panel"><div class="eyebrow">Întâlnire lunară</div><h3 style="margin:7px 0">Următoarea destindere</h3><p class="subtle">Data, ora și gazda vor fi completate după confirmare.</p></div>
-      <div class="panel"><strong style="font-size:14px">Formate de mâncare</strong><div class="food" style="margin-top:12px"><span class="chip">Pizza</span><span class="chip">Burger</span><span class="chip">Sushi</span><span class="chip">Desert</span></div></div>
+      <div class="relax-hero">
+        <div class="eyebrow">MOMENTE ÎMPREUNĂ</div>
+        <h2>Destindere cu grupa</h2>
+        <p>O masă bună, conversații frumoase și timp petrecut împreună.</p>
+      </div>
+      <section class="panel relax-upcoming"><div class="eyebrow">ÎNTÂLNIRI PLANIFICATE</div><h3>Următoarea destindere</h3><div id="relaxEvents"><div class="empty-state">Activitățile confirmate vor apărea aici.</div></div></section>
+      <div class="relax-section-title"><h3>Ce format alegem?</h3><p>Fiecare întâlnire poate avea una dintre aceste teme.</p></div>
+      <div class="food-template-grid">
+        <article class="food-template"><img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=720&auto=format&fit=crop&q=80" alt="Pizza proaspăt coaptă" loading="lazy"><div><strong>Pizza</strong><span>O seară relaxată, cu pizza pentru toți.</span></div></article>
+        <article class="food-template"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=720&auto=format&fit=crop&q=80" alt="Burger cu cartofi prăjiți" loading="lazy"><div><strong>Burger</strong><span>Un meniu simplu și gustos.</span></div></article>
+        <article class="food-template"><img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=720&auto=format&fit=crop&q=80" alt="Platou cu sushi" loading="lazy"><div><strong>Sushi</strong><span>O variantă diferită, de împărțit.</span></div></article>
+        <article class="food-template"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=720&auto=format&fit=crop&q=80" alt="Deserturi și prăjituri" loading="lazy"><div><strong>Desert</strong><span>O întâlnire dulce, cu ceva bun.</span></div></article>
+      </div>
+      <section class="panel"><div class="eyebrow">ALBUMUL GRUPEI</div><h3>Amintiri din întâlnirile trecute</h3><p class="subtle">Fotografiile pot fi adăugate după fiecare activitate, cu acordul persoanelor fotografiate.</p><div id="relaxHistory"><div class="empty-state">Istoricul întâlnirilor va apărea aici.</div></div></section>
     </section>
     <section id="members" class="view">
       <div>
@@ -286,7 +312,7 @@ button:disabled{opacity:.6;cursor:wait}
   async function api(path,opts={}){const token=sessionStorage.getItem('ov_token');const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok)throw new Error(data.error||'A apărut o eroare');return data}
   function showSetup(){setupMode=true;authTitle.textContent='Configurare inițială';authIntro.textContent='Creează primul cont de administrator al aplicației.';document.getElementById('authName').hidden=false;document.getElementById('nameLabel').hidden=false;document.getElementById('setupKey').hidden=false;document.getElementById('keyLabel').hidden=false;authSubmit.textContent='Creează administratorul';}
   function showLogin(){setupMode=false;authTitle.textContent='Bine ai venit!';authIntro.textContent='Autentifică-te pentru a accesa spațiul privat al grupei.';document.getElementById('authName').hidden=true;document.getElementById('nameLabel').hidden=true;document.getElementById('setupKey').hidden=true;document.getElementById('keyLabel').hidden=true;authSubmit.textContent='Autentificare';}
-  async function enterApp(user){currentUser=user;authWrap.style.display='none';mainApp.classList.add('auth-ok');document.getElementById('accountBar').innerHTML='Conectat: '+safeText(user.display_name||user.name)+' · '+(user.role==='admin'?'Administrator':'Membru')+' · <button type="button" id="accountLogout">Deconectare</button>';setAdminUi(user);await Promise.all([loadEvents(),loadGroupMembers()]);document.getElementById('accountLogout')?.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'})}catch{}sessionStorage.removeItem('ov_token');currentUser=null;setAdminUi(null);document.getElementById('accountBar').innerHTML='<span>Acces public</span><button type="button" class="admin-login-btn" id="adminLogin">Logare</button>';document.getElementById('adminLogin').onclick=()=>{authWrap.style.display='block';showLogin();};});}
+  async function enterApp(user){currentUser=user;authWrap.style.display='none';mainApp.classList.add('auth-ok');document.getElementById('accountBar').innerHTML='Conectat: '+safeText(user.display_name||user.name)+' · '+(user.role==='admin'?'Administrator':'Membru')+' · <button type="button" id="accountLogout">Deconectare</button>';setAdminUi(user);await Promise.all([loadEvents(),loadGroupMembers()]);document.getElementById('accountLogout')?.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'})}catch{}sessionStorage.removeItem('ov_token');currentUser=null;setAdminUi(null);const supportNav=document.querySelector('[data-go="support"]');if(supportNav)supportNav.hidden=true;const supportView=document.getElementById('support');if(supportView)supportView.classList.remove('active');document.getElementById('accountBar').innerHTML='<span>Acces public</span><button type="button" class="admin-login-btn" id="adminLogin">Logare</button>';document.getElementById('adminLogin').onclick=()=>{authWrap.style.display='block';showLogin();};go('home');});}
 
   const adminCalendar=document.getElementById('adminCalendar');
   const eventForm=document.getElementById('eventForm');
@@ -327,7 +353,7 @@ button:disabled{opacity:.6;cursor:wait}
   document.getElementById('accountBar').innerHTML='<span>Acces public</span><button type="button" class="admin-login-btn" id="adminLogin">Logare</button>';document.getElementById('adminLogin').onclick=()=>{authWrap.style.display='block';showLogin();};
   const closeAuth=document.createElement('button');closeAuth.type='button';closeAuth.className='small-action';closeAuth.textContent='Închide';closeAuth.style.marginBottom='12px';closeAuth.onclick=()=>{authWrap.style.display='none';};authForm.parentNode.insertBefore(closeAuth,authForm);
   mainApp.classList.add('auth-ok');
-  (async()=>{try{const d=await fetch(API+'/api/setup-status').then(r=>r.json());if(d.setupRequired){authWrap.style.display='block';showSetup();return;}const t=sessionStorage.getItem('ov_token');if(t){try{const me=await api('/api/me');await enterApp(me.user);return}catch{sessionStorage.removeItem('ov_token')}}await Promise.all([loadEvents(),loadGroupMembers()]);}catch{await Promise.all([loadEvents(),loadGroupMembers()]);}})();
+  (async()=>{try{const d=await fetch(API+'/api/setup-status').then(r=>r.json());if(d.setupRequired){authWrap.style.display='block';showSetup();return;}const t=sessionStorage.getItem('ov_token');if(t){try{const me=await api('/api/me');await enterApp(me.user);return}catch{sessionStorage.removeItem('ov_token')}}await Promise.all([loadEvents(),loadGroupMembers()]);go('home');}catch{await Promise.all([loadEvents(),loadGroupMembers()]);go('home');}})();
 
   // Public group information is read-only; administration remains authenticated.
   let ovEvents=[];
@@ -420,6 +446,8 @@ button:disabled{opacity:.6;cursor:wait}
   loadEvents=enhancedLoadEvents;
   function renderRelaxPage(){
     const host=document.getElementById('relaxEvents');if(!host)return;
+    const templates={Pizza:'Pizza',Burger:'Burger',Sushi:'Sushi',Desert:'Desert'};
+    document.querySelectorAll('.food-template').forEach(card=>{const name=card.querySelector('strong')?.textContent?.trim();card.classList.toggle('selected',ovEvents.some(e=>eventType(e)==='destindere'&&e.food_format===name&&e.event_date>=isoToday()));});
     const items=ovEvents.filter(e=>eventType(e)==='destindere').sort(safeDateSort);
     const upcoming=expandRecurringEvents(items,isoToday(),(()=>{const d=new Date();d.setMonth(d.getMonth()+6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()).sort(safeDateSort);
     host.innerHTML=upcoming.length?upcoming.map(e=>eventCard(e,false)).join(''):'<div class="empty-state">Întâlnirile confirmate vor apărea aici. Formatul poate fi Pizza, Burger, Sushi sau Desert.</div>';
@@ -472,18 +500,18 @@ button:disabled{opacity:.6;cursor:wait}
     let section=document.getElementById('support');
     if(!section){
       section=document.createElement('section');section.id='support';section.className='view';
-      section.innerHTML='<div><div class="eyebrow">DOAR ADMINISTRATORI</div><h2 style="margin:5px 0">Grijă și sprijin</h2><p class="subtle">Note private pentru urmărirea sprijinului oferit membrilor.</p></div><div class="support-private"><strong>Confidențialitate</strong><br>Acest spațiu este destinat exclusiv administratorilor. Înregistrează doar informații strict necesare și numai cu acordul persoanei. Nu include detalii sensibile care nu sunt necesare.</div><div class="panel"><strong>Note existente</strong><div id="supportNotes" class="empty-state">Se încarcă…</div></div>';
+      section.innerHTML='<div><div class="eyebrow">SPAȚIU PRIVAT · ADMINISTRATORI</div><h2 style="margin:5px 0">Grijă și sprijin</h2><p class="subtle">Urmărim cu discreție când cineva ar aprecia o vizită, o conversație sau ajutor practic.</p></div><div class="support-private"><strong>Confidențialitate</strong><br>Notează doar informații strict necesare și numai cu acordul persoanei. Această secțiune este accesibilă exclusiv administratorilor.</div><div class="panel"><div class="section-head"><strong>Note existente</strong><button class="action" id="refreshSupport" type="button">Reîncarcă</button></div><div id="supportNotes" class="empty-state">Se încarcă…</div></div>';
       document.querySelector('main').appendChild(section);
     }
-    const navInner=document.querySelector('.navinner');
-    if(navInner&&!navInner.querySelector('[data-go="support"]')){
-      const b=document.createElement('button');b.className='navbtn';b.dataset.go='support';b.innerHTML='<span class="nav-icon">♡</span>Sprijin';navInner.appendChild(b);b.addEventListener('click',()=>go('support'));
-    }
-    try{const d=await api('/api/support-notes');const notes=Array.isArray(d.notes)?d.notes:[];document.getElementById('supportNotes').innerHTML=notes.length?notes.map(n=>'<div class="event-row"><strong>'+safeText(n.member_name||n.display_name||'Membru')+'</strong><p class="subtle">'+safeText(n.note)+'</p><small>'+safeText(n.created_at||'')+'</small></div>').join(''):'Nu există note salvate.';}
-    catch(e){document.getElementById('supportNotes').textContent='Notele nu au putut fi încărcate.';}
+    let navInner=document.querySelector('.navinner'), b=navInner?.querySelector('[data-go="support"]');
+    if(navInner&&!b){b=document.createElement('button');b.className='navbtn';b.dataset.go='support';b.innerHTML='<span class="nav-icon">♡</span><span>Sprijin</span>';navInner.appendChild(b);b.addEventListener('click',()=>go('support'));}
+    if(b)b.hidden=false;
+    const refresh=async()=>{const host=document.getElementById('supportNotes');host.textContent='Se încarcă…';try{const d=await api('/api/support-notes');const notes=Array.isArray(d.notes)?d.notes:[];host.innerHTML=notes.length?notes.map(n=>'<div class="event-row"><strong>'+safeText(n.member_name||n.display_name||'Membru')+'</strong><p class="subtle">'+safeText(n.note)+'</p><small>'+safeText(n.created_at||'')+'</small></div>').join(''):'Nu există încă note de sprijin.';}catch(e){host.textContent='Nu s-au putut încărca notele. '+e.message;}};
+    document.getElementById('refreshSupport')?.addEventListener('click',refresh,{once:true});
+    await refresh();
   }
   const originalEnterApp=enterApp;
-  enterApp=async function(user){await originalEnterApp(user);await populateVisitMembers();await setupSupportPage();};
+  enterApp=async function(user){await originalEnterApp(user);await populateVisitMembers();await setupSupportPage();go('home');};
   // Add direct navigation to Info from the existing Home tile, without changing the four main tabs.
   document.querySelectorAll('[data-go]').forEach(b=>{if(!b.dataset.boundGo){b.dataset.boundGo='1';b.addEventListener('click',()=>go(b.dataset.go))}});
   // Refresh the calendar after loading events and use the richer event renderer for subsequent refreshes.
