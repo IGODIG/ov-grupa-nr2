@@ -266,8 +266,12 @@ button:disabled{opacity:.6;cursor:wait}
   </div></nav>
 </div>
 <script>
-  const views=[...document.querySelectorAll('.view')], nav=[...document.querySelectorAll('.navbtn')];
-  function go(id){views.forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(n=>n.classList.toggle('active',n.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});}
+  function go(id){
+    // Re-query on every navigation: admin-only views such as "Sprijin" are added after login.
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+    document.querySelectorAll('.navbtn').forEach(n=>n.classList.toggle('active',n.dataset.go===id));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
   let shown=new Date(); const names=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
   function firstMonday(y,m){const d=new Date(y,m,1);return 1+((8-d.getDay())%7);}
