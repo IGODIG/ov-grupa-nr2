@@ -420,14 +420,23 @@ button:disabled{opacity:.6;cursor:wait}
       '<div class="notice">Pentru a evita informațiile greșite, nu afișăm date de curățenie, contacte sau repartizări care nu au fost confirmate.</div>';
   }
   // Private support area is visible only to administrators. The current API supports secure reading only.
-  if(currentUser&&currentUser.role==='admin'){
-    const section=document.createElement('section');section.id='support';section.className='view';
-    section.innerHTML='<div><div class="eyebrow">DOAR ADMINISTRATORI</div><h2 style="margin:5px 0">Grijă și sprijin</h2><p class="subtle">Note private pentru urmărirea sprijinului oferit membrilor.</p></div><div class="support-private"><strong>Confidențialitate</strong><br>Acest spațiu este destinat exclusiv administratorilor. Înregistrează doar informații strict necesare și numai cu acordul persoanei. Nu include detalii sensibile care nu sunt necesare.</div><div class="panel"><strong>Note existente</strong><div id="supportNotes" class="empty-state">Se încarcă…</div></div>';
-    document.querySelector('main').appendChild(section);
-    try{const d=await api('/api/support-notes');const notes=Array.isArray(d.notes)?d.notes:[];document.getElementById('supportNotes').innerHTML=notes.length?notes.map(n=>'<div class="event-row"><strong>'+safeText(n.member_name||n.display_name||'Membru')+'</strong><p class="subtle">'+safeText(n.note)+'</p><small>'+safeText(n.created_at||'')+'</small></div>').join(''):'Nu există note salvate.';}catch(e){document.getElementById('supportNotes').textContent='Notele nu au putut fi încărcate.';}
+  async function setupSupportPage(){
+    if(!currentUser||currentUser.role!=='admin')return;
+    let section=document.getElementById('support');
+    if(!section){
+      section=document.createElement('section');section.id='support';section.className='view';
+      section.innerHTML='<div><div class="eyebrow">DOAR ADMINISTRATORI</div><h2 style="margin:5px 0">Grijă și sprijin</h2><p class="subtle">Note private pentru urmărirea sprijinului oferit membrilor.</p></div><div class="support-private"><strong>Confidențialitate</strong><br>Acest spațiu este destinat exclusiv administratorilor. Înregistrează doar informații strict necesare și numai cu acordul persoanei. Nu include detalii sensibile care nu sunt necesare.</div><div class="panel"><strong>Note existente</strong><div id="supportNotes" class="empty-state">Se încarcă…</div></div>';
+      document.querySelector('main').appendChild(section);
+    }
     const navInner=document.querySelector('.navinner');
-    if(navInner){const b=document.createElement('button');b.className='navbtn';b.dataset.go='support';b.innerHTML='<span class="nav-icon">♡</span>Sprijin';navInner.appendChild(b);b.addEventListener('click',()=>go('support'));}
+    if(navInner&&!navInner.querySelector('[data-go="support"]')){
+      const b=document.createElement('button');b.className='navbtn';b.dataset.go='support';b.innerHTML='<span class="nav-icon">♡</span>Sprijin';navInner.appendChild(b);b.addEventListener('click',()=>go('support'));
+    }
+    try{const d=await api('/api/support-notes');const notes=Array.isArray(d.notes)?d.notes:[];document.getElementById('supportNotes').innerHTML=notes.length?notes.map(n=>'<div class="event-row"><strong>'+safeText(n.member_name||n.display_name||'Membru')+'</strong><p class="subtle">'+safeText(n.note)+'</p><small>'+safeText(n.created_at||'')+'</small></div>').join(''):'Nu există note salvate.';}
+    catch(e){document.getElementById('supportNotes').textContent='Notele nu au putut fi încărcate.';}
   }
+  const originalEnterApp=enterApp;
+  enterApp=async function(user){await originalEnterApp(user);await setupSupportPage();};
   // Add direct navigation to Info from the existing Home tile, without changing the four main tabs.
   document.querySelectorAll('[data-go]').forEach(b=>{if(!b.dataset.boundGo){b.dataset.boundGo='1';b.addEventListener('click',()=>go(b.dataset.go))}});
   // Refresh the calendar after loading events and use the richer event renderer for subsequent refreshes.
