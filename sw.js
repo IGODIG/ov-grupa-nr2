@@ -24,8 +24,6 @@ self.addEventListener("push", event => {
   const title = payload.title || "OV – Grupa Nr. 2";
   const options = {
     body: payload.body || "Există o noutate pentru grupă.",
-    icon: "./icons/icon-192.png",
-    badge: "./icons/badge-72.png",
     tag: payload.tag || "ov-grupa-notification",
     renotify: Boolean(payload.renotify),
     data: { url: payload.url || "./" }
