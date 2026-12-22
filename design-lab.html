@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f5">
+<meta name="description" content="Trei direcții vizuale pentru OV – Grupa Nr. 2, Orhei Vest.">
+<title>OV — Explorare vizuală</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#182b35;background:#f4f6f7;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;background:radial-gradient(circle at 12% 5%,#e7f0f1 0,transparent 30%),#f4f6f7}
+button{font:inherit;cursor:pointer}
+.shell{max-width:1180px;margin:auto;padding:28px 22px 60px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:800;letter-spacing:.08em;color:#294656}
+.brandmark{width:38px;height:38px;border:1px solid #b9cbd0;border-radius:13px;display:grid;place-items:center;font-size:13px;letter-spacing:-.06em;background:#fff}
+.topnote{font-size:11px;color:#74848b;letter-spacing:.12em;text-transform:uppercase}
+.intro{max-width:760px;margin-bottom:28px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#54808c}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.03;letter-spacing:-.06em;margin:10px 0 14px;color:#18313d}
+.intro p{margin:0;color:#61737a;line-height:1.65;font-size:15px;max-width:64ch}
+.concept-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 22px}
+.concept-tab{border:1px solid #dce4e6;background:rgba(255,255,255,.78);border-radius:18px;padding:15px 16px;text-align:left;min-height:112px;transition:.2s ease;position:relative;overflow:hidden}
+.concept-tab:hover{transform:translateY(-2px);box-shadow:0 12px 28px #173b4b12}
+.concept-tab[aria-pressed=true]{background:#fff;border-color:#52849a;box-shadow:0 0 0 2px #52849a22,0 12px 28px #173b4b10}
+.tab-num{font-size:10px;letter-spacing:.16em;font-weight:800;color:#83949a}
+.tab-name{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em;margin:7px 0 4px;color:#203c48}
+.tab-desc{display:block;font-size:12px;line-height:1.45;color:#718087}
+.tab-dot{position:absolute;right:16px;top:17px;width:25px;height:25px;border-radius:50%;border:5px solid #dfe9eb}
+.concept-tab[data-concept=editorial] .tab-dot{background:#456b79;border-color:#e2e9e6}
+.concept-tab[data-concept=omnis] .tab-dot{background:#20a6ad;border-color:#e2f1f0}
+.concept-tab[data-concept=warm] .tab-dot{background:#bc775e;border-color:#f4e8df}
+.preview-layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:36px;align-items:center}
+.story{padding:10px 6px 10px 0}
+.story-index{display:inline-flex;align-items:center;gap:9px;color:#6a8189;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.story-index:before{content:"";height:1px;width:30px;background:#9aafb5}
+.story h2{font-size:clamp(26px,3.8vw,40px);line-height:1.12;letter-spacing:-.05em;color:#1a3541;margin:16px 0 12px;max-width:16ch}
+.story>p{font-size:14px;color:#66777e;line-height:1.7;max-width:48ch;margin:0 0 22px}
+.points{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.points li{display:flex;gap:12px;align-items:flex-start;color:#52676e;font-size:13px;line-height:1.5}
+.points b{display:block;color:#233e49;font-size:13px;margin-bottom:2px}
+.point-icon{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:#e5edef;color:#456b79;display:grid;place-items:center;font-size:13px;font-weight:800}
+.selection{margin-top:25px;padding:15px 16px;border:1px solid #dfe7e8;border-radius:15px;background:#ffffffa8;color:#63767d;font-size:12px;line-height:1.5}
+.selection strong{color:#294957}
+.selection button{margin-top:10px;border:0;background:#254e60;color:#fff;border-radius:10px;padding:10px 13px;font-size:12px;font-weight:750}
+.device-wrap{display:flex;justify-content:center;position:relative}
+.device-shadow{position:absolute;width:330px;height:500px;bottom:8px;border-radius:50%;background:#b9cbd1;filter:blur(46px);opacity:.33}
+.device{position:relative;width:340px;height:704px;border:9px solid #1c2c32;border-radius:43px;padding:0;background:#1c2c32;box-shadow:0 30px 70px #17374635,0 6px 14px #18313c35}
+.device:before{content:"";position:absolute;z-index:5;top:8px;left:50%;transform:translateX(-50%);width:92px;height:21px;background:#1c2c32;border-radius:20px}
+.screen{height:100%;border-radius:33px;overflow:hidden;background:var(--app-bg);position:relative;display:flex;flex-direction:column;color:var(--ink);--app-bg:#f7f8f5;--surface:#fff;--ink:#24343a;--muted:#7c8985;--line:#e5e9e4;--accent:#456b79;--accent2:#91aaa0;--hero:#e7eeea;--hero-ink:#29454e;--tile:#fff;--nav-bg:#fff;--shadow:0 8px 22px #1b3c3b0d;transition:background .2s}
+.status{height:30px;flex:0 0 30px;padding:9px 18px 0;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.04em;font-weight:800;color:var(--ink);background:var(--app-bg)}
+.status-icons{letter-spacing:.12em}
+.app-header{padding:10px 19px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--app-bg);border-bottom:1px solid var(--line)}
+.app-brand{display:flex;gap:9px;align-items:center}
+.app-logo{width:32px;height:32px;border:1px solid var(--accent2);border-radius:11px;display:grid;place-items:center;color:var(--accent);font-size:11px;font-weight:900;letter-spacing:-.05em;background:var(--surface)}
+.app-brand small{display:block;font-size:8px;letter-spacing:.15em;font-weight:800;color:var(--accent);text-transform:uppercase}
+.app-brand strong{font-size:12px;letter-spacing:-.02em}
+.avatar-mini{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--hero);color:var(--accent);font-size:10px;font-weight:800}
+.app-main{flex:1;overflow:auto;padding:16px 16px 82px;background:var(--app-bg);scrollbar-width:none}
+.app-main::-webkit-scrollbar{display:none}
+.page{display:none;animation:arrive .24s ease}
+.page.active{display:block}
+@keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow-app{font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-weight:850}
+.home-title{font-size:25px;line-height:1.08;letter-spacing:-.055em;margin:7px 0 8px;color:var(--ink);max-width:13ch}
+.home-lead{font-size:11px;line-height:1.55;color:var(--muted);margin:0;max-width:31ch}
+.hero{margin-top:17px;min-height:190px;border-radius:23px;background:var(--hero);position:relative;overflow:hidden;padding:18px;color:var(--hero-ink);display:flex;flex-direction:column;justify-content:space-between}
+.hero-art{position:absolute;right:-10px;top:10px;width:145px;height:145px;border-radius:50%;background:var(--hero-art,#c5d8d1);opacity:.8}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #ffffff99;border-radius:50%}
+.hero-art:before{inset:17px}.hero-art:after{inset:36px}
+.hero-copy{position:relative;z-index:1;max-width:185px}
+.hero-copy span{font-size:8px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.hero-copy h3{font-size:23px;line-height:1.05;letter-spacing:-.05em;margin:9px 0 7px;max-width:10ch}
+.hero-copy p{font-size:10px;line-height:1.5;margin:0;max-width:23ch;opacity:.84}
+.hero-link{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:850}
+.hero-link i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#ffffffa8;display:grid;place-items:center}
+.section-line{display:flex;align-items:center;justify-content:space-between;margin:21px 1px 10px}
+.section-line strong{font-size:12px;letter-spacing:-.02em}
+.section-line span{font-size:9px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quick{border:1px solid var(--line);background:var(--tile);border-radius:16px;padding:12px 11px;text-align:left;color:var(--ink);min-height:89px;box-shadow:var(--shadow)}
+.quick:active{transform:scale(.98)}
+.quick-icon{width:28px;height:28px;border-radius:10px;background:var(--hero);display:grid;place-items:center;color:var(--accent);font-size:13px;margin-bottom:7px}
+.quick b{display:block;font-size:10px}
+.quick small{display:block;font-size:8px;line-height:1.35;color:var(--muted);margin-top:3px}
+.event-card{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface);display:flex;gap:11px;align-items:center;box-shadow:var(--shadow)}
+.event-symbol{width:39px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--hero);color:var(--accent);font-size:14px;flex:0 0 39px}
+.event-card b{font-size:10px;display:block}
+.event-card small{font-size:8px;display:block;color:var(--muted);margin-top:4px;line-height:1.4}
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:68px;background:var(--nav-bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 8px 10px;z-index:3}
+.nav-choice{border:0;background:transparent;color:var(--muted);font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px}
+.nav-choice span{font-size:16px;line-height:1}
+.nav-choice.active{color:var(--accent);font-weight:850;background:var(--hero)}
+.page-heading{font-size:23px;line-height:1.1;letter-spacing:-.05em;margin:7px 0;color:var(--ink)}
+.page-intro{font-size:10px;line-height:1.6;color:var(--muted);margin:0 0 16px}
+.mini-card{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:9px;box-shadow:var(--shadow)}
+.mini-card strong{font-size:11px;display:block}
+.mini-card p{font-size:9px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.month-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;font-size:11px;font-weight:800}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.month-grid span,.month-grid b{height:31px;display:grid;place-items:center;font-size:8px;color:var(--muted);font-weight:600}
+.month-grid b{background:var(--hero);border-radius:9px;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:9px;border-radius:30px;padding:7px 10px;background:var(--hero);color:var(--accent);font-weight:750}
+.person-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.person-row:last-child{border:0}
+.person-avatar{width:35px;height:35px;border-radius:13px;background:var(--hero);color:var(--accent);display:grid;place-items:center;font-size:10px;font-weight:850}
+.person-row b{font-size:10px;display:block}.person-row small{font-size:8px;color:var(--muted)}
+.device-label{text-align:center;color:#71858d;font-size:10px;margin-top:17px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.footer-note{margin-top:34px;border-top:1px solid #dfe7e8;padding-top:18px;color:#839197;font-size:11px;line-height:1.6}
+.screen[data-concept=editorial]{--app-bg:#f6f6f1;--surface:#fff;--ink:#263632;--muted:#7a837d;--line:#e7e8e1;--accent:#526f68;--accent2:#9aa99d;--hero:#e9eee7;--hero-ink:#31483e;--tile:#fff;--nav-bg:#fff;--shadow:0 6px 18px #34493b0b;--hero-art:#c8d8cb}
+.screen[data-concept=editorial] .app-logo{border-radius:50%}
+.screen[data-concept=editorial] .hero{border-radius:5px;border-left:3px solid #a58a5d}
+.screen[data-concept=editorial] .hero-art{width:125px;height:125px;right:-19px;top:28px;border-radius:50%}
+.screen[data-concept=editorial] .quick{border-radius:5px;box-shadow:none}
+.screen[data-concept=editorial] .quick-icon{border-radius:50%}
+.screen[data-concept=editorial] .event-card{border-radius:5px;box-shadow:none}
+.screen[data-concept=editorial] .bottom-nav{height:64px}
+.screen[data-concept=omnis]{--app-bg:#f1f5f7;--surface:#fff;--ink:#153b4b;--muted:#748891;--line:#e0e9ed;--accent:#087e91;--accent2:#39aeb2;--hero:linear-gradient(135deg,#d9f2ed,#e4ebfb);--hero-ink:#164758;--tile:#fff;--nav-bg:#fff;--shadow:0 9px 22px #16495b12;--hero-art:#a7d8da}
+.screen[data-concept=omnis] .app-header{background:#fff;border-bottom:0}
+.screen[data-concept=omnis] .app-logo{border:0;border-radius:12px;background:linear-gradient(135deg,#167f9a,#43b7a6);color:#fff;box-shadow:0 5px 12px #16869a35}
+.screen[data-concept=omnis] .avatar-mini{border-radius:11px;background:#e3f2f1}
+.screen[data-concept=omnis] .hero{border-radius:25px;background:linear-gradient(125deg,#d8f2ed,#e2eafa);box-shadow:0 10px 24px #236e7718}
+.screen[data-concept=omnis] .hero-art{width:150px;height:150px;top:18px;right:-15px;background:linear-gradient(135deg,#79c8bf,#83a6dc);box-shadow:0 10px 26px #4a9ea83d}
+.screen[data-concept=omnis] .hero-art:before{border:9px solid #ffffff32;inset:22px}
+.screen[data-concept=omnis] .hero-art:after{border:0;background:#ffffff35;width:28px;height:28px;right:18px;top:18px}
+.screen[data-concept=omnis] .quick{border-radius:18px;box-shadow:0 8px 20px #173e4c10}
+.screen[data-concept=omnis] .quick-icon{border-radius:11px;background:linear-gradient(135deg,#e1f4ef,#e9eafa)}
+.screen[data-concept=omnis] .event-card{border-radius:17px;box-shadow:0 8px 20px #173e4c0d}
+.screen[data-concept=omnis] .event-symbol{border-radius:13px;background:linear-gradient(135deg,#e0f4ef,#e7eafa)}
+.screen[data-concept=omnis] .bottom-nav{height:70px;left:9px;right:9px;bottom:5px;border:1px solid #e4edef;border-radius:18px;box-shadow:0 7px 22px #153b4b18;padding-bottom:8px}
+.screen[data-concept=omnis] .nav-choice.active{background:#e1f2ef}
+.screen[data-concept=warm]{--app-bg:#faf5ef;--surface:#fffdf9;--ink:#3c302b;--muted:#8d7b70;--line:#eee3d9;--accent:#a65f4b;--accent2:#c79a79;--hero:#f1e3d7;--hero-ink:#5a3e33;--tile:#fffdf9;--nav-bg:#fffdf9;--shadow:0 7px 18px #64402c0c;--hero-art:#dfbda3}
+.screen[data-concept=warm] .app-header{background:#fffaf4}
+.screen[data-concept=warm] .app-logo{border:0;border-radius:50%;background:#ead6c5;color:#86513f}
+.screen[data-concept=warm] .hero{border-radius:25px 25px 7px 25px;background:linear-gradient(135deg,#f2e1d4,#f5eadc)}
+.screen[data-concept=warm] .hero-art{width:145px;height:145px;background:#d7ad90;border-radius:45% 55% 50% 50%}
+.screen[data-concept=warm] .hero-art:before{border:1px solid #fff9;inset:13px;border-radius:48% 52%}
+.screen[data-concept=warm] .hero-art:after{background:#fff8;border:0;width:32px;height:32px;right:26px;top:16px}
+.screen[data-concept=warm] .quick{border-radius:17px 17px 5px 17px;box-shadow:none}
+.screen[data-concept=warm] .quick-icon{border-radius:50%;background:#f3e6dc;color:#965a46}
+.screen[data-concept=warm] .event-card{border-radius:15px 15px 4px 15px}
+.screen[data-concept=warm] .event-symbol{background:#f3e6dc;color:#965a46;border-radius:50%}
+.screen[data-concept=warm] .bottom-nav{height:66px}
+.screen[data-concept=warm] .nav-choice.active{background:#f4e6db;color:#965a46}
+@media(max-width:800px){.shell{padding:20px 15px 40px}.topline{margin-bottom:27px}.topnote{display:none}.preview-layout{grid-template-columns:1fr;gap:26px}.story{padding:0}.story h2{max-width:24ch}.device-wrap{order:2}.concept-tabs{gap:7px}.concept-tab{padding:12px 10px;min-height:105px;border-radius:14px}.tab-name{font-size:14px}.tab-desc{font-size:10px}.tab-dot{width:18px;height:18px;right:10px;top:12px}.story{order:1}.device-wrap{order:2}.footer-note{margin-top:26px}}
+@media(max-width:390px){.device{transform:scale(.94);transform-origin:top center;margin-bottom:-42px}.concept-tabs{grid-template-columns:1fr;gap:7px}.concept-tab{min-height:0;display:grid;grid-template-columns:38px 1fr;align-items:center;column-gap:8px;padding:10px 12px}.tab-num{grid-row:1/3}.tab-name{margin:0}.tab-desc{grid-column:2}.tab-dot{top:50%;transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topline">
+    <div class="brand"><span class="brandmark">OV</span><span>OV · ORHEI VEST</span></div>
+    <div class="topnote">Explorare vizuală · versiune de concept</div>
+  </div>
+  <section class="intro">
+    <div class="kicker">OV — Grupa Nr. 2</div>
+    <h1>Trei direcții.<br>O comunitate.</h1>
+    <p>Am pregătit trei interpretări vizuale pentru aplicație. Toate păstrează aceeași structură și aceleași funcții; diferă prin personalitate, culori, forme și felul în care pun informația în valoare. Alege varianta care simți că reprezintă cel mai bine grupa.</p>
+  </section>
+  <div class="concept-tabs" role="group" aria-label="Alege direcția vizuală">
+    <button class="concept-tab" data-concept="editorial" aria-pressed="true"><span class="tab-num">01 / CALM</span><span class="tab-dot"></span><strong class="tab-name">Editorial natural</strong><span class="tab-desc">Claritate, echilibru și eleganță discretă.</span></button>
+    <button class="concept-tab" data-concept="omnis" aria-pressed="false"><span class="tab-num">02 / DIGITAL</span><span class="tab-dot"></span><strong class="tab-name">Omnis modern</strong><span class="tab-desc">Energie, carduri expresive și interacțiuni.</span></button>
+    <button class="concept-tab" data-concept="warm" aria-pressed="false"><span class="tab-num">03 / UMAN</span><span class="tab-dot"></span><strong class="tab-name">Comunitate caldă</strong><span class="tab-desc">Apropiere, tonuri calde și forme organice.</span></button>
+  </div>
+  <div class="preview-layout">
+    <section class="story" aria-live="polite">
+      <div class="story-index" id="storyIndex">Direcția 01 · calm</div>
+      <h2 id="storyTitle">Un spațiu liniștit, clar și primitor.</h2>
+      <p id="storyText">O interfață editorială, aerisită, care pune conținutul înaintea efectelor. Inspirată de claritatea JW.ORG, dar cu o identitate vizuală proprie pentru OV.</p>
+      <ul class="points" id="storyPoints">
+        <li><span class="point-icon">A</span><div><b>Claritate înainte de toate</b>Text lizibil, ierarhie simplă și navigare previzibilă.</div></li>
+        <li><span class="point-icon">B</span><div><b>Eleganță discretă</b>Verde salvie, albastru petrol și accente calde.</div></li>
+        <li><span class="point-icon">C</span><div><b>Ritm calm</b>Tranziții scurte, fără animații care distrag.</div></li>
+      </ul>
+      <div class="selection"><strong>Previzualizare interactivă.</strong> Schimbă direcția de mai sus, apoi testează Acasă, Calendar, Destindere și Membri în ecranul telefonului. Datele afișate sunt demonstrative, nu evenimente confirmate.<br><button type="button" id="selectBtn">Selectez această direcție</button><div id="selectedText" role="status" style="margin-top:8px"></div></div>
+    </section>
+    <section class="device-wrap" aria-label="Previzualizarea aplicației pe telefon">
+      <div class="device-shadow"></div>
+      <div class="device">
+        <div class="screen" id="screen" data-concept="editorial">
+          <div class="status"><span>9:41</span><span class="status-icons">●  ◔  ▰</span></div>
+          <header class="app-header">
+            <div class="app-brand"><span class="app-logo">OV</span><span><small>ORHEI VEST</small><strong>Grupa Nr. 2</strong></span></div>
+            <span class="avatar-mini">OV</span>
+          </header>
+          <main class="app-main">
+            <section class="page active" data-page="home">
+              <div class="eyebrow-app">Bine ați venit</div>
+              <h2 class="home-title">Ne bucurăm să păstrăm legătura.</h2>
+              <p class="home-lead">Un loc pentru a ne cunoaște mai bine, a ne încuraja și a petrece timp împreună.</p>
+              <div class="hero">
+                <div class="hero-art"></div>
+                <div class="hero-copy"><span>OV · Grupa Nr. 2</span><h3>Împreună, cu bucurie.</h3><p>Legături frumoase se construiesc pas cu pas.</p></div>
+                <div class="hero-link">Descoperă grupa <i>↗</i></div>
+              </div>
+              <div class="section-line"><strong>Acces rapid</strong><span>Ce căutăm?</span></div>
+              <div class="quick-grid">
+                <button class="quick" data-open="calendar"><span class="quick-icon">▦</span><b>Calendar</b><small>Activități și program</small></button>
+                <button class="quick" data-open="relax"><span class="quick-icon">♡</span><b>Destindere</b><small>Timp frumos împreună</small></button>
+                <button class="quick" data-open="members"><span class="quick-icon">◎</span><b>Membri</b><small>Ne cunoaștem mai bine</small></button>
+                <button class="quick" data-open="info"><span class="quick-icon">ⓘ</span><b>Informații</b><small>Detalii utile pentru grupă</small></button>
+              </div>
+              <div class="section-line"><strong>În calendar</strong><span>Activități</span></div>
+              <div class="event-card"><span class="event-symbol">✦</span><div><b>Broadcasting</b><small>Program lunar · prima zi de luni a lunii</small></div></div>
+            </section>
+            <section class="page" data-page="calendar">
+              <div class="eyebrow-app">Planificare</div><h2 class="page-heading">Calendarul grupei</h2><p class="page-intro">Activități și momente planificate împreună. Datele se confirmă de administratori.</p>
+              <div class="mini-card"><div class="month-head"><span>Ianuarie 2027</span><span>‹ &nbsp; ›</span></div><div class="month-grid"><span>Lu</span><span>Ma</span><span>Mi</span><span>Jo</span><span>Vi</span><span>Sâ</span><span>Du</span><span></span><span></span><span></span><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><b>13</b><span>14</span><span>15</span><span>16</span><span>17</span></div></div>
+              <div class="mini-card"><strong>Broadcasting</strong><p>Eveniment lunar · în prima zi de luni a fiecărei luni.</p></div>
+              <div class="mini-card"><strong>Destindere cu grupa</strong><p>Data, ora și gazda vor fi stabilite și publicate.</p></div>
+            </section>
+            <section class="page" data-page="relax">
+              <div class="eyebrow-app">Timp împreună</div><h2 class="page-heading">Destindere cu grupa</h2><p class="page-intro">Întâlniri relaxate, în care avem ocazia să stăm de vorbă și să ne bucurăm de compania celorlalți.</p>
+              <div class="mini-card"><strong>Următoarea întâlnire</strong><p>Data și ora vor fi anunțate după confirmare.</p><div class="chips"><span>Gazda: de stabilit</span></div></div>
+              <div class="section-line"><strong>Formatul mesei</strong><span>Opțiuni</span></div>
+              <div class="chips"><span>Pizza</span><span>Burger</span><span>Sushi</span><span>Desert</span></div>
+            </section>
+            <section class="page" data-page="members">
+              <div class="eyebrow-app">Ne cunoaștem</div><h2 class="page-heading">Membrii grupei</h2><p class="page-intro">O comunitate în care fiecare persoană contează.</p>
+              <div class="mini-card"><div class="section-line" style="margin:0 0 8px"><strong>Grupa Nr. 2</strong><span>27 persoane</span></div>
+                <div class="person-row"><span class="person-avatar">AC</span><div><b>Lista membrilor</b><small>Informații de contact și profil</small></div></div>
+                <div class="person-row"><span class="person-avatar">OV</span><div><b>Profiluri simple</b><small>Detalii vizibile membrilor grupei</small></div></div>
+                <div class="person-row"><span class="person-avatar">♡</span><div><b>Grijă și sprijin</b><small>Zonă privată pentru administratori</small></div></div>
+              </div>
+            </section>
+            <section class="page" data-page="info">
+              <div class="eyebrow-app">Informații utile</div><h2 class="page-heading">Un singur loc pentru lucrurile importante.</h2><p class="page-intro">Acces ușor la detaliile de care membrii grupei au nevoie.</p>
+              <div class="mini-card"><strong>Curățenie la sala Regatului</strong><p>Programul va fi adăugat după primirea graficului cu săptămânile repartizate.</p></div>
+              <div class="mini-card"><strong>Administrare</strong><p>Calendarul și informațiile grupei sunt actualizate de administratorii desemnați.</p></div>
+            </section>
+          </main>
+          <nav class="bottom-nav" aria-label="Navigare aplicație">
+            <button class="nav-choice active" data-nav="home"><span>⌂</span>Acasă</button>
+            <button class="nav-choice" data-nav="calendar"><span>▦</span>Calendar</button>
+            <button class="nav-choice" data-nav="relax"><span>♡</span>Destindere</button>
+            <button class="nav-choice" data-nav="members"><span>◎</span>Membri</button>
+          </nav>
+        </div>
+      </div>
+      <div class="device-label">Previzualizare mobilă · OV – Grupa Nr. 2</div>
+    </section>
+  </div>
+  <div class="footer-note">Această pagină este un laborator de design separat. Nu modifică încă aplicația activă și nu schimbă autentificarea, calendarul, membrii sau datele din Cloudflare. După alegerea direcției, stilul selectat va fi integrat în aplicația reală.</div>
+</div>
+<script>
+const concepts={
+ editorial:{index:"Direcția 01 · calm",title:"Un spațiu liniștit, clar și primitor.",text:"O interfață editorială, aerisită, care pune conținutul înaintea efectelor. Inspirată de claritatea JW.ORG, dar cu o identitate vizuală proprie pentru OV.",points:[["A","Claritate înainte de toate","Text lizibil, ierarhie simplă și navigare previzibilă."],["B","Eleganță discretă","Verde salvie, albastru petrol și accente calde."],["C","Ritm calm","Tranziții scurte, fără animații care distrag."]]},
+ omnis:{index:"Direcția 02 · digital",title:"O aplicație vie, modernă și dinamică.",text:"O experiență mobilă cu energie vizuală, carduri expresive, accente de turcoaz și gradient. Păstrează claritatea informației, dar face fiecare acțiune mai vizibilă.",points:[["A","Carduri cu personalitate","Forme rotunjite, profunzime subtilă și spațiere generoasă."],["B","Culoare funcțională","Turcoaz și albastru pentru orientare și stări active."],["C","Interacțiuni fluide","Tranziții discrete, micro-feedback și navigare tip app."]]},
+ warm:{index:"Direcția 03 · uman",title:"O identitate caldă, apropiată și naturală.",text:"Un limbaj vizual mai uman, cu tonuri de crem, teracotă și nisip. Formele organice și contrastul blând transmit apropiere, fără să piardă eleganța sau lizibilitatea.",points:[["A","Atmosferă primitoare","Paletă caldă și suprafețe luminoase."],["B","Forme organice","Colțuri asimetrice și iconuri mai blânde."],["C","Ton echilibrat","O combinație de eleganță, simplitate și căldură."]]}
+};
+let current="editorial";
+const screen=document.getElementById("screen");
+const tabs=[...document.querySelectorAll(".concept-tab")];
+function setConcept(name){
+ current=name;screen.dataset.concept=name;
+ tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.concept===name)));
+ const c=concepts[name];
+ document.getElementById("storyIndex").textContent=c.index;
+ document.getElementById("storyTitle").textContent=c.title;
+ document.getElementById("storyText").textContent=c.text;
+ document.getElementById("storyPoints").innerHTML=c.points.map(p=>'<li><span class="point-icon">'+p[0]+'</span><div><b>'+p[1]+'</b>'+p[2]+'</div></li>').join("");
+ document.getElementById("selectedText").textContent="";
+ document.getElementById("selectBtn").textContent="Selectez această direcție";
+}
+tabs.forEach(t=>t.addEventListener("click",()=>setConcept(t.dataset.concept)));
+function openPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));
+ document.querySelectorAll(".nav-choice").forEach(n=>n.classList.toggle("active",n.dataset.nav===id));
+ const main=document.querySelector(".app-main");main.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.nav)));
+document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.open)));
+document.getElementById("selectBtn").addEventListener("click",()=>{
+ const label={editorial:"Editorial natural",omnis:"Omnis modern",warm:"Comunitate caldă"}[current];
+ document.getElementById("selectedText").textContent="Ai selectat: "+label+". Scrie-mi în conversație numele variantei, iar apoi aplicăm direcția aleasă în aplicația reală.";
+ document.getElementById("selectBtn").textContent="Direcție selectată ✓";
+});
+</script>
+</body>
+</html>
