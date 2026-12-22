@@ -142,6 +142,20 @@
     .event-row:last-child{border:0}.event-row strong{display:block}.event-row small{color:var(--muted)}
     [hidden]{display:none!important}
 
+  
+    /* Vestitori — editorial OV style */
+    .group-card{background:#fff;border:1px solid #e5e9e6;border-radius:6px;overflow:hidden}
+    .group-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:17px 16px;border:0;background:#f1f3f0;color:var(--ink);text-align:left;font-weight:700;font-size:16px}
+    .group-toggle .chevron{color:#496779;font-size:19px;transition:transform .2s}
+    .group-toggle[aria-expanded="false"] .chevron{transform:rotate(-90deg)}
+    .member-list{padding:2px 16px}
+    .member-item{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #edf0ed;min-height:58px}
+    .member-item:last-child{border-bottom:0}
+    .member-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:#edf2f4;color:#456779;font-size:14px;font-weight:700}
+    .member-name{font-size:14px;font-weight:600;color:#293633;line-height:1.35}
+    .members-count{font-size:12px;color:var(--muted);font-weight:500}
+    .members-intro{font-size:14px;line-height:1.6;color:var(--muted);margin:0}
+
   </style>
 </head>
 <body>
@@ -202,9 +216,15 @@
       <div class="panel"><strong style="font-size:14px">Formate de mâncare</strong><div class="food" style="margin-top:12px"><span class="chip">Pizza</span><span class="chip">Burger</span><span class="chip">Sushi</span><span class="chip">Desert</span></div></div>
     </section>
     <section id="members" class="view">
-      <div><h2 style="margin:0 0 5px">Membrii grupei</h2><p class="subtle" style="margin:0">Un spațiu pentru a ne cunoaște mai bine.</p></div>
-      <div class="notice">Directorul membrilor va fi activat doar după configurarea accesului privat. Datele personale nu vor fi publicate în acest repository.</div>
-      <div class="panel"><strong>Profiluri de membri</strong><p class="subtle">Numele, fotografiile și datele de contact vor putea fi adăugate într-un spațiu securizat, cu acordul persoanelor.</p></div>
+      <div>
+        <div class="eyebrow">ORHEI VEST</div>
+        <h2 style="margin:5px 0 6px">Vestitori</h2>
+        <p class="members-intro">Grupa nr. 2 · O listă simplă pentru a ne cunoaște și a păstra legătura.</p>
+      </div>
+      <div class="section-head"><h2>Membrii grupei</h2><span class="members-count" id="membersCount">Se încarcă…</span></div>
+      <div id="groupsList" class="group-card" aria-live="polite">
+        <div class="member-list"><p class="subtle">Se încarcă lista membrilor…</p></div>
+      </div>
     </section>
     <section id="info" class="view">
       <h2 style="margin:0">Informații utile</h2>
@@ -237,7 +257,7 @@
   async function api(path,opts={}){const token=sessionStorage.getItem('ov_token');const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok)throw new Error(data.error||'A apărut o eroare');return data}
   function showSetup(){setupMode=true;authTitle.textContent='Configurare inițială';authIntro.textContent='Creează primul cont de administrator al aplicației.';document.getElementById('authName').hidden=false;document.getElementById('nameLabel').hidden=false;document.getElementById('setupKey').hidden=false;document.getElementById('keyLabel').hidden=false;authSubmit.textContent='Creează administratorul';}
   function showLogin(){setupMode=false;authTitle.textContent='Bine ai venit!';authIntro.textContent='Autentifică-te pentru a accesa spațiul privat al grupei.';document.getElementById('authName').hidden=true;document.getElementById('nameLabel').hidden=true;document.getElementById('setupKey').hidden=true;document.getElementById('keyLabel').hidden=true;authSubmit.textContent='Autentificare';}
-  async function enterApp(user){currentUser=user;authWrap.style.display='none';mainApp.classList.add('auth-ok');document.getElementById('accountBar').textContent='Conectat: '+(user.display_name||user.name)+' · '+(user.role==='admin'?'Administrator':'Membru');setAdminUi(user);await loadEvents();}
+  async function enterApp(user){currentUser=user;authWrap.style.display='none';mainApp.classList.add('auth-ok');document.getElementById('accountBar').textContent='Conectat: '+(user.display_name||user.name)+' · '+(user.role==='admin'?'Administrator':'Membru');setAdminUi(user);await Promise.all([loadEvents(),loadGroupMembers()]);}
 
   const adminCalendar=document.getElementById('adminCalendar');
   const eventForm=document.getElementById('eventForm');
@@ -245,6 +265,23 @@
   function setAdminUi(user){const isAdmin=user&&user.role==='admin';adminCalendar.hidden=!isAdmin;document.getElementById('refreshEvents').hidden=false;}
   function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function eventDateLabel(v){if(!v)return '';const d=new Date(v+'T12:00:00');return d.toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'});}
+
+  async function loadGroupMembers(){
+    const host=document.getElementById('groupsList'), count=document.getElementById('membersCount');
+    if(!host)return;
+    host.innerHTML='<div class="member-list"><p class="subtle">Se încarcă lista membrilor…</p></div>';
+    try{
+      const d=await api('/api/group-members');
+      const members=Array.isArray(d.members)?d.members:[];
+      count.textContent=members.length+' persoane';
+      if(!members.length){host.innerHTML='<div class="member-list"><p class="subtle">Lista nu conține încă membri.</p></div>';return;}
+      const initials=n=>String(n||'').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+      host.innerHTML='<button class="group-toggle" type="button" aria-expanded="true" aria-controls="group2Members"><span>Grupa nr. 2</span><span class="chevron" aria-hidden="true">⌄</span></button><div class="member-list" id="group2Members">'+members.map(m=>'<div class="member-item"><span class="member-avatar" aria-hidden="true">'+safeText(initials(m.display_name))+'</span><span class="member-name">'+safeText(m.display_name)+'</span></div>').join('')+'</div>';
+      const toggle=host.querySelector('.group-toggle'), list=host.querySelector('#group2Members');
+      toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));list.hidden=open;});
+    }catch(e){count.textContent='';host.innerHTML='<div class="member-list"><p class="subtle">Nu am putut încărca lista: '+safeText(e.message)+'</p></div>';}
+  }
+
   async function loadEvents(){eventsList.textContent='Se încarcă…';try{const d=await api('/api/events');const rows=Array.isArray(d.events)?d.events:(Array.isArray(d)?d:[]);if(!rows.length){eventsList.textContent='Nu există încă evenimente salvate.';return;}eventsList.innerHTML=rows.sort((a,b)=>(a.event_date||'').localeCompare(b.event_date||'')).map(e=>'<div class="event-row"><strong>'+safeText(e.title)+'</strong><small>'+safeText(eventDateLabel(e.event_date))+(e.event_time?' · '+safeText(e.event_time):'')+(e.location?' · '+safeText(e.location):'')+'</small>'+(e.description?'<p class="subtle" style="margin:4px 0 0">'+safeText(e.description)+'</p>':'')+'</div>').join('');}catch(e){eventsList.textContent='Nu am putut încărca evenimentele: '+e.message;}}
   eventForm.addEventListener('submit',async ev=>{ev.preventDefault();const msg=document.getElementById('eventMsg'),btn=eventForm.querySelector('button[type=submit]');msg.textContent='Se publică…';btn.disabled=true;try{await api('/api/events',{method:'POST',body:JSON.stringify({title:document.getElementById('eventTitle').value.trim(),event_date:document.getElementById('eventDate').value,event_time:document.getElementById('eventTime').value,location:document.getElementById('eventLocation').value.trim(),description:document.getElementById('eventDescription').value.trim(),recurrence:document.getElementById('eventRecurrence').value})});eventForm.reset();msg.textContent='Evenimentul a fost publicat.';await loadEvents();}catch(e){msg.textContent='Nu s-a putut publica: '+e.message;}finally{btn.disabled=false;}});
   document.getElementById('refreshEvents').addEventListener('click',loadEvents);
