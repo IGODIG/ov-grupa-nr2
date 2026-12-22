@@ -1,5 +1,5 @@
-const CACHE = "ov-grupa-nr2-v6";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE = "ov-grupa-nr2-v7";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./ov-grupa-icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
