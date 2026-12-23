@@ -61,6 +61,16 @@ Scop: aplicație mobilă pentru informarea și coordonarea Grupei Nr. 2, Orhei V
 - Verificată sintaxa JavaScript a paginii după corecțiile frontend.
 - Corectată schema foreign key a tabelului `support_notes`; verificarea `PRAGMA foreign_key_list(support_notes)` confirmă referința către `group_members(id)`.
 
+## 3a. Aspect nou (ramura `aspect-nou`, 23 decembrie 2026)
+
+- Acasă: soare care vorbește, drumul până la următoarea activitate, patru dale (Predicare, Membrii, Destindere, Ce urmează), alegere la întâmplare a formatului de mâncare. Informații utile este un rând sub dale.
+- Paleta OV, 6 culori, definite o singură dată la începutul stilurilor: alb `#FFFFFF` (fundal, carduri), gri închis `#292929` (tot textul), albastru `#4A6DA7` (butoane, linkuri, iconița activă, oamenii din scene), portocaliu `#E08A3C` (doar pe Acasă: salutul și cercurile de la Destindere și Ce urmează), gri deschis `#DFDFDF` (contururi, linii), galben `#F4C95D` (doar soarele). Formatele de mâncare au iconițe în loc de fotografii externe.
+- Acasă: dalele apar pe rând la deschidere, soarele face cu mâna, trec doi nori, fiecare iconiță are mișcarea ei, iar la atingere dala se apasă și iconița sare.
+- Pagină nouă Predicare, fără nume de perechi. Scene SVG proprii la Predicare, Broadcasting, Destindere și Membrii, fără sigle sau imagini jw.org; televizorul este un simplu link către jw.org. Toate animațiile se opresc la „mișcare redusă”.
+- Lista activităților arată fiecare serie o singură dată, cu data cea mai apropiată. Calendarul se deschide pe ziua curentă.
+- Corectate: apariția evenimentelor lunare în ziua lor, decalajul de o zi după schimbarea orei, săgețile lunilor în zilele 29-31, datele rămase în formulare după deconectare, formularul de logare deschis în afara ecranului, revenirea la Acasă pe internet lent.
+- Iconițe: Tabler Icons (licență MIT). Cache Service Worker: `ov-grupa-nr2-v24`.
+
 ## 4. Probleme rămase / îmbunătățiri recomandate
 
 ### Prioritate înaltă
