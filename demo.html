@@ -11,12 +11,14 @@
 /* Paleta OV: doar aceste 6 culori. Orice culoare nouă se ia de aici, nu se scrie cod de culoare mai jos. */
 :root{
  color-scheme:light;
- --alb:#FFFFFF;      /* fundalul paginii și al cardurilor */
- --text:#292929;     /* tot textul */
- --albastru:#4A6DA7; /* butoane, linkuri, iconița activă, oamenii din scene */
- --portocaliu:#E08A3C; /* a doua culoare, doar pe Acasă: salutul, Destindere și Ce urmează. Pe alb are 2,7:1: numai text mare sau iconițe cu nume lângă ele */
- --linie:#DFDFDF;    /* contururi și linii */
- --soare:#F4C95D;    /* doar soarele */
+ --alb:#FFFFFF;          /* fundaluri și carduri */
+ --text:#292929;         /* text principal, contrast ridicat */
+ --albastru:#4A6DA7;     /* albastru principal JW.ORG */
+ --albastru-pal:#9FB9E3; /* accente și suprafețe pastelate */
+ --liliac:#A9A7C9;       /* accent secundar */
+ --portocaliu:#F57B62;   /* coral din paleta JW.ORG */
+ --linie:#DFDFDF;        /* contururi și separatoare */
+ --soare:#FFCD5C;        /* auriu cald din paletă */
  --spring:cubic-bezier(.3,1.6,.5,1);
 }
 *{box-sizing:border-box}
@@ -27,6 +29,7 @@ button{cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
 ::placeholder{color:var(--text);opacity:.7}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 [hidden]{display:none!important}
 h2,h3,p{margin:0}
 .ic{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -35,7 +38,7 @@ h2,h3,p{margin:0}
 .eyebrow{color:var(--text);font-size:13px;font-weight:700}
 
 /* Antet */
-.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 .site-header{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;padding:9px 14px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--linie)}
 .site-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .brand-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--linie);border-radius:12px;color:var(--albastru);font-size:16px;font-weight:800;flex:none}
@@ -97,7 +100,9 @@ footer{text-align:center;color:var(--text);font-size:13px;padding:6px 20px 20px}
 .tile{border:1px solid var(--linie);background:var(--alb);color:var(--text);height:142px;border-radius:16px;padding:10px;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:transform .3s var(--spring)}
 .tile:active{transform:scale(.94)}
 .tile .disc{width:72px;height:72px;border-radius:50%;background:var(--albastru);color:var(--alb);display:grid;place-items:center;flex:none}
-.tile:nth-child(n+3) .disc{background:var(--portocaliu)}
+.tile:nth-child(2) .disc{background:var(--albastru-pal);color:var(--text)}
+.tile:nth-child(3) .disc{background:var(--liliac);color:var(--text)}
+.tile:nth-child(4) .disc{background:var(--portocaliu);color:var(--text)}
 .tile .ic{font-size:46px;stroke-width:2}
 .tile:nth-child(1){--at:.1s}.tile:nth-child(2){--at:.25s}.tile:nth-child(3){--at:.4s}.tile:nth-child(4){--at:.55s}
 .tile.intro{animation:tile-in .6s var(--spring) var(--at) both}
@@ -134,6 +139,7 @@ footer{text-align:center;color:var(--text);font-size:13px;padding:6px 20px 20px}
 .event-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .page-tools{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
 .page-tools select,.profile-search{min-height:48px;border:1px solid var(--linie);border-radius:14px;padding:9px 12px;background:var(--alb);color:var(--text);font-size:16px;min-width:0;width:100%}
+.page-tools select{padding:9px 42px 9px 14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%234A6DA7%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 .pill-btn.active{border-color:var(--albastru)}
 
 /* Scenele animate */
@@ -316,13 +322,13 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   <main>
     <section id="home" class="view active" aria-label="Acasă">
       <button class="sun-card" id="sunCard" type="button"><span class="sky" aria-hidden="true"><span class="cloud"><svg viewBox="0 0 40 16"><path d="M9 16h21a6 6 0 0 0 1-11.9A9 9 0 0 0 14.5 3 6 6 0 0 0 7.5 6 5.2 5.2 0 0 0 9 16z"/></svg></span><span class="cloud"><svg viewBox="0 0 40 16"><path d="M9 16h21a6 6 0 0 0 1-11.9A9 9 0 0 0 14.5 3 6 6 0 0 0 7.5 6 5.2 5.2 0 0 0 9 16z"/></svg></span></span><svg class="sun-pic" viewBox="0 0 120 120" aria-hidden="true"><g id="sun"><g class="sun-rays" stroke="var(--soare)" stroke-width="8" stroke-linecap="round"><path d="M60 6v9M60 105v9M6 60h9M22 22l6 6M92 92l6 6M22 98l6-6M86 17l-4 8"/></g><g class="sun-face"><circle cx="60" cy="60" r="35" fill="var(--soare)"/><g class="sun-eyes" fill="var(--text)"><circle cx="48" cy="54" r="4.5"/><circle cx="72" cy="54" r="4.5"/></g><path d="M46 67q14 15 28 0" fill="none" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/></g><g class="sun-arm"><path d="M88 74L112 52" stroke="var(--soare)" stroke-width="10" stroke-linecap="round"/><circle cx="114" cy="50" r="8" fill="var(--soare)"/></g></g></svg><span><span class="sun-say" id="sunSay" aria-live="polite">Bună!</span><small>Grupa nr. 2</small></span></button>
-      <button class="panel path-card" id="pathCard" type="button">Se încarcă programul…</button>
       <div class="tiles">
         <button class="tile intro" type="button" data-go="preaching"><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg></span>Predicare</button>
         <button class="tile intro" type="button" data-go="members"><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>Membrii</button>
         <button class="tile intro" type="button" data-go="relax"><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-pizza"/></svg></span>Destindere</button>
         <button class="tile intro" type="button" data-go="calendar" data-anchor="upcomingPanel"><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>Ce urmează</button>
       </div>
+      <button class="panel path-card" id="pathCard" type="button">Se încarcă programul…</button>
       <button class="info-row" type="button" data-go="info"><svg class="ic" aria-hidden="true"><use href="#i-info-circle"/></svg>Informații utile</button>
       <div class="panel pick" id="pick"><span id="pickSay" aria-live="polite">Ce gustăm data viitoare?</span><div class="pick-row"><div class="pick-icon tint" id="pickIcon"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></div><button id="pickBtn" type="button">Alege tu pentru noi</button></div></div>
       <div class="panel"><h3>În curând, împreună</h3><div id="homeUpcoming"><div class="empty-state">Se încarcă…</div></div><button class="small-action" type="button" data-go="calendar">Deschide calendarul</button></div>
@@ -337,7 +343,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         <div id="calendarGrid" class="calendar"></div><div id="selectedDate" class="day-detail" aria-live="polite"></div>
       </div>
       <div class="panel" id="upcomingPanel"><div class="section-head"><h3>Ce urmează</h3><button id="refreshEvents" class="small-action" type="button">Reîncarcă</button></div>
-        <div class="page-tools"><select id="eventFilter" aria-label="Filtrează activitățile"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select><button class="pill-btn active" id="showAllEvents" type="button">Toate</button></div>
+        <div class="page-tools"><label class="sr-only" for="eventFilter">Filtrează activitățile</label><select id="eventFilter" aria-label="Filtrează activitățile"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select></div>
         <div id="eventsList"><div class="empty-state">Se încarcă…</div></div></div>
       <div class="scene" id="broadcastingScene"><div><h3>Broadcasting</h3><p>Împreună, acasă la cineva</p><p class="hint">În prima zi de luni a fiecărei luni. Atinge televizorul și se deschide jw.org.</p></div><svg data-scene="broadcasting" role="group" aria-label="Cinci oameni pe canapea privesc împreună un program la televizor"></svg></div>
       <section id="adminCalendar" class="panel" hidden>
@@ -452,11 +458,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   }
   document.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-go]');if(!b)return;
-    const open=()=>go(b.dataset.go,b.dataset.anchor);
-    if(!b.matches('.tile')||reduceMotion.matches)return open();
-    // Dala se apasă și iconița sare, apoi se deschide pagina.
-    if(b.classList.contains('hop'))return;
-    b.classList.add('hop');setTimeout(()=>{b.classList.remove('hop');open()},320);
+    go(b.dataset.go,b.dataset.anchor);
   });
   // Dalele apar pe rând doar la deschiderea aplicației, nu la fiecare întoarcere pe Acasă.
   setTimeout(()=>document.querySelectorAll('.tile.intro').forEach(t=>t.classList.remove('intro')),1400);
@@ -658,6 +660,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     const found=agenda(iso,iso);
     byId('selectedDate').innerHTML='<h3>'+safeText((iso===isoToday()?'Azi, ':'')+dateLong(iso))+'</h3>'+(found.length?found.map(e=>eventCard(e,{date:false})).join(''):'<p class="subtle">'+(eventsState==='error'?notLoaded:'Nu sunt activități confirmate pentru această zi.')+'</p>');
     document.querySelectorAll('#calendarGrid .day').forEach(b=>{const on=b.dataset.iso===iso;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
+    renderEventList();
   }
   function renderCalendar(){
     const y=shown.getFullYear(),m=shown.getMonth(),g=byId('calendarGrid'),count=new Date(y,m+1,0).getDate();
@@ -680,13 +683,12 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   function moveMonth(n){shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);renderCalendar()}
   byId('prev').onclick=()=>moveMonth(-1);byId('next').onclick=()=>moveMonth(1);
   function renderEventList(){
-    const list=upcomingOnce(calendarFilter==='all'?'':calendarFilter);
-    byId('eventsList').innerHTML=eventsState==='error'?emptyState(notLoaded):list.map(e=>eventCard(e,{ics:true})).join('')||emptyState('Nu există activități pentru filtrul ales.');
+    const selectedIsUpcoming=selectedCalendarDate>=isoToday();
+    const list=upcomingOnce(calendarFilter==='all'?'':calendarFilter).filter(e=>!selectedIsUpcoming||e.event_date!==selectedCalendarDate);
+    byId('eventsList').innerHTML=eventsState==='error'?emptyState(notLoaded):list.map(e=>eventCard(e,{ics:true})).join('')||emptyState('Nu există alte activități viitoare pentru filtrul ales.');
     byId('cleaningNotice').hidden=eventsState!=='ready'||upcomingOnce('curatenie').length>0;
-    byId('showAllEvents').classList.toggle('active',calendarFilter==='all');
   }
   byId('eventFilter').addEventListener('change',e=>{calendarFilter=e.target.value;renderEventList()});
-  byId('showAllEvents').addEventListener('click',()=>{calendarFilter='all';byId('eventFilter').value='all';renderEventList()});
 
   // Destindere
   function renderRelaxPage(){
