@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Cadre</title><style>body{margin:0;background:#888;display:flex;gap:10px}iframe{border:0;background:#fff}p{margin:0;color:#fff;font:12px sans-serif}</style>
+<script>
+// Oprește animațiile la un moment dat: #lățime;ms,ms,ms;înălțime
+const [w,ts,h='960',tap='']=location.hash.slice(1).split(';');
+ts.split(',').forEach(t=>{const d=document.createElement('div'),p=document.createElement('p'),i=document.createElement('iframe');p.textContent=w+' px, '+t+' ms';i.width=w;i.height=h;i.src='demo.html';d.append(p,i);document.body.append(d);
+ i.onload=()=>setTimeout(()=>{const D=i.contentDocument;D.querySelectorAll('.tile').forEach(x=>{x.classList.add('intro');if(tap)x.classList.add('hop')});if(tap)i.contentWindow.eval("go('relax');go('home')");
+  D.getAnimations().forEach(a=>{a.pause();a.currentTime=+t});p.textContent+=' doc '+D.documentElement.scrollWidth},1700)});
+</script>
