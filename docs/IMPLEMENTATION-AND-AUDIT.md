@@ -64,10 +64,11 @@ Scop: aplicație mobilă pentru informarea și coordonarea Grupei Nr. 2, Orhei V
 ## 3a. Aspect nou (ramura `aspect-nou`, 23 decembrie 2026)
 
 - Acasă: soare care vorbește, drumul până la următoarea activitate, patru dale (Predicare, Membrii, Destindere, Ce urmează), alegere la întâmplare a formatului de mâncare. Informații utile este un rând sub dale.
+- Stil curat: alb, gri închis și un singur albastru (`#3A6EA5`); soarele e singura pată caldă. Formatele de mâncare au iconițe în loc de fotografii externe.
 - Pagină nouă Predicare, fără nume de perechi. Scene SVG proprii la Predicare, Broadcasting, Destindere și Membrii, fără sigle sau imagini jw.org; televizorul este un simplu link către jw.org. Toate animațiile se opresc la „mișcare redusă”.
 - Lista activităților arată fiecare serie o singură dată, cu data cea mai apropiată. Calendarul se deschide pe ziua curentă.
 - Corectate: apariția evenimentelor lunare în ziua lor, decalajul de o zi după schimbarea orei, săgețile lunilor în zilele 29-31, datele rămase în formulare după deconectare, formularul de logare deschis în afara ecranului, revenirea la Acasă pe internet lent.
-- Iconițe: Tabler Icons (licență MIT). Cache Service Worker: `ov-grupa-nr2-v20`.
+- Iconițe: Tabler Icons (licență MIT). Cache Service Worker: `ov-grupa-nr2-v21`.
 
 ## 4. Probleme rămase / îmbunătățiri recomandate
 
