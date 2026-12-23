@@ -13,12 +13,14 @@
 /* Paleta OV: doar aceste 6 culori. Orice culoare nouă se ia de aici, nu se scrie cod de culoare mai jos. */
 :root{
  color-scheme:light;
- --alb:#FFFFFF;      /* fundalul paginii și al cardurilor */
- --text:#292929;     /* tot textul */
- --albastru:#4A6DA7; /* butoane, linkuri, iconița activă, oamenii din scene */
- --portocaliu:#E08A3C; /* a doua culoare, doar pe Acasă: salutul, Destindere și Ce urmează. Pe alb are 2,7:1: numai text mare sau iconițe cu nume lângă ele */
- --linie:#DFDFDF;    /* contururi și linii */
- --soare:#F4C95D;    /* doar soarele */
+ --alb:#FFFFFF;          /* fundaluri și carduri */
+ --text:#292929;         /* text principal, contrast ridicat */
+ --albastru:#4A6DA7;     /* albastru principal JW.ORG */
+ --albastru-pal:#9FB9E3; /* accente și suprafețe pastelate */
+ --liliac:#A9A7C9;       /* accent secundar */
+ --portocaliu:#F57B62;   /* coral din paleta JW.ORG */
+ --linie:#DFDFDF;        /* contururi și separatoare */
+ --soare:#FFCD5C;        /* auriu cald din paletă */
  --spring:cubic-bezier(.3,1.6,.5,1);
 }
 *{box-sizing:border-box}
@@ -99,7 +101,9 @@ footer{text-align:center;color:var(--text);font-size:13px;padding:6px 20px 20px}
 .tile{border:1px solid var(--linie);background:var(--alb);color:var(--text);height:142px;border-radius:16px;padding:10px;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:transform .3s var(--spring)}
 .tile:active{transform:scale(.94)}
 .tile .disc{width:72px;height:72px;border-radius:50%;background:var(--albastru);color:var(--alb);display:grid;place-items:center;flex:none}
-.tile:nth-child(n+3) .disc{background:var(--portocaliu)}
+.tile:nth-child(2) .disc{background:var(--albastru-pal);color:var(--text)}
+.tile:nth-child(3) .disc{background:var(--liliac);color:var(--text)}
+.tile:nth-child(4) .disc{background:var(--portocaliu);color:var(--text)}
 .tile .ic{font-size:46px;stroke-width:2}
 .tile:nth-child(1){--at:.1s}.tile:nth-child(2){--at:.25s}.tile:nth-child(3){--at:.4s}.tile:nth-child(4){--at:.55s}
 .tile.intro{animation:tile-in .6s var(--spring) var(--at) both}
