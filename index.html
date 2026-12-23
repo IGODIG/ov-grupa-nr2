@@ -100,7 +100,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 20px 20px
 /* Activități */
 .event-card{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:13px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
 .event-card:first-child{border-top:0}
-.event-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:34px}
+.event-icon{flex:none;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:34px}
 .event-main{min-width:0;overflow-wrap:anywhere}
 .event-main strong{display:block;font-size:17px;line-height:1.3;font-weight:700}
 .event-main p{font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
@@ -157,7 +157,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 20px 20px
 /* Calendar */
 .monthbar{display:flex;align-items:center;justify-content:space-between}
 .monthbar button{width:48px;height:48px;border:0;border-radius:16px;font-size:28px;line-height:1}
-.monthbar strong{font-size:19px;font-weight:700}
+.monthbar strong{font-size:19px;font-weight:700;text-align:center;white-space:nowrap}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
 .calendar span{font-size:13px;text-align:center;color:var(--muted);padding:4px 0;font-weight:650}
 .day{border:2px solid transparent;background:transparent;border-radius:14px;height:46px;padding:0;color:var(--ink);font-size:16px}
@@ -175,7 +175,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 20px 20px
 .food-template strong{display:block;font-size:17px}
 .food-template span{display:block;font-size:14px;line-height:1.4;color:var(--muted);margin-top:2px}
 .food-template.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
-.food-template.selected strong:after{content:" · programat";font-size:13px;color:var(--blue)}
+.food-template.selected strong:after{content:"programat";display:block;font-size:13px;color:var(--blue)}
 
 /* Membrii */
 .members-count{padding:6px 12px;border-radius:99px;font-size:14px;font-weight:650;white-space:nowrap}
@@ -225,9 +225,11 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 #supportForm button.action{border:0;background:var(--blue);color:#fff}
 
 @media(max-width:350px){
+ .admin-mode .navbtn{font-size:11px;letter-spacing:-.03em}
  .site-header{padding:9px 10px;gap:6px}.site-brand{gap:7px}.site-brand h1{font-size:15px}.brand-mark{width:32px;height:32px;font-size:14px}
  .accountbar button{padding:8px 10px;font-size:13px}
  .sun-card svg{width:76px;height:76px}.sun-say{font-size:20px}
+ .monthbar strong{font-size:17px}.monthbar button{width:44px}
  .admin-two{grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:600px){
@@ -385,7 +387,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     if(target)target.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});
   }
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go,b.dataset.anchor)});
-  addEventListener('resize',movePill);
+  if('ResizeObserver' in window)new ResizeObserver(movePill).observe(document.querySelector('.navinner'));else addEventListener('resize',movePill);
 
   // ---------- Scenele animate (desene proprii, fără sigle) ----------
   // Figurile sunt scrise direct în fiecare scenă, nu prin <use>, ca picioarele să se miște și în Safari.
@@ -415,7 +417,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         '<g class="sc-wa">'+at(4,0,1,step(1,manBag))+at(48,6,.94,step(2,womanBag))+'</g>'+
         '<g class="sc-wb">'+at(104,-3,1.03,step(1,manBag))+at(151,8,.92,step(2,manBag))+'</g>'+
         '<g class="sc-wc">'+at(200,2,.98,step(1,womanBag))+at(250,10,.9,step(2,womanBag))+'</g></g></g>'},
-      membrii:{box:'0 0 300 148',art:'<path d="M0 134h300v14H0z" fill="var(--w)"/><path d="M0 134h300" stroke="currentColor" stroke-width="3"/>'+
+      membrii:{box:'0 0 300 148',art:'<path d="M0 134h300" stroke="currentColor" stroke-width="3"/>'+
         come(-60,3.2,0,29,1.08,womanPhoto)+come(-110,1.6,44,11,1.26,manPhoto)+come(-160,0,96,21,1.16,womanPhoto)+come(160,.8,144,17,1.2,manPhoto)+come(110,2.4,196,32,1.04,womanPhoto)+come(60,4,237,8,1.29,manPhoto)+
         '<path class="sc-fr" d="M4 24V6h20M276 6h20v18M296 124v18h-20M24 142H4v-18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect class="sc-fl" width="300" height="148" fill="#fff"/>'},
       destindere:{box:'0 0 300 130',art:'<g fill="var(--w)" stroke="currentColor" stroke-width="2.5"><path d="M36 117V82M264 117V78"/><circle cx="36" cy="62" r="21"/><circle cx="264" cy="56" r="23"/><path d="M112 117V64l38-26 38 26v53z"/><path d="M142 117V90h17v27M122 74h13v13h-13zM166 74h13v13h-13z"/></g><path d="M0 117h300" stroke="currentColor" stroke-width="3"/><g class="sc-road">'+
