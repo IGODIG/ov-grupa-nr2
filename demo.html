@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="OV – Grupa Nr. 2 · Orhei Vest">
+  <title>OV Grupa 2, variantă de test</title>
+  <meta name="claude:search" content="Varianta de test a aplicației de telefon OV Grupa Nr. 2, cu nume și date inventate. Are un soare care vorbește, patru dale albe cu iconițe albastre, calendar, scene animate și o listă de membri.">
+  <style>
+:root{
+ color-scheme:light;
+ --ink:#2B2F33;--muted:#5F6B78;--line:#D6DEE8;--hair:#EEF2F6;--white:#FFFFFF;
+ --blue:#3A6EA5;--tint:#EDF3F9;--soft:#C5D6E8;
+ --sun:#F4C95D;--sun-ink:#2B2F33;
+ --spring:cubic-bezier(.3,1.6,.5,1);
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;overflow-x:clip;background:var(--white);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+h2,h3,p{margin:0}
+.ic{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tint{background:var(--tint);color:var(--blue)}
+.subtle{color:var(--muted);font-size:14px}
+.eyebrow{color:var(--muted);font-size:13px;font-weight:700}
+
+/* Antet */
+.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.site-header{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;padding:9px 14px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.site-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;color:var(--blue);font-size:16px;font-weight:800;flex:none}
+.site-brand h1{font-size:17px;line-height:1.2;margin:0;font-weight:750;letter-spacing:-.02em}
+.header-actions,.accountbar{display:flex;align-items:center;gap:7px;flex:none;font-size:13px;color:var(--muted)}
+.header-home{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--white);color:var(--blue);font-size:24px}
+.app[data-view="home"] .header-home{display:none}
+.accountbar button{min-height:42px;padding:8px 14px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:14px;font-weight:700}
+.account-status{display:none}
+
+/* Pagini */
+main{padding:14px 14px 22px}
+.view{display:none;gap:14px}
+.view.active{display:grid;grid-template-columns:minmax(0,1fr);animation:page-in .35s ease both}
+@keyframes page-in{from{opacity:0;transform:translateY(8px)}}
+.panel{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px;scroll-margin-top:78px}
+.panel h3{font-size:18px;line-height:1.3;font-weight:700}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.view-title{font-size:24px;line-height:1.2;font-weight:750}
+.notice{padding:13px 15px;background:var(--tint);border-radius:18px;color:var(--ink);font-size:14px}
+.empty-state{padding:18px 8px;text-align:center;color:var(--muted);font-size:15px}
+.action,.small-action,.pill-btn{min-height:44px;border:1px solid var(--line);background:var(--white);border-radius:14px;padding:9px 14px;color:var(--blue);font-size:14px;font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 20px 20px}
+
+/* Acasă: soarele */
+.sun-card{width:100%;border:0;background:transparent;color:var(--ink);padding:4px 4px 10px;display:flex;gap:14px;align-items:center;text-align:left;border-bottom:1px solid var(--hair)}
+.sun-card svg{width:92px;height:92px;flex:none;overflow:visible}
+.sun-say{font-size:22px;font-weight:700;line-height:1.25}
+.sun-card small{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.sun-rays{animation:sun-turn 40s linear infinite;transform-origin:60px 60px}
+.sun-face{animation:sun-breathe 5s ease-in-out infinite;transform-origin:60px 60px}
+.sun-eyes{animation:sun-blink 6s infinite;transform-origin:60px 54px}
+.sun-hop{animation:sun-hop .8s;transform-origin:60px 95px}
+@keyframes sun-turn{to{transform:rotate(360deg)}}
+@keyframes sun-breathe{50%{transform:scale(1.04)}}
+@keyframes sun-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes sun-hop{30%{transform:translateY(-14px) rotate(-8deg)}60%{transform:translateY(0) scale(1.06,.92)}80%{transform:translateY(-4px)}}
+
+/* Acasă: drumul până la următoarea activitate */
+.path-card{display:block;width:100%;text-align:left;color:var(--ink);font-size:17px;font-weight:650;line-height:1.35}
+.path-card small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+.path{display:flex;align-items:center;gap:5px;margin-top:12px}
+.path i{flex:1;height:10px;border-radius:10px;background:var(--soft);animation:pop .45s both;animation-delay:calc(var(--i)*80ms)}
+.path .ic{font-size:36px;color:var(--blue);margin-left:3px}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.12)}}
+
+/* Acasă: cele patru dale */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--line);background:var(--white);color:var(--ink);height:142px;border-radius:16px;padding:10px;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:transform .3s var(--spring)}
+.tile:active{transform:scale(.94)}
+.tile .ic{font-size:68px;color:var(--blue);stroke-width:1.75;animation:nudge 16s ease-in-out infinite}
+.tile:nth-child(2) .ic{animation-delay:4s}.tile:nth-child(3) .ic{animation-delay:8s}.tile:nth-child(4) .ic{animation-delay:12s}
+@keyframes nudge{0%,10%,100%{transform:none}3%{transform:translateY(-6px) rotate(-4deg)}7%{transform:translateY(0) rotate(3deg)}}
+.info-row{display:flex;align-items:center;gap:8px;min-height:56px;border:1px solid var(--line);border-radius:16px;background:var(--white);color:var(--ink);font-size:16px;font-weight:600;padding:0 16px}
+.info-row .ic{font-size:30px;color:var(--blue)}
+
+/* Acasă: ce gustăm */
+.pick{position:relative;font-size:17px;font-weight:650}
+.pick-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pick-icon{width:88px;height:88px;border-radius:24px;display:grid;place-items:center;flex:none;font-size:60px}
+.pick-row button{flex:1;min-height:52px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:16px;font-weight:700}
+.confetti{position:absolute;width:9px;height:9px;border-radius:3px;pointer-events:none;animation:confetti 1.2s ease-out both}
+@keyframes confetti{to{transform:translate(var(--a),var(--tint)) rotate(300deg);opacity:0}}
+
+/* Activități */
+.event-card{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:13px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
+.event-card:first-child{border-top:0}
+.event-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:34px}
+.event-main{min-width:0;overflow-wrap:anywhere}
+.event-main strong{display:block;font-size:17px;line-height:1.3;font-weight:700}
+.event-main p{font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
+.event-main .when{color:var(--ink)}
+.event-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.event-type-tag{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--tint);color:var(--blue);font-size:13px;font-weight:650}
+.page-tools{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+.page-tools select,.profile-search{min-height:48px;border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--white);color:var(--ink);font-size:16px;min-width:0;width:100%}
+.pill-btn.active{background:var(--tint);border-color:transparent}
+
+/* Scenele animate */
+.scene{--w:#FFFFFF;--sb:var(--tint);overflow:hidden;border-radius:16px;background:var(--tint);color:var(--blue);padding-top:16px;scroll-margin-top:78px}
+.scene h2,.scene h3{font-size:24px;line-height:1.2;font-weight:700;padding:0 17px}
+.scene>div>p{font-size:18px;line-height:1.35;padding:0 17px}
+.scene svg{display:block;width:100%;height:auto;margin-top:10px}
+.scene .hint{font-size:14px;margin-top:6px}
+.scene a{color:inherit;cursor:pointer}
+.scene a:focus-visible{outline:none}.scene a:focus-visible .tv-frame{stroke:var(--ink);stroke-width:5}
+.sc-s1{animation:sc-step 1.5s ease-in-out infinite}.sc-s2{animation:sc-step 1.7s -.8s ease-in-out infinite}
+.sc-l1,.sc-l2{transform-box:fill-box;transform-origin:50% 0;animation:sc-leg 1.5s ease-in-out infinite}.sc-l2{animation-delay:-.75s}
+.sc-wa{animation:sc-wa 33s linear infinite}.sc-wb{animation:sc-wb 33s linear infinite}.sc-wc{animation:sc-wc 33s linear infinite}
+.sc-road{animation:sc-road 26s linear infinite}
+@keyframes sc-step{50%{transform:translateY(-2px)}}
+@keyframes sc-leg{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}
+@keyframes sc-wa{0%{transform:translateX(-115px)}33%,100%{transform:translateX(310px)}}
+@keyframes sc-wb{0%,33%{transform:translateX(-215px)}66%,100%{transform:translateX(210px)}}
+@keyframes sc-wc{0%,66%{transform:translateX(-315px)}99%,100%{transform:translateX(110px)}}
+@keyframes sc-road{from{transform:translateX(-310px)}to{transform:translateX(310px)}}
+.sc-b{animation:sc-br 4.5s ease-in-out infinite}.sc-b2{animation-delay:-1.5s}.sc-b3{animation-delay:-3s}
+.sc-l{animation:sc-l 14s ease-in-out infinite}.sc-r{animation:sc-r 14s ease-in-out infinite}.sc-gl{animation:sc-gl 6s ease-in-out infinite}
+.sc-hd{animation:sc-hd 7s ease-in-out infinite}.sc-am{transform-origin:170px 62px;animation:sc-am 8s ease-in-out infinite}
+@keyframes sc-br{50%{transform:translateY(-1.5px)}}
+@keyframes sc-l{0%,40%,75%,100%{transform:translateX(0)}48%,66%{transform:translateX(4px)}}
+@keyframes sc-r{0%,42%,75%,100%{transform:translateX(0)}50%,66%{transform:translateX(-4px)}}
+@keyframes sc-gl{0%,100%{opacity:.35}50%{opacity:.8}}
+@keyframes sc-hd{0%,100%{transform:translateX(-1px)}50%{transform:translateX(1.5px)}}
+@keyframes sc-am{0%,20%,85%,100%{transform:rotate(0)}40%,65%{transform:rotate(-38deg)}}
+.sc-g{animation:sc-g 18s infinite both;animation-delay:var(--d)}
+.sc-a,.sc-z{transform-box:fill-box;transform-origin:50% 0;animation:sc-la 18s infinite both;animation-delay:var(--d)}.sc-z{animation-name:sc-lb}
+.sc-fl{opacity:0;animation:sc-fl 18s infinite both}.sc-fr{animation:sc-fr 18s infinite both}
+@keyframes sc-g{0%{transform:translateX(var(--f));animation-timing-function:linear}18%,78%{transform:translateX(0);animation-timing-function:linear}96%,100%{transform:translateX(var(--f))}}
+@keyframes sc-la{0%,6%,12%{transform:rotate(14deg)}3%,9%,15%{transform:rotate(-14deg)}18%,78%{transform:rotate(0)}81%,87%,93%{transform:rotate(14deg)}84%,90%{transform:rotate(-14deg)}96%,100%{transform:rotate(0)}}
+@keyframes sc-lb{0%,6%,12%{transform:rotate(-14deg)}3%,9%,15%{transform:rotate(14deg)}18%,78%{transform:rotate(0)}81%,87%,93%{transform:rotate(-14deg)}84%,90%{transform:rotate(14deg)}96%,100%{transform:rotate(0)}}
+@keyframes sc-fl{0%,54%{opacity:0}55%{opacity:.9}60%,100%{opacity:0}}
+@keyframes sc-fr{0%,42%{opacity:0}46%,68%{opacity:1}73%,100%{opacity:0}}
+
+/* Predicare */
+.fact{display:flex;align-items:center;gap:13px;padding:8px 0;font-size:17px;font-weight:650;line-height:1.35}
+.fact small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.fact:first-letter{text-transform:uppercase}
+.dates{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dates span{padding:9px 14px;border-radius:99px;font-size:15px;font-weight:650}
+
+/* Calendar */
+.monthbar{display:flex;align-items:center;justify-content:space-between}
+.monthbar button{width:48px;height:48px;border:0;border-radius:16px;font-size:28px;line-height:1}
+.monthbar strong{font-size:19px;font-weight:700}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.calendar span{font-size:13px;text-align:center;color:var(--muted);padding:4px 0;font-weight:650}
+.day{border:2px solid transparent;background:transparent;border-radius:14px;height:46px;padding:0;color:var(--ink);font-size:16px}
+.day.has-event{background:var(--tint);color:var(--blue);font-weight:750}
+.day.today{border-color:var(--blue)}
+.day.selected{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:750}
+.day-detail{border-top:1px solid var(--line);padding-top:12px}
+.day-detail h3::first-letter{text-transform:uppercase}
+
+/* Destindere */
+.food-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.food-template{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--white)}
+.food-photo{display:grid;place-items:center;padding:18px 0 4px;font-size:68px;color:var(--blue)}
+.food-template>div:last-child{padding:8px 13px 14px;text-align:center}
+.food-template strong{display:block;font-size:17px}
+.food-template span{display:block;font-size:14px;line-height:1.4;color:var(--muted);margin-top:2px}
+.food-template.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.food-template.selected strong:after{content:" · programat";font-size:13px;color:var(--blue)}
+
+/* Membrii */
+.members-count{padding:6px 12px;border-radius:99px;font-size:14px;font-weight:650;white-space:nowrap}
+.member-item{display:flex;align-items:center;gap:13px;padding:9px 0;border-top:1px solid var(--line);font-size:17px;font-weight:600;line-height:1.3}
+.member-item:first-child{border-top:0}
+.member-avatar{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700}
+
+/* Informații */
+.info-accordion{border:1px solid var(--line);border-radius:20px;background:var(--white);overflow:hidden}
+.info-accordion summary{cursor:pointer;list-style:none;padding:16px;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:12px}
+.info-accordion summary::-webkit-details-marker{display:none}
+.info-accordion summary:after{content:"+";color:var(--blue);font-size:24px;line-height:1}
+.info-accordion[open] summary:after{content:"−"}
+.accordion-body{padding:0 16px 16px;color:var(--muted);font-size:15px}
+
+/* Bara de jos */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--line)}
+.navinner{position:relative;max-width:740px;margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.navbtn{position:relative;min-width:0;height:66px;padding:0;border:0;border-radius:18px;background:transparent;color:var(--muted);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .3s}
+.navbtn .ic{font-size:33px;color:#7F8D9B;transition:transform .4s var(--spring)}
+.navbtn.active{color:var(--blue)}
+.navbtn.active .ic{color:var(--blue);transform:translateY(-2px) scale(1.08)}
+#navPill{position:absolute;top:-7px;left:0;height:3px;border-radius:3px;background:var(--blue);transition:transform .45s var(--spring),width .3s}
+.admin-mode .navbtn{font-size:12px}
+
+/* Logare */
+.auth-wrap{position:fixed;inset:0;z-index:20;display:grid;align-items:start;justify-items:center;overflow:auto;padding:20px 14px;background:rgba(43,47,51,.5)}
+.auth-card{width:min(440px,100%);margin:auto;background:var(--white);border-radius:26px;padding:22px}
+.auth-card h2{font-size:24px;line-height:1.2;margin-bottom:6px}.auth-card>p{color:var(--muted);font-size:15px}
+.auth-card label,.admin-form label{display:block;font-size:15px;font-weight:650;margin:14px 0 5px}
+.auth-card input,.admin-form input,.admin-form textarea,.admin-form select{width:100%;min-height:48px;border:1px solid #AEBBC8;border-radius:14px;padding:10px 12px;background:var(--white);color:var(--ink);font-size:16px}
+#authSubmit,.admin-submit{width:100%;min-height:50px;margin-top:18px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:16px;font-weight:700}
+#authClose{width:100%;margin-top:8px}
+#authMsg{font-size:15px;font-weight:600;color:var(--ink);min-height:22px;margin-top:8px}
+.admin-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cancelEventEdit{width:100%;margin-top:8px}
+
+/* Sprijin */
+#support .section-head{flex-wrap:wrap}
+.support-private{background:var(--tint);border-radius:18px;padding:15px;color:var(--ink);font-size:14px}
+.support-note{padding:12px 0;border-top:1px solid var(--line);text-align:left;color:var(--ink);overflow-wrap:anywhere}
+#supportForm{display:grid;gap:12px}
+#supportForm .support-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#supportForm label{display:grid;gap:6px;min-width:0;font-size:15px;font-weight:650}
+#supportForm select,#supportForm textarea{width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #AEBBC8;border-radius:14px;background:var(--white);color:var(--ink);font-size:16px}
+#supportForm textarea{min-height:104px;resize:vertical}
+#supportForm button.action{border:0;background:var(--blue);color:#fff}
+
+@media(max-width:350px){
+ .site-header{padding:9px 10px;gap:6px}.site-brand{gap:7px}.site-brand h1{font-size:15px}.brand-mark{width:32px;height:32px;font-size:14px}
+ .accountbar button{padding:8px 10px;font-size:13px}
+ .sun-card svg{width:76px;height:76px}.sun-say{font-size:20px}
+ .admin-two{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:600px){
+ .site-header{padding:12px 26px}.site-brand h1{font-size:20px}
+ main{padding:22px 26px 28px}.view{gap:18px}
+ .panel{padding:20px}
+ .tiles,.food-template-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .food-template-grid{gap:14px}
+ .scene{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:center;padding:0}
+ .scene h2,.scene h3{font-size:28px;padding:0 0 0 24px}.scene>div>p{padding:0 0 0 24px}
+ .scene svg{margin:0;background:linear-gradient(var(--sb),var(--sb))}
+ .sun-say{font-size:26px}
+ #support .support-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#support .full{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+ .sc-static{transform:translate(25px,17px) scale(.83)}
+}
+.test-strip{padding:7px 14px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<!-- Iconițe: Tabler Icons, licență MIT, © Paweł Kuna -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-burger" viewBox="0 0 24 24"><path d="M4 15h16a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4" /><path d="M12 4c3.783 0 6.953 2.133 7.786 5h-15.572c.833 -2.867 4.003 -5 7.786 -5" /><path d="M5 12h14" /></symbol>
+<symbol id="i-cake" viewBox="0 0 24 24"><path d="M3 20h18v-8a3 3 0 0 0 -3 -3h-12a3 3 0 0 0 -3 3v8" /><path d="M3 14.803c.312 .135 .654 .204 1 .197a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1c.35 .007 .692 -.062 1 -.197" /><path d="M12 4l1.465 1.638a2 2 0 1 1 -3.015 .099l1.55 -1.737" /></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></symbol>
+<symbol id="i-device-tv" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9" /><path d="M16 3l-4 4l-4 -4" /></symbol>
+<symbol id="i-fish" viewBox="0 0 24 24"><path d="M16.69 7.44a6.973 6.973 0 0 0 -1.69 4.56c0 1.747 .64 3.345 1.699 4.571" /><path d="M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25 -7.761 -12.285 -6.142 -20 2.504" /><path d="M18 11v.01" /><path d="M11.5 10.5c-.667 1 -.667 2 0 3" /></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" /></symbol>
+<symbol id="i-heart-handshake" viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" /><path d="M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25" /><path d="M12.5 15.5l2 2" /><path d="M15 13l2 2" /></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 17l0 .01" /><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" /></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></symbol>
+<symbol id="i-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" /></symbol>
+<symbol id="i-pizza" viewBox="0 0 24 24"><path d="M12 21.5c-3.04 0 -5.952 -.714 -8.5 -1.983l8.5 -16.517l8.5 16.517a19.09 19.09 0 0 1 -8.5 1.983" /><path d="M5.38 15.866a14.94 14.94 0 0 0 6.815 1.634a14.944 14.944 0 0 0 6.502 -1.479" /><path d="M13 11.01v-.01" /><path d="M11 14v-.01" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><path d="M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 21l3 -4" /><path d="M16 21l-2 -4l-3 -3l1 -6" /><path d="M6 12l2 -3l4 -1l3 3l3 1" /></symbol>
+</svg>
+<div class="auth-wrap" id="authWrap" hidden><div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <h2 id="authTitle">Bine ai venit!</h2>
+  <p id="authIntro">Autentifică-te pentru a accesa spațiul privat al grupei.</p>
+  <form id="authForm">
+    <label for="authName" id="nameLabel" hidden>Numele administratorului</label><input id="authName" autocomplete="name" placeholder="Nume și prenume" hidden>
+    <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" required placeholder="nume@email.com">
+    <label for="authPassword">Parolă</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="12" placeholder="Minimum 12 caractere">
+    <label for="setupKey" id="keyLabel" hidden>Cheia unică de configurare</label><input id="setupKey" type="password" autocomplete="off" placeholder="Cheie de configurare" hidden>
+    <button id="authSubmit" type="submit">Autentificare</button>
+    <button id="authClose" class="small-action" type="button">Închide</button>
+  </form><div id="authMsg" role="status"></div>
+  <p>Accesul este destinat exclusiv membrilor grupei.</p>
+</div></div>
+<div class="app" id="mainApp" data-view="home">
+  <header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" data-go="home" aria-label="Înapoi la Acasă"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button><div class="accountbar" id="accountBar"></div></div></header>
+  <div class="test-strip">Variantă de test, cu nume și date inventate</div>
+  <main>
+    <section id="home" class="view active" aria-label="Acasă">
+      <button class="sun-card" id="sunCard" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><g id="sun"><g class="sun-rays" stroke="var(--sun)" stroke-width="8" stroke-linecap="round"><path d="M60 6v9M60 105v9M6 60h9M105 60h9M22 22l6 6M92 92l6 6M22 98l6-6M92 28l6-6"/></g><g class="sun-face"><circle cx="60" cy="60" r="35" fill="var(--sun)"/><g class="sun-eyes" fill="var(--sun-ink)"><circle cx="48" cy="54" r="4.5"/><circle cx="72" cy="54" r="4.5"/></g><path d="M46 67q14 15 28 0" fill="none" stroke="var(--sun-ink)" stroke-width="4" stroke-linecap="round"/></g></g></svg><span><span class="sun-say" id="sunSay" aria-live="polite">Bună!</span><small>Grupa nr. 2</small></span></button>
+      <button class="panel path-card" id="pathCard" type="button">Se încarcă programul…</button>
+      <div class="tiles">
+        <button class="tile" type="button" data-go="preaching"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg>Predicare</button>
+        <button class="tile" type="button" data-go="members"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Membrii</button>
+        <button class="tile" type="button" data-go="relax"><svg class="ic" aria-hidden="true"><use href="#i-pizza"/></svg>Destindere</button>
+        <button class="tile" type="button" data-go="calendar" data-anchor="upcomingPanel"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Ce urmează</button>
+      </div>
+      <button class="info-row" type="button" data-go="info"><svg class="ic" aria-hidden="true"><use href="#i-info-circle"/></svg>Informații utile</button>
+      <div class="panel pick" id="pick"><span id="pickSay" aria-live="polite">Ce gustăm data viitoare?</span><div class="pick-row"><div class="pick-icon tint" id="pickIcon"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></div><button id="pickBtn" type="button">Alege tu pentru noi</button></div></div>
+      <div class="panel"><h3>În curând, împreună</h3><div id="homeUpcoming"><div class="empty-state">Se încarcă…</div></div><button class="small-action" type="button" data-go="calendar">Deschide calendarul</button></div>
+    </section>
+    <section id="preaching" class="view" aria-label="Predicare">
+      <div class="scene"><div><h2>Predicare</h2><p>2 câte 2</p></div><svg data-scene="predicare" role="img" aria-label="Oameni care merg la predicare: un cuplu, apoi doi bărbați, apoi două femei"></svg></div>
+      <div class="panel" id="preachingNext"><div class="empty-state">Se încarcă…</div></div>
+    </section>
+    <section id="calendar" class="view" aria-label="Calendar">
+      <div class="panel">
+        <div class="monthbar"><button id="prev" class="tint" type="button" aria-label="Luna precedentă">‹</button><strong id="monthTitle" aria-live="polite"></strong><button id="next" class="tint" type="button" aria-label="Luna următoare">›</button></div>
+        <div id="calendarGrid" class="calendar"></div><div id="selectedDate" class="day-detail" aria-live="polite"></div>
+      </div>
+      <div class="panel" id="upcomingPanel"><div class="section-head"><h3>Ce urmează</h3><button id="refreshEvents" class="small-action" type="button">Reîncarcă</button></div>
+        <div class="page-tools"><select id="eventFilter" aria-label="Filtrează activitățile"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select><button class="pill-btn active" id="showAllEvents" type="button">Toate</button></div>
+        <div id="eventsList"><div class="empty-state">Se încarcă…</div></div></div>
+      <div class="scene" id="broadcastingScene"><div><h3>Broadcasting</h3><p>Împreună, acasă la cineva</p><p class="hint">În prima zi de luni a fiecărei luni. Atinge televizorul și se deschide jw.org.</p></div><svg data-scene="broadcasting" role="group" aria-label="Cinci oameni pe canapea privesc împreună un program la televizor"></svg></div>
+      <section id="adminCalendar" class="panel" hidden>
+        <div class="eyebrow">Administrare</div>
+        <h3 id="eventFormHeading">Adaugă un eveniment</h3>
+        <p class="subtle">Completează detaliile și publică activitatea în calendarul grupei.</p>
+        <form id="eventForm" class="admin-form">
+          <label for="eventTitle">Titlu</label><input id="eventTitle" required maxlength="120" placeholder="Ex. Destindere cu grupa">
+          <label for="eventType">Tipul evenimentului</label><select id="eventType" required><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select>
+          <div id="visitMemberWrap"><label for="visitMember">Membrul vizitat</label><select id="visitMember"><option value="">Alege membrul grupei</option></select></div>
+          <div id="foodFormatWrap" hidden><label for="foodFormat">Formatul destinderii</label><select id="foodFormat"><option value="">Alege formatul</option><option value="Pizza">Pizza</option><option value="Burger">Burger</option><option value="Sushi">Sushi</option><option value="Desert">Desert</option></select></div>
+          <div class="admin-two"><div><label for="eventDate">Data</label><input id="eventDate" type="date" required></div><div><label for="eventTime">Ora</label><input id="eventTime" type="time"></div></div>
+          <label for="eventLocation">Locație</label><input id="eventLocation" maxlength="160" placeholder="Locul desfășurării">
+          <label for="eventDescription">Descriere</label><textarea id="eventDescription" rows="3" maxlength="1200" placeholder="Detalii utile pentru participanți"></textarea>
+          <label for="eventRecurrence">Repetare</label><select id="eventRecurrence"><option value="">Fără repetare</option><option value="monthly">Lunar</option><option value="weekly">Săptămânal</option></select>
+          <button class="admin-submit" type="submit">Publică evenimentul</button><button class="pill-btn" id="cancelEventEdit" type="button" hidden>Anulează editarea</button><p id="eventMsg" class="subtle" aria-live="polite"></p>
+        </form>
+      </section>
+      <div class="notice" id="cleaningNotice" hidden>Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate.</div>
+    </section>
+    <section id="relax" class="view" aria-label="Destindere">
+      <div class="scene"><div><h2>Destindere</h2><p>Fiecare aduce ceva bun</p></div><svg data-scene="destindere" role="img" aria-label="Patru oameni merg împreună la o întâlnire, cu pizza, tort, chitară și un coș"></svg></div>
+      <div class="panel"><h3>Următoarea destindere</h3><div id="relaxEvents"><div class="empty-state">Se încarcă…</div></div></div>
+      <div><h3 class="view-title">Ce format alegem?</h3><p class="subtle">Fiecare întâlnire poate avea una dintre aceste teme.</p></div>
+      <div class="food-template-grid">
+        <article class="food-template"><div class="food-photo"><svg class="ic" aria-hidden="true"><use href="#i-pizza"/></svg></div><div><strong>Pizza</strong><span>O seară relaxată, cu pizza pentru toți.</span></div></article>
+        <article class="food-template"><div class="food-photo"><svg class="ic" aria-hidden="true"><use href="#i-burger"/></svg></div><div><strong>Burger</strong><span>Un meniu simplu și gustos.</span></div></article>
+        <article class="food-template"><div class="food-photo"><svg class="ic" aria-hidden="true"><use href="#i-fish"/></svg></div><div><strong>Sushi</strong><span>O variantă diferită, de împărțit.</span></div></article>
+        <article class="food-template"><div class="food-photo"><svg class="ic" aria-hidden="true"><use href="#i-cake"/></svg></div><div><strong>Desert</strong><span>O întâlnire dulce, cu ceva bun.</span></div></article>
+      </div>
+      <div class="panel"><h3>Amintiri din întâlnirile trecute</h3><p class="subtle">Fotografiile pot fi adăugate după fiecare activitate, cu acordul persoanelor fotografiate.</p><div id="relaxHistory"></div></div>
+    </section>
+    <section id="members" class="view" aria-label="Membrii">
+      <div class="scene"><div><h2>Membrii</h2><p>Grupa noastră</p></div><svg data-scene="membrii" role="img" aria-label="Șase oameni vin pe rând, se așază unul lângă altul și li se face o poză de grup"></svg></div>
+      <div class="section-head"><h3 class="view-title">Vestitori</h3><span class="members-count tint" id="membersCount">Se încarcă…</span></div>
+      <input id="memberSearch" class="profile-search" type="search" placeholder="Caută un membru după nume…" aria-label="Caută membru">
+      <div class="panel" id="groupsList" aria-live="polite"><p class="subtle">Se încarcă lista membrilor…</p></div>
+    </section>
+    <section id="info" class="view" aria-label="Informații utile">
+      <div><h2 class="view-title">Informații utile</h2><p class="subtle">Detalii practice, într-un singur loc.</p></div>
+      <details class="info-accordion" open><summary>Curățenie la sala Regatului</summary><div class="accordion-body">Sesiunile sunt miercuri la 18:30, după întrunire, și sâmbătă la 18:00, în săptămânile repartizate grupei. Datele și repartizarea exactă vor fi publicate după confirmarea programului.</div></details>
+      <details class="info-accordion"><summary>Calendar și activități</summary><div class="accordion-body">Evenimentele confirmate sunt publicate în Calendar. Poți filtra activitățile după categorie și adăuga un eveniment în calendarul telefonului.</div></details>
+      <details class="info-accordion"><summary>Destindere cu grupa</summary><div class="accordion-body">Întâlnirile sunt planificate lunar. Data, ora și gazda se afișează doar după confirmare. Formatele de mâncare stabilite sunt Pizza, Burger, Sushi și Desert.</div></details>
+      <details class="info-accordion"><summary>Despre OV</summary><div class="accordion-body">OV înseamnă Orhei Vest. Aplicația este un spațiu privat pentru membrii grupei, optimizat pentru telefon.</div></details>
+      <div class="notice">Pentru a evita informațiile greșite, nu afișăm date de curățenie, contacte sau repartizări care nu au fost confirmate.</div>
+    </section>
+  </main>
+  <footer>OV – Grupa Nr. 2 · Orhei Vest</footer>
+  <nav aria-label="Meniu"><div class="navinner"><div id="navPill"></div>
+    <button class="navbtn active" type="button" data-go="home" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Acasă</button>
+    <button class="navbtn" type="button" data-go="calendar"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Calendar</button>
+    <button class="navbtn" type="button" data-go="relax"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Destindere</button>
+    <button class="navbtn" type="button" data-go="members"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Membrii</button>
+  </div></nav>
+</div>
+<script>
+/* Variantă de test: date inventate, nimic nu ajunge la aplicația reală. */
+(()=>{
+  const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let events=[
+    {id:'1',title:'Predicare cu grupa',event_type:'predicare',event_date:'2026-07-05',event_time:'11:00',location:'Sala Regatului',recurrence:'weekly'},
+    {id:'2',title:'Destindere cu grupa',event_type:'destindere',event_date:'2027-01-16',event_time:'18:00',location:'Acasă la o familie din grupă',food_format:'Pizza',description:'Exemplu inventat pentru test.'},
+    {id:'3',title:'Curățenie la Sala Regatului',event_type:'curatenie',event_date:'2027-01-06',event_time:'18:30',location:'Sala Regatului'},
+    {id:'4',title:'Seară cu burgeri',event_type:'destindere',event_date:'2026-11-21',event_time:'18:00',food_format:'Burger',description:'Exemplu inventat pentru test.'}
+  ];
+  const members=['Ana Exemplu','Andrei Exemplu','Cristina Exemplu','Dumitru Exemplu','Elena Exemplu','Ion Exemplu','Maria Exemplu','Mihai Exemplu','Natalia Exemplu','Sergiu Exemplu','Ștefan Exemplu','Tatiana Exemplu'].map((n,i)=>({id:String(i+1),display_name:n}));
+  let notes=[],next=10;
+  const user={name:'Administrator de test',display_name:'Administrator de test',role:'admin'};
+  const store={};try{sessionStorage.getItem('x')}catch{Object.defineProperty(window,'sessionStorage',{value:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]}})}
+  window.OV_DEMO={set:e=>events=e,delay:0,fail:false};
+  const real=window.fetch;
+  window.fetch=async(url,o={})=>{
+    if(!String(url).includes('ov-grupa-nr2-api'))return real(url,o);
+    await new Promise(r=>setTimeout(r,OV_DEMO.delay||60));
+    if(OV_DEMO.fail)throw new TypeError('Failed to fetch');
+    const p=new URL(url).pathname,m=o.method||'GET',body=o.body?JSON.parse(o.body):null,id=p.split('/')[3];
+    let d={ok:true};
+    if(p==='/api/setup-status')d={setupRequired:false};
+    else if(p==='/api/login')d={token:'test',user};
+    else if(p==='/api/me')d={user};
+    else if(p==='/api/group-members')d={members};
+    else if(p.startsWith('/api/events')){if(m==='GET')d={events};else if(m==='POST')events=[...events,{...body,id:String(next++)}];else if(m==='PUT')events=events.map(e=>e.id===id?{...e,...body}:e);else events=events.filter(e=>e.id!==id)}
+    else if(p.startsWith('/api/support-notes')){if(m==='GET')d={notes};else{const x={...body,member_user_id:body.member_id,display_name:members.find(q=>q.id===body.member_id)?.display_name,status:body.status||'activ',created_at:iso(new Date())};if(m==='POST')notes=[{...x,id:String(next++)},...notes];else notes=notes.map(n=>n.id===id?{...n,...x}:n)}}
+    return new Response(JSON.stringify(d),{status:200,headers:{'Content-Type':'application/json'}});
+  };
+  window.confirm=()=>true;window.alert=()=>{};
+  // Logarea de test e completată deja, ca să nu fie scrisă parola adevărată aici.
+  document.addEventListener('click',e=>{if(e.target.closest('#adminLogin'))setTimeout(()=>{for(const [k,v] of [['authEmail','test@exemplu.md'],['authPassword','parola-de-test']]){const i=document.getElementById(k);i.value=v;i.readOnly=true}},0)});
+})();
+</script>
+<script>
+  const byId=id=>document.getElementById(id);
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const icon=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+  function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  // ---------- Navigare ----------
+  const navParent={preaching:'home',info:'home'};
+  function movePill(){
+    const b=document.querySelector('.navbtn.active'),pill=byId('navPill');
+    pill.hidden=!b;if(!b)return;
+    pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)';
+  }
+  function go(id,anchor){
+    // Căutăm paginile de fiecare dată: „Sprijin” apare abia după logarea administratorului.
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+    const tab=navParent[id]||id;
+    document.querySelectorAll('.navbtn').forEach(n=>{const on=n.dataset.go===tab;n.classList.toggle('active',on);if(on)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
+    byId('mainApp').dataset.view=id;movePill();
+    const target=anchor&&byId(anchor);
+    if(target)target.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go,b.dataset.anchor)});
+  addEventListener('resize',movePill);
+
+  // ---------- Scenele animate (desene proprii, fără sigle) ----------
+  // Figurile sunt scrise direct în fiecare scenă, nu prin <use>, ca picioarele să se miște și în Safari.
+  const scenes=(()=>{
+    const legsWalk=['sc-l1','sc-l2'],legsPhoto=['sc-a','sc-z'];
+    const suit='<path d="M21 28l5 8 5-8zM26 35l2.5 4-2.5 13-2.5-13z" fill="var(--w)"/>';
+    const at=(x,y,s,inner)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+inner+'</g>';
+    const step=(n,inner)=>'<g class="sc-s'+n+'">'+inner+'</g>';
+    // Predicare: cu geantă
+    const manBag='<g fill="currentColor"><rect class="sc-l1" x="17" y="66" width="8" height="30" rx="4"/><rect class="sc-l2" x="26" y="66" width="8" height="30" rx="4"/><circle cx="26" cy="15" r="10"/><path d="M13 36q0-8 8-8h10q8 0 8 8v34H13z"/><path d="M14 34l-5 25M38 34l4 20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><rect x="0" y="60" width="18" height="15" rx="3"/></g>'+suit+'<path d="M6 60v-4h7v4" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+    const womanBag='<g fill="currentColor"><rect class="sc-l2" x="15" y="74" width="6.5" height="22" rx="3"/><rect class="sc-l1" x="24" y="74" width="6.5" height="22" rx="3"/><circle cx="23" cy="15" r="10"/><path d="M15 9Q5 10 7 25q7-1 9-9z"/><path d="M13 38q0-9 8-9h4q8 0 8 9l1 14 7 26H5l7-26z"/><path d="M14 36l-6 18M32 36l7 17" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="34" y="58" width="14" height="16" rx="4"/></g><path d="M17 29q6 7 12 0" fill="var(--w)"/><path d="M12 53h22" stroke="var(--w)" stroke-width="2.5"/><path d="M37 58q4-8 8 0" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+    // Membrii și Destindere
+    const man=(legs,extra,front)=>'<g fill="currentColor"><rect class="'+legs[0]+'" x="17" y="64" width="8" height="32" rx="4"/><rect class="'+legs[1]+'" x="27" y="64" width="8" height="32" rx="4"/><circle cx="26" cy="14" r="10"/><path d="M13 36q0-8 8-8h10q8 0 8 8v34H13z"/>'+extra+'</g>'+front;
+    const woman=(legs,extra)=>'<g fill="currentColor"><rect class="'+legs[0]+'" x="18" y="74" width="6.5" height="22" rx="3"/><rect class="'+legs[1]+'" x="27.5" y="74" width="6.5" height="22" rx="3"/><circle cx="26" cy="15" r="10"/><path d="M18 9Q8 10 10 25q7-1 9-9z"/><path d="M16 38q0-9 8-9h4q8 0 8 9l1 14 6 26H9l6-26z"/>'+extra+'</g><path d="M20 29q6 7 12 0" fill="var(--w)"/><path d="M15 53h22" stroke="var(--w)" stroke-width="2.5"/>';
+    const manPhoto=man(legsPhoto,'<path d="M15 34l-5 26M37 34l5 26" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>',suit);
+    const womanPhoto=woman(legsPhoto,'<path d="M17 36l-6 22M35 36l6 22" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>');
+    const manWalk=man(legsWalk,'','<path d="M21 28q5 7 10 0" fill="var(--w)"/>'),womanWalk=woman(legsWalk,'');
+    const armOut='<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M33 36l4 16h15" stroke="var(--sb)" stroke-width="10"/><path d="M33 36l4 16h15" stroke="currentColor" stroke-width="6.5"/></g>';
+    const thing='<g fill="var(--w)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">';
+    const pizza=manWalk+thing+'<path d="M43 42h27v7H43zM43 35h27v7H43z"/></g>'+armOut;
+    const cake=womanWalk+thing+'<path d="M46 36h20v12H46z"/><path d="M46 41q5 4 10 0t10 0" fill="none"/><path d="M42 49h28" stroke-linecap="round"/></g><circle cx="56" cy="32" r="3.5" fill="currentColor"/>'+armOut;
+    const guitar=manWalk+'<path d="M15 34l-5 26" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M52 60V34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'+thing+'<path d="M52 57q8 0 7 8 0 3 2 6 3 14-9 14t-9-14q2-3 2-6-1-8 7-8z"/><circle cx="52" cy="72" r="3" fill="currentColor"/></g><path d="M37 34l6 16 8 2" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+    const basket=womanWalk+'<path d="M17 36l-6 22M35 36l9 18" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M37 70q0-15 9-15t9 15" fill="none" stroke="currentColor" stroke-width="2.5"/>'+thing+'<path d="M34 69h24l-3 14H37z"/></g><path d="M36 76h20" stroke="currentColor" stroke-width="2"/>';
+    const come=(f,d,x,y,s,who)=>'<g class="sc-g" style="--f:'+f+'px;--d:'+d+'s">'+at(x,y,s,who)+'</g>';
+    return {
+      predicare:{box:'25 0 250 112',art:'<path d="M14 100V62h34v38M118 100V50l26-18 26 18v50M236 100V58h40v42" fill="var(--w)"/><path d="M137 100V78h14v22M24 72h12M24 84h12M246 69h8M260 69h8M246 82h8M260 82h8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M0 100h300" stroke="currentColor" stroke-width="3"/><g class="sc-static"><g transform="translate(0 3)">'+
+        '<g class="sc-wa">'+at(4,0,1,step(1,manBag))+at(48,6,.94,step(2,womanBag))+'</g>'+
+        '<g class="sc-wb">'+at(104,-3,1.03,step(1,manBag))+at(151,8,.92,step(2,manBag))+'</g>'+
+        '<g class="sc-wc">'+at(200,2,.98,step(1,womanBag))+at(250,10,.9,step(2,womanBag))+'</g></g></g>'},
+      membrii:{box:'0 0 300 148',art:'<path d="M0 134h300v14H0z" fill="var(--w)"/><path d="M0 134h300" stroke="currentColor" stroke-width="3"/>'+
+        come(-60,3.2,0,29,1.08,womanPhoto)+come(-110,1.6,44,11,1.26,manPhoto)+come(-160,0,96,21,1.16,womanPhoto)+come(160,.8,144,17,1.2,manPhoto)+come(110,2.4,196,32,1.04,womanPhoto)+come(60,4,237,8,1.29,manPhoto)+
+        '<path class="sc-fr" d="M4 24V6h20M276 6h20v18M296 124v18h-20M24 142H4v-18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect class="sc-fl" width="300" height="148" fill="#fff"/>'},
+      destindere:{box:'0 0 300 130',art:'<g fill="var(--w)" stroke="currentColor" stroke-width="2.5"><path d="M36 117V82M264 117V78"/><circle cx="36" cy="62" r="21"/><circle cx="264" cy="56" r="23"/><path d="M112 117V64l38-26 38 26v53z"/><path d="M142 117V90h17v27M122 74h13v13h-13zM166 74h13v13h-13z"/></g><path d="M0 117h300" stroke="currentColor" stroke-width="3"/><g class="sc-road">'+
+        at(224,8,1.12,step(1,pizza))+at(150,17,1.03,step(2,cake))+at(76,12,1.08,step(1,guitar))+at(4,20,1,step(2,basket))+'</g>'},
+      broadcasting:{box:'0 0 300 186',art:'<defs><clipPath id="tvClip"><rect x="74" y="12" width="152" height="86" rx="3"/></clipPath></defs>'+
+        '<g aria-hidden="true"><rect x="10" y="28" width="38" height="46" rx="4" fill="var(--w)" stroke="currentColor" stroke-width="3"/><path d="M29 28v46M10 51h38" stroke="currentColor" stroke-width="2.5"/><path d="M268 142V70" stroke="currentColor" stroke-width="3"/><path d="M252 70l7-24h18l7 24z" fill="var(--w)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></g>'+
+        '<a href="https://www.jw.org" target="_blank" rel="noopener noreferrer" aria-label="Deschide jw.org într-o fereastră nouă"><rect class="sc-gl" x="60" y="-2" width="180" height="114" rx="16" fill="var(--w)"/><rect class="tv-frame" x="68" y="6" width="164" height="98" rx="8" fill="currentColor"/><g clip-path="url(#tvClip)"><rect x="74" y="12" width="152" height="86" fill="var(--sb)"/><g fill="var(--w)" stroke="currentColor" stroke-width="2"><rect x="80" y="20" width="42" height="44" rx="3"/><rect x="178" y="20" width="42" height="44" rx="3"/><path d="M74 80h152v20H74z"/></g><path d="M84 60V46h7v14M95 60V36h8v24M107 60V42h10v18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M199 60V44M199 50q-11 0-11-11 11 0 11 11zM199 46q0-13 12-13 0 13-12 13zM192 60h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor" stroke="var(--sb)" stroke-width="1.5"><path d="M124 104V66q0-13 13-13h26q13 0 13 13v38z"/><circle class="sc-hd" cx="150" cy="36" r="13"/></g><path d="M141 53l9 13 9-13z" fill="var(--w)"/><path d="M150 60l3.5 5-3.5 24-3.5-24z" fill="currentColor"/><path d="M130 62l-6 28" stroke="var(--sb)" stroke-width="11" stroke-linecap="round"/><path d="M130 62l-6 28" stroke="currentColor" stroke-width="8.5" stroke-linecap="round"/><g class="sc-am"><path d="M170 62l8 26" stroke="var(--sb)" stroke-width="11" stroke-linecap="round"/><path d="M170 62l8 26" stroke="currentColor" stroke-width="8.5" stroke-linecap="round"/></g></g></a>'+
+        '<g aria-hidden="true"><path d="M144 104h12v11h-12z" fill="currentColor"/><rect x="92" y="115" width="116" height="24" rx="4" fill="var(--w)" stroke="currentColor" stroke-width="3"/><path d="M0 142h300" stroke="currentColor" stroke-width="3"/><g transform="translate(0 16)" pointer-events="none"><g fill="currentColor" stroke="var(--sb)" stroke-width="2"><g class="sc-b"><rect x="47" y="126" width="34" height="50" rx="12"/><circle cx="64" cy="113" r="11"/></g><g class="sc-b sc-b2"><rect x="91" y="130" width="30" height="50" rx="12"/><g class="sc-l"><circle cx="106" cy="118" r="10.5"/><path d="M102 122q-4 14 4 22 8-8 4-22z"/></g></g><g class="sc-b sc-b3"><rect x="132" y="125" width="36" height="50" rx="12"/><circle class="sc-r" cx="150" cy="112" r="11.5"/></g><g class="sc-b"><rect x="179" y="130" width="30" height="50" rx="12"/><circle cx="194" cy="118" r="10.5"/><path d="M190 122q-4 14 4 22 8-8 4-22z"/></g><g class="sc-b sc-b2"><rect x="220" y="127" width="33" height="50" rx="12"/><circle cx="236" cy="114" r="11"/></g></g><g fill="var(--w)" stroke="currentColor" stroke-width="3"><path d="M32 176v-22q0-8 8-8h220q8 0 8 8v22z"/><path d="M14 176v-18q0-8 9-8t9 8v18zM268 176v-18q0-8 9-8t9 8v18z"/><path d="M110 146v26M190 146v26"/></g></g></g>'}
+    };
+  })();
+  document.querySelectorAll('svg[data-scene]').forEach(s=>{const d=scenes[s.dataset.scene];s.setAttribute('viewBox',d.box);s.innerHTML=d.art});
+
+  // ---------- Date calendaristice ----------
+  const names=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+  const weekdays=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
+  const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const isoToday=()=>isoOf(new Date());
+  const isoPlus=days=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+days);return isoOf(d)};
+  const parseLocalDate=s=>s?new Date(s+'T12:00:00'):null;
+  // Rotunjim: între ora de vară și cea de iarnă diferența nu e un număr întreg de zile.
+  const daysBetween=(a,b)=>Math.round((b-a)/86400000);
+  const dayMonth=s=>{const d=parseLocalDate(s);return d.getDate()+' '+names[d.getMonth()].toLowerCase()};
+  const dateShort=s=>s?weekdays[parseLocalDate(s).getDay()]+', '+dayMonth(s):'Data neprecizată';
+  const dateLong=s=>s?dateShort(s)+' '+parseLocalDate(s).getFullYear():'Data neprecizată';
+  function firstMonday(y,m){const d=new Date(y,m,1);return 1+((8-d.getDay())%7);}
+
+  // ---------- API ----------
+  const API='https://ov-grupa-nr2-api.igdigori.workers.dev';
+  let currentUser=null,ovEvents=[],eventsState='loading';
+  async function api(path,opts={}){const token=sessionStorage.getItem('ov_token');const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok)throw new Error(data.error||'A apărut o eroare');return data}
+
+  // ---------- Activități ----------
+  const types={
+    vizita:{label:'Vizită',icon:'heart-handshake'},
+    destindere:{label:'Destindere',icon:'pizza'},
+    broadcasting:{label:'Broadcasting',icon:'device-tv'},
+    curatenie:{label:'Curățenie la Sala Regatului',icon:'sparkles'},
+    predicare:{label:'Predicarea în grup',icon:'walk'},
+    altele:{label:'Altele',icon:'calendar'}
+  };
+  const eventType=e=>types[e.event_type]?e.event_type:'altele';
+  const typeOf=e=>types[eventType(e)];
+  const eventTime=e=>e.event_time?String(e.event_time).slice(0,5):'';
+  const safeDateSort=(a,b)=>(a.event_date||'9999').localeCompare(b.event_date||'9999')||(a.event_time||'').localeCompare(b.event_time||'');
+  function expandRecurringEvents(events,startISO,endISO){
+    const start=parseLocalDate(startISO),end=parseLocalDate(endISO),out=[];
+    const add=(source,d)=>{const iso=isoOf(d);out.push({...source,event_date:iso,series_date:source.event_date,is_recurring_instance:iso!==source.event_date})};
+    for(const source of events){
+      if(!source.event_date)continue;
+      const base=parseLocalDate(source.event_date);
+      if(source.recurrence==='weekly'){
+        const cursor=new Date(Math.max(base.getTime(),start.getTime()));
+        cursor.setDate(cursor.getDate()+((7-(daysBetween(base,cursor)%7))%7));
+        for(;cursor<=end;cursor.setDate(cursor.getDate()+7))add(source,cursor);
+      }else if(source.recurrence==='monthly'){
+        const firstMondayPattern=isFirstMonday(base);
+        const cursor=new Date(Math.max(base.getTime(),start.getTime()));cursor.setDate(1);
+        for(;cursor<=end;cursor.setMonth(cursor.getMonth()+1)){
+          const y=cursor.getFullYear(),m=cursor.getMonth(),last=new Date(y,m+1,0).getDate();
+          // Ora 12, ca la toate celelalte date: altfel prima apariție și ziua din calendar se pierd.
+          const occurrence=new Date(y,m,firstMondayPattern?firstMonday(y,m):Math.min(base.getDate(),last),12);
+          if(occurrence>=base&&occurrence>=start&&occurrence<=end)add(source,occurrence);
+        }
+      }else if(source.event_date>=startISO&&source.event_date<=endISO){out.push(source);}
+    }
+    return out;
+  }
+  const isFirstMonday=d=>d.getDay()===1&&d.getDate()<=7;
+  // Activitățile publicate plus Broadcasting-ul din prima zi de luni, dacă nu e deja pus în calendar.
+  function agenda(startISO,endISO){
+    const list=expandRecurringEvents(ovEvents,startISO,endISO);
+    const have=new Set(list.filter(e=>eventType(e)==='broadcasting').map(e=>e.event_date));
+    const end=parseLocalDate(endISO),c=parseLocalDate(startISO);c.setDate(1);
+    for(;c<=end;c.setMonth(c.getMonth()+1)){
+      const iso=isoOf(new Date(c.getFullYear(),c.getMonth(),firstMonday(c.getFullYear(),c.getMonth()),12));
+      if(iso>=startISO&&iso<=endISO&&!have.has(iso))list.push({title:'Broadcasting',event_type:'broadcasting',event_date:iso,recurrence:'monthly',is_rule:true});
+    }
+    return list.sort(safeDateSort);
+  }
+  // O activitate care se repetă apare o singură dată, cu data cea mai apropiată.
+  function upcomingOnce(type){
+    const seen=new Set();
+    return agenda(isoToday(),isoPlus(365)).filter(e=>{
+      if(type&&eventType(e)!==type)return false;
+      if(!e.recurrence)return true;
+      const key=e.is_rule?'rule':String(e.id);if(seen.has(key))return false;seen.add(key);return true;
+    });
+  }
+  function repeatLabel(e){
+    if(e.recurrence==='weekly')return 'În fiecare '+weekdays[parseLocalDate(e.event_date).getDay()];
+    if(e.recurrence==='monthly')return isFirstMonday(parseLocalDate(e.event_date))?'În prima zi de luni a lunii':'În fiecare lună';
+    return '';
+  }
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  function eventCard(e,{ics=false,date=true}={}){
+    const t=typeOf(e),isAdmin=currentUser&&currentUser.role==='admin'&&!e.is_rule;
+    const when=[date?cap(dateShort(e.event_date)):'',eventTime(e)].filter(Boolean).join(' · ');
+    const lines=[
+      when?'<p class="when">'+safeText(when)+'</p>':'',
+      e.location?'<p>'+safeText(e.location)+'</p>':'',
+      e.recurrence&&date?'<p>'+safeText(repeatLabel(e))+'</p>':'',
+      e.is_rule?'<p>Reper calendaristic, nu este o activitate confirmată.</p>':'',
+      e.visit_member?'<p>Membru: '+safeText(e.visit_member)+'</p>':'',
+      e.food_format?'<p>Format: '+safeText(e.food_format)+'</p>':'',
+      e.description?'<p>'+safeText(e.description)+'</p>':''].join('');
+    const actions=(ics&&!e.is_rule?'<button class="small-action" type="button" data-ics="'+safeText(e.id||'')+'" data-ics-date="'+safeText(e.event_date||'')+'">Adaugă în calendar</button>':'')+
+      (isAdmin?'<button class="small-action" type="button" data-edit-event="'+safeText(e.id||'')+'">Editează</button><button class="small-action" type="button" data-delete-event="'+safeText(e.id||'')+'">Șterge</button>':'');
+    return '<article class="event-card"><div class="event-icon tint">'+icon(t.icon)+'</div><div class="event-main"><strong>'+safeText(e.title)+'</strong>'+lines+(actions?'<div class="event-actions">'+actions+'</div>':'')+'</div></article>';
+  }
+  const emptyState=text=>'<div class="empty-state">'+safeText(text)+'</div>';
+  const notLoaded='Nu am putut încărca programul. Verifică internetul și încearcă din nou.';
+
+  // Acasă
+  const inDays=n=>n===0?'Azi: ':n===1?'Mâine: ':'Mai sunt '+n+(n%100===0||n%100>19?' de zile':' zile')+' până la ';
+  const pathTarget={predicare:['preaching'],destindere:['relax'],broadcasting:['calendar','broadcastingScene']};
+  let nextUp=null;
+  function renderPath(){
+    const card=byId('pathCard'),[first,second]=upcomingOnce();nextUp=first||null;
+    if(eventsState!=='ready'){card.textContent=eventsState==='error'?notLoaded:'Se încarcă programul…';return}
+    const days=daysBetween(parseLocalDate(isoToday()),parseLocalDate(first.event_date)),t=typeOf(first);
+    const when=e=>[dateShort(e.event_date),eventTime(e)].filter(Boolean).join(' · ');
+    card.innerHTML=safeText(inDays(days)+first.title)+'<small>'+safeText(when(first))+'</small><span class="path" aria-hidden="true">'+Array.from({length:Math.min(Math.max(days,1),14)},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+icon(t.icon)+'</span>'+(second?'<small>Apoi '+safeText(second.title+', '+when(second))+'</small>':'');
+  }
+  byId('pathCard').onclick=()=>{if(eventsState==='error'){loadEvents();return}if(!nextUp)return;const t=pathTarget[eventType(nextUp)];if(t)go(...t);else{selectDate(nextUp.event_date);go('calendar')}};
+  function renderHomeEvents(){
+    byId('homeUpcoming').innerHTML=eventsState==='error'?emptyState(notLoaded):upcomingOnce().slice(0,3).map(e=>eventCard(e)).join('');
+  }
+  // Salutul ține cont de ora din telefon.
+  const hour=new Date().getHours();byId('sunSay').textContent=hour>=5&&hour<11?'Bună dimineața!':hour>=11&&hour<18?'Bună ziua!':'Bună seara!';
+  const sunLines=()=>['Hei, mă gâdili!',nextUp?'Ne vedem '+dateShort(nextUp.event_date)+'?':'Ne vedem curând!','Azi zâmbește cuiva din grupă.','Încă o dată!'];
+  let sunTaps=0;
+  byId('sunCard').onclick=()=>{const l=sunLines(),s=byId('sun');byId('sunSay').textContent=l[sunTaps++%l.length];s.classList.remove('sun-hop');void s.getBoundingClientRect();s.classList.add('sun-hop')};
+  const foods=[['pizza','Pizza'],['burger','Burger'],['fish','Sushi'],['cake','Desert']];
+  let lastFood=-1,picking=false;
+  const showFood=k=>{byId('pickIcon').innerHTML=icon(foods[k][0])};
+  function foodChosen(k){
+    lastFood=k;picking=false;showFood(k);byId('pickSay').textContent='A ieșit: '+foods[k][1]+'!';byId('pickBtn').textContent='Mai încearcă';
+    if(reduceMotion.matches)return;
+    const host=byId('pick'),a=host.getBoundingClientRect(),z=byId('pickIcon').getBoundingClientRect();
+    for(let i=0;i<20;i++){const c=document.createElement('div');c.className='confetti';c.style.cssText='left:'+(z.left-a.left+40)+'px;top:'+(z.top-a.top+40)+'px;background:var(--'+['blue','soft'][i%2]+');--a:'+Math.round(Math.random()*240-80)+'px;--b:'+Math.round(-Math.random()*150+30)+'px';host.append(c);setTimeout(()=>c.remove(),1300)}
+  }
+  byId('pickBtn').onclick=()=>{
+    if(picking)return;picking=true;let k;do{k=Math.floor(Math.random()*4)}while(k===lastFood);
+    if(reduceMotion.matches)return foodChosen(k);
+    let n=0;(function spin(){showFood(n%4);if(++n<12)setTimeout(spin,90+n*16);else foodChosen(k)})();
+  };
+
+  // Predicare
+  function renderPreaching(){
+    const host=byId('preachingNext');
+    if(eventsState==='error'){host.innerHTML=emptyState(notLoaded);return}
+    const [e,...rest]=agenda(isoToday(),isoPlus(365)).filter(x=>eventType(x)==='predicare');
+    if(!e){host.innerHTML='<h3>Predicarea în grup</h3>'+emptyState('Data următoare va apărea aici după ce e pusă în calendar.');return}
+    const fact=(name,text,small)=>'<div class="fact"><div class="event-icon tint">'+icon(name)+'</div><div>'+safeText(text)+'<small>'+safeText(small)+'</small></div></div>';
+    host.innerHTML='<h3>'+safeText(e.title)+'</h3>'+fact('calendar',cap(dateShort(e.event_date))+(eventTime(e)?', ora '+eventTime(e):''),repeatLabel(e)||'Ziua și ora')+
+      (e.location?fact('map-pin',e.location,'Locul de întâlnire'):'')+(e.description?'<p class="subtle">'+safeText(e.description)+'</p>':'')+
+      (rest.length?'<h3 style="margin-top:14px">Următoarele date</h3><div class="dates">'+rest.slice(0,4).map(x=>'<span class="tint">'+safeText(dayMonth(x.event_date))+'</span>').join('')+'</div>':'');
+  }
+
+  // Calendar
+  let shown=new Date(new Date().getFullYear(),new Date().getMonth(),1),selectedCalendarDate='',calendarFilter='all';
+  function selectDate(iso){const d=parseLocalDate(iso);shown=new Date(d.getFullYear(),d.getMonth(),1);selectedCalendarDate=iso;renderCalendar()}
+  function renderSelectedDay(iso){
+    selectedCalendarDate=iso;
+    const found=agenda(iso,iso);
+    byId('selectedDate').innerHTML='<h3>'+safeText((iso===isoToday()?'Azi, ':'')+dateLong(iso))+'</h3>'+(found.length?found.map(e=>eventCard(e,{date:false})).join(''):'<p class="subtle">'+(eventsState==='error'?notLoaded:'Nu sunt activități confirmate pentru această zi.')+'</p>');
+    document.querySelectorAll('#calendarGrid .day').forEach(b=>{const on=b.dataset.iso===iso;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
+  }
+  function renderCalendar(){
+    const y=shown.getFullYear(),m=shown.getMonth(),g=byId('calendarGrid'),count=new Date(y,m+1,0).getDate();
+    const first=isoOf(new Date(y,m,1)),last=isoOf(new Date(y,m,count)),today=isoToday();
+    byId('monthTitle').textContent=names[m]+' '+y;g.innerHTML='';
+    ['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].forEach(x=>{const e=document.createElement('span');e.textContent=x;g.append(e)});
+    for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)g.append(document.createElement('div'));
+    const byDay={};agenda(first,last).forEach(e=>(byDay[e.event_date]??=[]).push(e));
+    for(let d=1;d<=count;d++){
+      const iso=isoOf(new Date(y,m,d)),list=byDay[iso],b=document.createElement('button');
+      b.type='button';b.className='day';b.textContent=d;b.dataset.iso=iso;
+      if(list)b.classList.add('has-event');
+      if(iso===today)b.classList.add('today');
+      b.setAttribute('aria-label',dateLong(iso)+(list?': '+list.map(e=>e.title).join(', '):''));
+      b.onclick=()=>renderSelectedDay(iso);g.append(b);
+    }
+    // Rămâne ziua aleasă; altfel azi, iar în celelalte luni prima zi cu o activitate.
+    renderSelectedDay(selectedCalendarDate>=first&&selectedCalendarDate<=last?selectedCalendarDate:today>=first&&today<=last?today:Object.keys(byDay).sort()[0]||first);
+  }
+  function moveMonth(n){shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);renderCalendar()}
+  byId('prev').onclick=()=>moveMonth(-1);byId('next').onclick=()=>moveMonth(1);
+  function renderEventList(){
+    const list=upcomingOnce(calendarFilter==='all'?'':calendarFilter);
+    byId('eventsList').innerHTML=eventsState==='error'?emptyState(notLoaded):list.map(e=>eventCard(e,{ics:true})).join('')||emptyState('Nu există activități pentru filtrul ales.');
+    byId('cleaningNotice').hidden=eventsState!=='ready'||upcomingOnce('curatenie').length>0;
+    byId('showAllEvents').classList.toggle('active',calendarFilter==='all');
+  }
+  byId('eventFilter').addEventListener('change',e=>{calendarFilter=e.target.value;renderEventList()});
+  byId('showAllEvents').addEventListener('click',()=>{calendarFilter='all';byId('eventFilter').value='all';renderEventList()});
+
+  // Destindere
+  function renderRelaxPage(){
+    const items=ovEvents.filter(e=>eventType(e)==='destindere'),today=isoToday(),upcoming=upcomingOnce('destindere');
+    document.querySelectorAll('.food-template').forEach(card=>card.classList.toggle('selected',upcoming.some(e=>e.food_format===card.querySelector('strong').textContent.trim())));
+    byId('relaxEvents').innerHTML=eventsState==='error'?emptyState(notLoaded):upcoming.map(e=>eventCard(e)).join('')||emptyState('Întâlnirile confirmate vor apărea aici.');
+    const first=items.reduce((min,e)=>e.event_date&&e.event_date<min?e.event_date:min,today);
+    byId('relaxHistory').innerHTML=(first<today?expandRecurringEvents(items,first,isoPlus(-1)):[]).sort((a,b)=>safeDateSort(b,a)).map(e=>eventCard(e)).join('')||emptyState('Istoricul va apărea după primele întâlniri.');
+  }
+  function renderEvents(){renderPath();renderHomeEvents();renderPreaching();renderCalendar();renderEventList();renderRelaxPage()}
+  async function loadEvents(){
+    try{const d=await api('/api/events');ovEvents=Array.isArray(d.events)?d.events:(Array.isArray(d)?d:[]);eventsState='ready'}
+    catch{if(!ovEvents.length)eventsState='error'}
+    renderEvents();
+  }
+  byId('refreshEvents').addEventListener('click',async ev=>{ev.target.disabled=true;await loadEvents();ev.target.disabled=false});
+  function downloadICS(id,occurrenceDate){
+    const source=ovEvents.find(x=>String(x.id||'')===String(id));if(!source||!source.event_date)return;const e={...source,event_date:occurrenceDate||source.event_date};
+    const compact=s=>s.replace(/[-:]/g,'');
+    const start=e.event_date.replace(/-/g,'')+(e.event_time?('T'+e.event_time.replace(':','')+'00'):'T090000');
+    const end=e.event_date.replace(/-/g,'')+(e.event_time?('T'+String((parseInt(e.event_time.slice(0,2),10)+1)%24).padStart(2,'0')+e.event_time.slice(3,5)+'00'):'T100000');
+    const esc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OV Grupa Nr 2//RO','BEGIN:VEVENT','UID:'+esc(e.id||Date.now())+'-'+e.event_date+'@ov-grupa-nr2','DTSTART;TZID=Europe/Chisinau:'+start,'DTEND;TZID=Europe/Chisinau:'+end,'SUMMARY:'+esc(e.title),'DESCRIPTION:'+esc(e.description),'LOCATION:'+esc(e.location),'END:VEVENT','END:VCALENDAR'];
+    const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='ov-eveniment-'+e.event_date+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  document.addEventListener('click',async ev=>{const edit=ev.target.closest('[data-edit-event]');if(edit){startEventEdit(edit.dataset.editEvent);return;}const del=ev.target.closest('[data-delete-event]');if(del){const item=ovEvents.find(e=>String(e.id)===String(del.dataset.deleteEvent));if(!item)return;const msg=item.recurrence==='weekly'?'Acest eveniment se repetă săptămânal. Ștergi întreaga serie?':item.recurrence==='monthly'?'Acest eveniment se repetă lunar. Ștergi întreaga serie?':'Ștergi definitiv acest eveniment?';if(!confirm(msg))return;del.disabled=true;try{await api('/api/events/'+encodeURIComponent(item.id),{method:'DELETE'});await loadEvents();}catch(e){alert('Nu s-a putut șterge: '+e.message);del.disabled=false;}return;}const b=ev.target.closest('[data-ics]');if(b)downloadICS(b.dataset.ics,b.dataset.icsDate)});
+
+  // ---------- Membrii ----------
+  async function loadGroupMembers(){
+    const host=byId('groupsList'),count=byId('membersCount');
+    try{
+      const d=await api('/api/group-members'),members=Array.isArray(d.members)?d.members:[];
+      count.textContent=members.length+(members.length%100===0||members.length%100>19?' de persoane':' persoane');
+      const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+      host.innerHTML=members.map(m=>'<div class="member-item"><span class="member-avatar tint" aria-hidden="true">'+safeText(initials(m.display_name))+'</span><span>'+safeText(m.display_name)+'</span></div>').join('')||'<p class="subtle">Lista nu conține încă membri.</p>';
+      filterMembers();
+    }catch(e){count.textContent='';host.innerHTML='<p class="subtle">Nu am putut încărca lista: '+safeText(e.message)+'</p>';}
+  }
+  function filterMembers(){const q=byId('memberSearch').value.trim().toLocaleLowerCase('ro');document.querySelectorAll('#groupsList .member-item').forEach(row=>{row.hidden=!row.lastChild.textContent.toLocaleLowerCase('ro').includes(q)})}
+  byId('memberSearch').addEventListener('input',filterMembers);
+
+  // ---------- Logare ----------
+  const authWrap=byId('authWrap'),mainApp=byId('mainApp'),authForm=byId('authForm'),authTitle=byId('authTitle'),authIntro=byId('authIntro'),authSubmit=byId('authSubmit'),authMsg=byId('authMsg');
+  let setupMode=false;
+  function setSetupFields(on){setupMode=on;['authName','nameLabel','setupKey','keyLabel'].forEach(id=>byId(id).hidden=!on)}
+  function showSetup(){setSetupFields(true);authTitle.textContent='Configurare inițială';authIntro.textContent='Creează primul cont de administrator al aplicației.';authSubmit.textContent='Creează administratorul';}
+  function showLogin(){setSetupFields(false);authTitle.textContent='Bine ai venit!';authIntro.textContent='Autentifică-te pentru a accesa spațiul privat al grupei.';authSubmit.textContent='Autentificare';}
+  // Formularul stă peste pagină, ca să se vadă oriunde ai fi derulat.
+  function openAuth(){authWrap.hidden=false;authWrap.scrollTop=0;byId('authEmail').focus({preventScroll:true})}
+  function closeAuth(){authWrap.hidden=true;authForm.reset();authMsg.textContent=''}
+  byId('authClose').onclick=()=>{closeAuth();byId('adminLogin')?.focus()};
+  authWrap.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape')return byId('authClose').click();
+    if(ev.key!=='Tab')return;
+    const f=[...authWrap.querySelectorAll('input,button')].filter(x=>!x.hidden&&!x.disabled),a=f[0],z=f[f.length-1];
+    if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus()}
+  });
+  function showPublicBar(){byId('accountBar').innerHTML='<button type="button" id="adminLogin">Logare</button>';byId('adminLogin').onclick=()=>{showLogin();openAuth()}}
+  function setAdminUi(user){
+    const isAdmin=!!(user&&user.role==='admin');byId('adminCalendar').hidden=!isAdmin;mainApp.classList.toggle('admin-mode',isAdmin);
+    const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;movePill();
+  }
+  async function enterApp(user){
+    currentUser=user;
+    byId('accountBar').innerHTML='<span class="account-status">'+safeText(user.display_name||user.name)+'</span><button type="button" id="accountLogout">Ieșire</button>';
+    byId('accountLogout').onclick=logout;setAdminUi(user);renderEvents();
+    if(user.role==='admin'){await populateVisitMembers();await setupSupportPage()}
+  }
+  async function logout(){
+    const pending=api('/api/logout',{method:'POST'}).catch(()=>{});
+    sessionStorage.removeItem('ov_token');currentUser=null;
+    // Nu lăsăm în pagină nici parola, nici formularele și butoanele administratorului.
+    authForm.reset();resetEventForm();byId('eventMsg').textContent='';byId('support')?.remove();
+    setAdminUi(null);showPublicBar();renderEvents();go('home');await pending;
+  }
+  authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':byId('setupKey').value},body:JSON.stringify({name:byId('authName').value,email:byId('authEmail').value,password:byId('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});authForm.reset();showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:byId('authEmail').value,password:byId('authPassword').value})});sessionStorage.setItem('ov_token',d.token);closeAuth();go('home');await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
+
+  // ---------- Administrare: evenimente ----------
+  const adminCalendar=byId('adminCalendar'),eventForm=byId('eventForm');
+  let editingEventId=null;
+  function resetEventForm(){editingEventId=null;eventForm.reset();byId('eventFormHeading').textContent='Adaugă un eveniment';eventForm.querySelector('button[type=submit]').textContent='Publică evenimentul';byId('cancelEventEdit').hidden=true;updateVisitField()}
+  function updateVisitField(){const type=byId('eventType').value;byId('visitMemberWrap').hidden=type!=='vizita';byId('foodFormatWrap').hidden=type!=='destindere';byId('foodFormat').required=type==='destindere';}
+  byId('eventType').addEventListener('change',updateVisitField);updateVisitField();
+  byId('cancelEventEdit').addEventListener('click',()=>{resetEventForm();byId('eventMsg').textContent='Editarea a fost anulată.'});
+  async function populateVisitMembers(){try{const d=await api('/api/group-members');byId('visitMember').innerHTML='<option value="">Alege membrul grupei</option>'+(d.members||[]).map(m=>'<option value="'+safeText(m.display_name)+'">'+safeText(m.display_name)+'</option>').join('');}catch(e){byId('eventMsg').textContent='Lista membrilor nu a putut fi încărcată.';}}
+  function startEventEdit(id){const e=ovEvents.find(x=>String(x.id)===String(id));if(!e)return;editingEventId=String(id);document.getElementById('eventTitle').value=e.title||'';document.getElementById('eventType').value=e.event_type||'altele';document.getElementById('eventDate').value=e.event_date||'';document.getElementById('eventTime').value=(e.event_time||'').slice(0,5);document.getElementById('eventLocation').value=e.location||'';document.getElementById('eventDescription').value=e.description||'';document.getElementById('eventRecurrence').value=e.recurrence||'';document.getElementById('visitMember').value=e.visit_member_id||e.visit_member||'';document.getElementById('foodFormat').value=e.food_format||'';document.getElementById('eventFormHeading').textContent='Editează evenimentul';eventForm.querySelector('button[type=submit]').textContent='Salvează modificările';document.getElementById('cancelEventEdit').hidden=false;updateVisitField();adminCalendar.hidden=false;go('calendar');document.getElementById('eventTitle').focus();document.getElementById('eventMsg').textContent='Modifică detaliile și salvează.';}
+  eventForm.addEventListener('submit',async ev=>{ev.preventDefault();const msg=document.getElementById('eventMsg'),btn=eventForm.querySelector('button[type=submit]');const body={title:document.getElementById('eventTitle').value.trim(),event_type:document.getElementById('eventType').value,event_date:document.getElementById('eventDate').value,event_time:document.getElementById('eventTime').value,location:document.getElementById('eventLocation').value.trim(),description:document.getElementById('eventDescription').value.trim(),recurrence:document.getElementById('eventRecurrence').value,visit_member:document.getElementById('visitMember').value,food_format:document.getElementById('foodFormat').value};const norm=v=>String(v||'').trim().toLocaleLowerCase('ro');const duplicate=ovEvents.find(e=>String(e.id)!==String(editingEventId||'')&&eventType(e)===body.event_type&&norm(e.event_time)===norm(body.event_time)&&norm(e.location)===norm(body.location)&&((e.recurrence==='weekly'&&body.event_date>=e.event_date&&daysBetween(parseLocalDate(e.event_date),parseLocalDate(body.event_date))%7===0)||(e.recurrence==='monthly'&&body.event_date>=e.event_date&&(()=>{const a=parseLocalDate(e.event_date),b=parseLocalDate(body.event_date),firstMonday=a.getDay()===1&&a.getDate()<=7,last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return firstMonday?(b.getDay()===1&&b.getDate()<=7):b.getDate()===Math.min(a.getDate(),last)})())||e.event_date===body.event_date));if(duplicate&&!confirm('Există deja o activitate de același tip, la aceeași dată/oră și locație. Vrei să continui?'))return;const editedSource=editingEventId?ovEvents.find(e=>String(e.id)===String(editingEventId)):null;if(editedSource&&editedSource.recurrence&&!confirm('Acest eveniment face parte dintr-o serie '+(editedSource.recurrence==='weekly'?'săptămânală':'lunară')+'. Modificările se aplică întregii serii, nu doar unei apariții. Continui?'))return;msg.textContent=editingEventId?'Se salvează modificările…':'Se publică…';btn.disabled=true;try{await api('/api/events'+(editingEventId?'/'+encodeURIComponent(editingEventId):''),{method:editingEventId?'PUT':'POST',body:JSON.stringify(body)});resetEventForm();msg.textContent='Evenimentul a fost salvat.';await loadEvents();}catch(e){msg.textContent='Nu s-a putut salva: '+e.message;}finally{btn.disabled=false;}});
+
+  // ---------- Administrare: Sprijin (vizibil doar administratorilor) ----------
+  async function setupSupportPage(){
+    if(!currentUser||currentUser.role!=='admin')return;
+    let section=document.getElementById('support');
+    if(!section){section=document.createElement('section');section.id='support';section.className='view';section.innerHTML='<div><div class="eyebrow">Spațiu privat, doar pentru administratori</div><h2 class="view-title">Grijă și sprijin</h2><p class="subtle">Urmărim cu discreție când cineva ar aprecia o vizită, o conversație sau ajutor practic.</p></div><div class="support-private"><strong>Confidențialitate</strong><br>Notează doar informații strict necesare și numai cu acordul persoanei. Acces exclusiv administratorilor.</div><form id="supportForm" class="panel"><div class="section-head"><h3 id="supportFormTitle">Adaugă o notă</h3><button class="small-action" type="button" id="supportCancel" hidden>Anulează editarea</button></div><div class="support-form-grid"><label class="full">Membru<select id="supportMember" required><option value="">Alege membrul</option></select></label><label>Categorie<select id="supportCategory"><option value="vizita">Vizită</option><option value="conversatie">Conversație</option><option value="ajutor">Ajutor practic</option><option value="incurajare">Încurajare</option><option value="general">Altele</option></select></label><label class="full">Notă privată<textarea id="supportNoteText" rows="3" maxlength="2000" required placeholder="Doar informațiile necesare, cu acordul persoanei."></textarea></label></div><button class="action" type="submit" id="supportSave">Salvează nota</button><p id="supportMsg" class="subtle" role="status"></p></form><div class="panel"><div class="section-head"><h3>Note înregistrate</h3><button class="small-action" id="refreshSupport" type="button">Reîncarcă</button></div><div id="supportNotes" class="empty-state">Se încarcă…</div></div>';document.querySelector('main').appendChild(section);}
+    let navInner=document.querySelector('.navinner'),b=navInner?.querySelector('[data-go="support"]');if(navInner&&!b){b=document.createElement('button');b.className='navbtn';b.dataset.go='support';b.type='button';b.innerHTML=icon('heart-handshake')+'Sprijin';navInner.appendChild(b);}if(b)b.hidden=false;movePill();
+    const member=document.getElementById('supportMember');if(member.options.length===1){const d=await api('/api/group-members');member.innerHTML='<option value="">Alege membrul</option>'+(d.members||[]).map(m=>'<option value="'+safeText(m.id)+'">'+safeText(m.display_name)+'</option>').join('');}
+    let editing=null;const form=document.getElementById('supportForm'),msg=document.getElementById('supportMsg');
+    const reset=()=>{editing=null;form.reset();document.getElementById('supportFormTitle').textContent='Adaugă o notă';document.getElementById('supportSave').textContent='Salvează nota';document.getElementById('supportCancel').hidden=true;};document.getElementById('supportCancel').onclick=reset;
+    const refresh=async()=>{const host=document.getElementById('supportNotes');host.textContent='Se încarcă…';try{const d=await api('/api/support-notes'),notes=Array.isArray(d.notes)?d.notes:[];host.innerHTML=notes.length?notes.map(n=>'<article class="support-note"><div class="section-head"><strong>'+safeText(n.display_name||'Membru')+'</strong><span class="event-type-tag">'+safeText(({vizita:'Vizită',conversatie:'Conversație',ajutor:'Ajutor practic',incurajare:'Încurajare',general:'Altele'}[n.category]||'Altele'))+'</span></div><p>'+safeText(n.note)+'</p><small>'+safeText(n.created_at||'')+' · '+safeText(n.status||'activ')+'</small><div class="event-card-actions"><button class="small-action" type="button" data-support-edit="'+safeText(n.id)+'">Editează</button>'+(n.status==='arhivat'?'<button class="small-action" type="button" data-support-restore="'+safeText(n.id)+'">Reactivează</button>':'<button class="small-action" type="button" data-support-archive="'+safeText(n.id)+'">Arhivează</button>')+'</div></article>').join(''):'Nu există încă note de sprijin.';}catch(e){host.textContent='Nu s-au putut încărca notele. '+e.message;}};
+    form.onsubmit=async ev=>{ev.preventDefault();const button=document.getElementById('supportSave');button.disabled=true;msg.textContent='Se salvează…';try{const payload={member_id:member.value,note:document.getElementById('supportNoteText').value.trim(),category:document.getElementById('supportCategory').value};if(editing){payload.status='activ';await api('/api/support-notes/'+encodeURIComponent(editing),{method:'PUT',body:JSON.stringify(payload)});}else await api('/api/support-notes',{method:'POST',body:JSON.stringify(payload)});reset();msg.textContent='Nota a fost salvată.';await refresh();}catch(e){msg.textContent='Eroare: '+e.message;}finally{button.disabled=false;}};
+    document.getElementById('refreshSupport').onclick=refresh;
+    document.getElementById('supportNotes').onclick=async ev=>{const edit=ev.target.closest('[data-support-edit]'),archive=ev.target.closest('[data-support-archive]'),restore=ev.target.closest('[data-support-restore]');if(edit){const d=await api('/api/support-notes'),n=(d.notes||[]).find(x=>String(x.id)===edit.dataset.supportEdit);if(!n)return;editing=n.id;member.value=n.member_user_id;document.getElementById('supportCategory').value=n.category||'general';document.getElementById('supportNoteText').value=n.note||'';document.getElementById('supportFormTitle').textContent='Editează nota';document.getElementById('supportSave').textContent='Salvează modificările';document.getElementById('supportCancel').hidden=false;form.scrollIntoView({behavior:'smooth',block:'start'});return;}const btn=archive||restore;if(btn){const d=await api('/api/support-notes'),n=(d.notes||[]).find(x=>String(x.id)===btn.dataset.supportArchive||String(x.id)===btn.dataset.supportRestore);if(!n)return;const action=archive?'arhivezi':'reactivezi';if(!confirm('Confirmi că dorești să '+action+' nota pentru '+(n.display_name||'acest membru')+'?'))return;try{await api('/api/support-notes/'+encodeURIComponent(n.id),{method:'PUT',body:JSON.stringify({member_id:n.member_user_id,note:n.note,category:n.category||'general',status:archive?'arhivat':'activ'})});await refresh();}catch(e){alert(e.message);}}};
+    await refresh();
+  }
+
+  // ---------- Pornire ----------
+  showPublicBar();movePill();renderCalendar();
+  loadEvents();loadGroupMembers();
+  (async()=>{
+    // Nu schimbăm pagina după încărcare: pe internet lent, omul poate fi deja în altă parte.
+    if(sessionStorage.getItem('ov_token')){try{const me=await api('/api/me');await enterApp(me.user);return}catch{sessionStorage.removeItem('ov_token')}}
+    try{const d=await fetch(API+'/api/setup-status').then(r=>r.json());if(d.setupRequired){showSetup();openAuth()}}catch{}
+  })();
+
+</script>
+</body>
+</html>
