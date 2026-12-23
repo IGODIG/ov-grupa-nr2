@@ -39,7 +39,7 @@ h2,h3,p{margin:0}
 .eyebrow{color:var(--text);font-size:13px;font-weight:700}
 
 /* Antet */
-.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 .site-header{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;padding:9px 14px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--linie)}
 .site-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .brand-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--linie);border-radius:12px;color:var(--albastru);font-size:16px;font-weight:800;flex:none}
@@ -139,7 +139,7 @@ footer{text-align:center;color:var(--text);font-size:13px;padding:6px 20px 20px}
 .event-main .when{color:var(--text)}
 .event-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .page-tools{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
-.page-tools select,.profile-search{min-height:48px;border:1px solid var(--linie);border-radius:14px;padding:9px 12px;background:var(--alb);color:var(--text);font-size:16px;min-width:0;width:100%}
+.page-tools select,.profile-search{min-height:48px;border:1px solid var(--linie);border-radius:14px;padding:9px 42px 9px 14px;background-color:var(--alb);color:var(--text);font-size:16px;min-width:0;width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%234A6DA7%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 .pill-btn.active{border-color:var(--albastru)}
 
 /* Scenele animate */
@@ -341,7 +341,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         <div id="calendarGrid" class="calendar"></div><div id="selectedDate" class="day-detail" aria-live="polite"></div>
       </div>
       <div class="panel" id="upcomingPanel"><div class="section-head"><h3>Ce urmează</h3><button id="refreshEvents" class="small-action" type="button">Reîncarcă</button></div>
-        <div class="page-tools"><select id="eventFilter" aria-label="Filtrează activitățile"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select><button class="pill-btn active" id="showAllEvents" type="button">Toate</button></div>
+        <div class="page-tools"><label class="sr-only" for="eventFilter">Filtrează activitățile</label><select id="eventFilter" aria-label="Filtrează activitățile"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select></div>
         <div id="eventsList"><div class="empty-state">Se încarcă…</div></div></div>
       <div class="scene" id="broadcastingScene"><div><h3>Broadcasting</h3><p>Împreună, acasă la cineva</p><p class="hint">În prima zi de luni a fiecărei luni. Atinge televizorul și se deschide jw.org.</p></div><svg data-scene="broadcasting" role="group" aria-label="Cinci oameni pe canapea privesc împreună un program la televizor"></svg></div>
       <section id="adminCalendar" class="panel" hidden>
@@ -645,13 +645,12 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   function moveMonth(n){shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);renderCalendar()}
   byId('prev').onclick=()=>moveMonth(-1);byId('next').onclick=()=>moveMonth(1);
   function renderEventList(){
-    const list=upcomingOnce(calendarFilter==='all'?'':calendarFilter);
-    byId('eventsList').innerHTML=eventsState==='error'?emptyState(notLoaded):list.map(e=>eventCard(e,{ics:true})).join('')||emptyState('Nu există activități pentru filtrul ales.');
+    const selectedIsUpcoming=selectedCalendarDate>=isoToday();
+    const list=upcomingOnce(calendarFilter==='all'?'':calendarFilter).filter(e=>!selectedIsUpcoming||e.event_date!==selectedCalendarDate);
+    byId('eventsList').innerHTML=eventsState==='error'?emptyState(notLoaded):list.map(e=>eventCard(e,{ics:true})).join('')||emptyState('Nu există alte activități viitoare pentru filtrul ales.');
     byId('cleaningNotice').hidden=eventsState!=='ready'||upcomingOnce('curatenie').length>0;
-    byId('showAllEvents').classList.toggle('active',calendarFilter==='all');
   }
   byId('eventFilter').addEventListener('change',e=>{calendarFilter=e.target.value;renderEventList()});
-  byId('showAllEvents').addEventListener('click',()=>{calendarFilter='all';byId('eventFilter').value='all';renderEventList()});
 
   // Destindere
   function renderRelaxPage(){
