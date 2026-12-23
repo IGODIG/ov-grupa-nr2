@@ -5,14 +5,14 @@
 const f=document.getElementById('f');
 function run(){
  const [w,view='home',y='0',login='',h='960']=decodeURIComponent(location.hash.slice(1)||'320,360,390,430').split(';');
- f.innerHTML='';sessionStorage.clear();w.split(',').forEach(x=>{const d=document.createElement('div'),p=document.createElement('p'),i=document.createElement('iframe');i.width=x;i.height=h;i.src='demo.html';d.append(p,i);f.append(d);
+ f.innerHTML='';sessionStorage.clear();const one=w.split(','),vs=view.split(','),ys=y.split(',');(vs.length>1?vs.map((v,n)=>[one[0],v,ys[n]||0]):one.map(x=>[x,view,y])).forEach(([x,view,y])=>{const d=document.createElement('div'),p=document.createElement('p'),i=document.createElement('iframe');i.width=x;i.height=h;i.src='demo.html';d.append(p,i);f.append(d);
   i.onload=async()=>{const W=i.contentWindow,D=W.document,z=ms=>new Promise(r=>setTimeout(r,ms));await z(400);
    if(login==='open'){D.getElementById('adminLogin').click()}
    if(login==='admin'){D.getElementById('adminLogin').click();await z(100);D.getElementById('authSubmit').click();await z(700)}
    W.eval("go('"+view+"')");W.scrollTo({top:+y,behavior:'instant'});await z(200);
    const over=[...D.querySelectorAll('.view.active *,header *,nav *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&!e.closest('svg')&&(r.right>x- -1||r.left<-1)}).map(e=>e.className||e.tagName).slice(0,4);
    const cut=[...D.querySelectorAll('.view.active button,header *,nav *')].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth).map(e=>e.className||e.tagName).slice(0,4);
-   p.textContent=x+' doc '+D.documentElement.scrollWidth+' h '+D.documentElement.scrollHeight+' rm '+W.matchMedia('(prefers-reduced-motion: reduce)').matches+' over:'+over+' cut:'+cut;}});
+   p.textContent=x+' '+view+' doc '+D.documentElement.scrollWidth+' h '+D.documentElement.scrollHeight+' rm '+W.matchMedia('(prefers-reduced-motion: reduce)').matches+' over:'+over+' cut:'+cut;}});
 }
 addEventListener('hashchange',run);run();
 </script>
