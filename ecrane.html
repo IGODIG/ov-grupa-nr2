@@ -5,7 +5,7 @@
 const f=document.getElementById('f');
 function run(){
  const [w,view='home',y='0',login='',h='960']=decodeURIComponent(location.hash.slice(1)||'320,360,390,430').split(';');
- f.innerHTML='';w.split(',').forEach(x=>{const d=document.createElement('div'),p=document.createElement('p'),i=document.createElement('iframe');i.width=x;i.height=h;i.src='demo.html';d.append(p,i);f.append(d);
+ f.innerHTML='';sessionStorage.clear();w.split(',').forEach(x=>{const d=document.createElement('div'),p=document.createElement('p'),i=document.createElement('iframe');i.width=x;i.height=h;i.src='demo.html';d.append(p,i);f.append(d);
   i.onload=async()=>{const W=i.contentWindow,D=W.document,z=ms=>new Promise(r=>setTimeout(r,ms));await z(400);
    if(login==='open'){D.getElementById('adminLogin').click()}
    if(login==='admin'){D.getElementById('adminLogin').click();await z(100);D.getElementById('authSubmit').click();await z(700)}
