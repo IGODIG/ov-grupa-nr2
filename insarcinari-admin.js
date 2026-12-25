@@ -25,7 +25,7 @@ export function mount({ api, main }) {
   const fail = e => { body.insertAdjacentHTML('afterbegin', '<p class="notice ins-err">Nu s-a putut încărca: ' + esc(e.message) + '</p>'); };
   const roleName = id => state.overview?.roles.find(r => r.id === id)?.name || id;
 
-  sec.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (!b) return; state.tab = +b.dataset.tab; render(); if (sec.querySelector('.tabs').getBoundingClientRect().top < 72) sec.scrollIntoView({ block: 'start' }); });
+  sec.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (!b) return; state.tab = +b.dataset.tab; render(); });
 
   async function render() {
     sec.querySelectorAll('[data-tab]').forEach(b => { const on = +b.dataset.tab === state.tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
@@ -37,6 +37,8 @@ export function mount({ api, main }) {
       if (state.tab === 2) await renderReplacements();
       if (state.tab === 3) await renderPeople();
     } catch (e) { body.innerHTML = ''; fail(e); }
+    // Filele rămân la vedere: dacă pagina a rămas derulată sub bara de sus (de ex. după o ciornă lungă), urcăm la ele.
+    if (sec.querySelector('.tabs').getBoundingClientRect().top < 72) sec.scrollIntoView({ block: 'start' });
   }
 
   // ---------------- Grafic ----------------
