@@ -765,7 +765,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       const dates=items.filter(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>b.y-a.y);
       for(let di=0;di<dates.length;di++){
         const d=dates[di],next=dates[di+1],prev=dates[di-1],date=isoDateFromRo(d.text);
-        const lowerBoundary=next?(d.y+next.y)/2:d.y-35,upperBoundary=prev?(prev.y+d.y)/2:d.y+25;\n        const rowItems=items.filter(x=>x.y>=lowerBoundary&&x.y<upperBoundary&&x.text!==d.text&&x.x>35);
+        const lowerBoundary=next?(d.y+next.y)/2:d.y-35,upperBoundary=prev?(prev.y+d.y)/2:d.y+25;
+        const rowItems=items.filter(x=>x.y>=lowerBoundary&&x.y<upperBoundary&&x.text!==d.text&&x.x>35);
         const cellTexts=Array.from({length:8},()=>[]);
         for(const it of rowItems){
           const col=Math.max(0,Math.min(7,Math.floor((it.x-105)/59)));
