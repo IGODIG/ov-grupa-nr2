@@ -1,0 +1,21 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Verificare erori</title>
+<style>body{font:14px system-ui;margin:12px}iframe{width:390px;height:700px;border:1px solid #ccc}pre{white-space:pre-wrap}</style></head><body>
+<h1>Verificare erori</h1><pre id="out">rulez…</pre><iframe id="f"></iframe>
+<script>
+(async()=>{
+const out=document.getElementById('out'), f=document.getElementById('f');
+const W=new URLSearchParams(location.search).get('w'); if(W) f.style.width=W+'px';
+let html=await (await fetch('../')).text();
+const cap='<script>window.__errs=[];addEventListener("error",e=>__errs.push("err: "+(e.message||e.target&&e.target.src||e.target&&e.target.href||"?")),true);addEventListener("unhandledrejection",e=>__errs.push("rej: "+(e.reason&&e.reason.message||e.reason)));const _ce=console.error;console.error=(...a)=>{__errs.push("console: "+a.map(String).join(" "));_ce.apply(console,a)};const _cw=console.warn;console.warn=(...a)=>{__errs.push("warn: "+a.map(String).join(" "));_cw.apply(console,a)};<\/script>';
+html=html.replace('<head>','<head><base href="'+new URL('../',location.href).href+'">'+cap);
+const d=f.contentDocument; d.open(); d.write(html); d.close();
+const w=f.contentWindow, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const log=[]; const step=async(name,fn)=>{const before=w.__errs.length; try{await fn();}catch(e){log.push(name+': EXCEPTIE '+e.message)} await sleep(1800); const n=w.__errs.slice(before); log.push(name+': '+(n.length?n.join(' | '):'fără erori')); out.textContent=log.join('\n');};
+await sleep(3500); log.push('încărcare: '+(w.__errs.length?w.__errs.join(' | '):'fără erori'));
+const go=v=>{const b=w.document.querySelector('[data-go="'+v+'"]'); if(!b) throw new Error('lipsește '+v); b.click();};
+for (const v of ['calendar','relax','members','preaching','info','event','support','assignmentMonitor','home']) await step(v,()=>go(v));
+for (const t of [1,2,3,0]) await step('tab '+t,()=>{go('assignmentMonitor'); w.document.querySelector('[data-tab="'+t+'"]').click();});
+const vals=[...w.document.querySelectorAll('.view')].map(s=>s.id+':'+(s.classList.contains('active')?'activ':'')).join(' ');
+log.push('GATA'); out.textContent=log.join('\n');
+})();
+</script></body></html>
