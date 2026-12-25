@@ -293,7 +293,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 .flag label,.ins-test{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
 .flag input[type=checkbox],.ins-test input{width:22px;height:22px;accent-color:var(--albastru);margin:0;flex:none}
 .ins-test{margin-top:6px;font-size:13px}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btns>.admin-submit{flex:1 1 100%;margin-top:0}.btns>.action{flex:1 1 auto}
 .btns .admin-submit{margin-top:0;flex:1 1 200px}
 .btns .action{flex:1 1 140px}
 .btns.ins-inline{margin:0;align-items:center;justify-content:flex-end}
@@ -808,7 +808,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   var insModule=null;
   async function setupAssignmentMonitorPage(){
     if(!currentUser||currentUser.role!=='admin'||insModule)return;
-    try{const m=await import('./insarcinari-admin.js?v=33');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    try{const m=await import('./insarcinari-admin.js?v=34');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
     catch(e){console.error('Însărcinări',e)}
   }
 
