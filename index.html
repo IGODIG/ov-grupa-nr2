@@ -743,8 +743,8 @@ ction>
           const cells=Array.from({length:8},()=>[]),centers=[126,185,245,304,364,423,482,543];
           for(const it of items){if(it.x<80||it.y<top||it.y>bottom)continue;let ci=0,dist=1e9;centers.forEach((c,i)=>{const z=Math.abs(it.x-c);if(z<dist){dist=z;ci=i}});if(dist<35)cells[ci].push(it)}
           const assignments=[];
-          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleIds[ci],person:x.person});}
-          meetings.push({date,assignments,blank:assignments.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleIds[i]))});
+          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleNames[ci],person:x.person});}
+          meetings.push({date,assignments,blank:assignments.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleNames[i]))});
         }
       }
       if(!meetings.length)throw new Error('Nu am identificat date în tabelul PDF. Verifică dacă documentul conține text selectabil.');
