@@ -746,7 +746,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   let assignmentRoles=[],assignmentMembers=[],assignmentEligibility=[],pendingMeetingId=null;
   const assignmentRoleLabels=['Om de Ordine / Intrare','Om de Ordine / Sala','Scena / Pupitru','Microfon','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
   let parsedAssignmentPlan=null;
-  function isoDateFromRo(v){const m=String(v).match(/^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:null}
+  function isoDateFromRo(v){const m=String(v).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:null}
   async function extractAssignmentPdf(file){
     if(!window.pdfjsLib)throw new Error('Modulul PDF nu s-a încărcat. Reîncarcă pagina și încearcă din nou.');
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -756,9 +756,9 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       const page=await doc.getPage(pageNo),vp=page.getViewport({scale:1}),content=await page.getTextContent();
       const items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({text:x.str.trim(),x:x.transform[4],y:x.transform[5]}));
       const all=items.map(x=>x.text).join(' ');
-      const pm=all.match(/(decembrie\\s+2026\\s*[-–]\\s*martie\\s+2027|[\\p{L}]+\\s+\\d{4}\\s*[-–]\\s*[\\p{L}]+\\s+\\d{4})/iu);
+      const pm=all.match(/(decembrie\s+2026\s*[-–]\s*martie\s+2027|[\p{L}]+\s+\d{4}\s*[-–]\s*[\p{L}]+\s+\d{4})/iu);
       if(pm)periodLabel=pm[1];
-      const dates=items.filter(x=>/^\\d{2}\\.\\d{2}\\.\\d{4}$/.test(x.text)).sort((a,b)=>b.y-a.y);
+      const dates=items.filter(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>b.y-a.y);
       for(let di=0;di<dates.length;di++){
         const d=dates[di],next=dates[di+1],date=isoDateFromRo(d.text);
         const rowItems=items.filter(x=>x.y<=d.y+2&&(!next||x.y>next.y+2)&&x.text!==d.text&&x.x>35);
@@ -767,8 +767,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
           const col=Math.max(0,Math.min(7,Math.floor((it.x-105)/59)));
           cellTexts[col].push(it);
         }
-        const assignments=cellTexts.map((cell,i)=>({role_label:assignmentRoleLabels[i],person_name:cell.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.text).join(' ').replace(/\\s+/g,' ').trim()})).filter(x=>x.person_name);
-        if(assignments.length)schedule.push({date,assignments});
+        const assignments=cellTexts.map((cell,i)=>({role_label:assignmentRoleLabels[i],person_name:cell.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.text).join(' ').replace(/\s+/g,' ').trim()}));
+        schedule.push({date,assignments});
       }
     }
     schedule.sort((a,b)=>a.date.localeCompare(b.date));
