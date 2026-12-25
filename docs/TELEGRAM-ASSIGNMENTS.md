@@ -1,6 +1,6 @@
 # Telegram – repartizări și notificări
 
-Status: prima etapă de implementare, în ramura `feature/telegram-assignments`. Nicio migrare nu a fost aplicată bazei de date de producție și niciun Worker nu a fost publicat.
+Status la 25.12.2026: schema Telegram a fost aplicată bazei D1 de producție; cele 8 roluri au fost inițializate. Secretele `TELEGRAM_BOT_TOKEN` și `TELEGRAM_WEBHOOK_SECRET` sunt prezente în Worker. Logica Telegram nu este încă implementată/publicată, webhook-ul nu este setat, iar notificările programate nu sunt active. Sursa Worker-ului existent a fost salvată în `cloudflare/ov-grupa-nr2-api.js` ca bază de lucru.
 
 ## Reguli confirmate
 - Un singur administrator al botului.
@@ -45,10 +45,10 @@ Migrarea `migrations/0002_telegram_assignments.sql` este aditivă. Adaugă:
 - „Acceptat/Schimbat” și „Am văzut/Neconfirmat” sunt stări distincte.
 
 ## Pași de implementare
-1. Revizuirea și aplicarea migrației D1.
+1. Migrarea D1 și rolurile inițiale – aplicate în producție.
 2. Endpoint-uri API protejate pentru roluri, eligibilitate, import, validare, confirmări și istoric.
-3. Worker separat pentru Telegram webhook și notificări programate, conectat la aceeași bază D1.
-4. Configurarea webhook-ului cu secret și a Cron Trigger.
+3. Integrarea webhook-ului și a notificărilor programate în Worker-ul API existent.
+4. Configurarea webhook-ului cu secret și a Cron Trigger, numai după publicarea și verificarea codului.
 5. Interfață admin în aplicația existentă.
 6. Teste end-to-end cu un cont admin și câțiva membri înainte de activare în grup.
 
