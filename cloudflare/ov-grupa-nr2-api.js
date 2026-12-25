@@ -40,20 +40,18 @@ const message='🧪 TEST – OV Grupa Nr. 2\n\nVerificăm conexiunea aplicației
 try{let sent=await tg(e,'sendMessage',{chat_id:chatId,text:message,disable_web_page_preview:true});return send(out({ok:true,message_id:sent.message_id,chat_id:String(sent.chat.id)}))}
 catch(err){console.error('assignment telegram test',err);return send(out({ok:false,error:'Telegram nu a acceptat mesajul de test. Verifică accesul botului în grup.'},502))}
 }
-/* Immediate admin-only Telegram test message; does not touch schedule data. */
+/* Upcoming official meetings available for a manual Telegram confirmation-report test. */
+if(p==='/api/assignment-monitor/meetings'&&r.method==='GET'){if(u.role!=='admin')return send(out({error:'Interzis'},403));let today=localDate(new Date()),x=await e.DB.prepare("SELECT m.id,m.meeting_date,m.meeting_time,pl.title FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE pl.status='approved' AND m.source_status='scheduled' AND m.meeting_date>=? ORDER BY m.meeting_date,m.meeting_time LIMIT 30").bind(today).all();return send(out({meetings:x.results}))}
+/* Manual admin test: send confirmation status for the selected official meeting to the group. */
 if(p==='/api/assignment-monitor/telegram-test-send'&&r.method==='POST'){
 if(u.role!=='admin')return send(out({error:'Interzis'},403));
-const b=await r.json(),recipient=String(b.recipient||'group');
-const message='🧪 TEST – OV Grupa Nr. 2\\n\\nAceasta este o notificare de test trimisă manual din panoul Admin.\\nNu modifică graficul și nu necesită confirmare.';
+const b=await r.json(),meetingId=String(b.meeting_id||'');if(!meetingId)return send(out({error:'Alege întrunirea oficială.'},400));
+const meeting=await e.DB.prepare("SELECT m.id,m.meeting_date,m.meeting_time FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE m.id=? AND pl.status='approved' AND m.source_status='scheduled'").bind(meetingId).first();if(!meeting)return send(out({error:'Întrunirea nu există sau graficul nu este activ.'},404));
+const rows=await e.DB.prepare("SELECT r.role_name,p.full_name,COALESCE(a.acknowledged_at,'') acknowledged_at FROM assignment_schedule_entries e JOIN assignment_role_catalog r ON r.id=e.role_id JOIN assignment_people p ON p.id=e.person_id LEFT JOIN assignment_monitor_acknowledgements a ON a.meeting_id=e.meeting_id AND a.person_id=e.person_id WHERE e.meeting_id=? AND e.validation_status='eligible' ORDER BY r.sort_order,p.full_name").bind(meetingId).all();if(!rows.results.length)return send(out({error:'Întrunirea nu are repartizări eligibile.'},409));
+const confirmed=rows.results.filter(x=>x.acknowledged_at),pending=rows.results.filter(x=>!x.acknowledged_at);const lines=['🧪 TEST – SITUAȚIA CONFIRMĂRILOR','📅 '+meeting.meeting_date+' · '+(meeting.meeting_time||'ora neindicată'),'','✅ AU CONFIRMAT',...(confirmed.length?confirmed.map(x=>'• '+x.full_name+' — '+x.role_name):['• Nimeni încă']),'','⌛ NU AU CONFIRMAT',...(pending.length?pending.map(x=>'• '+x.full_name+' — '+x.role_name):['• Toți au confirmat']),'','Raport de test trimis manual din panoul Admin.'];const message=lines.join('\\n');
 try{
- let chatId='-1005727400446',target='grupul oficial';
- if(recipient!=='group'){
-  const person=await e.DB.prepare('SELECT p.full_name,l.telegram_user_id FROM assignment_people p JOIN assignment_monitor_telegram_links l ON l.person_id=p.id AND l.active=1 WHERE p.id=? AND p.active=1').bind(recipient).first();
-  if(!person)return send(out({error:'Persoana nu are cont Telegram conectat.'},404));
-  chatId=person.telegram_user_id;target=person.full_name;
- }
- const sent=await tg(e,'sendMessage',{chat_id:chatId,text:message,disable_web_page_preview:true});
- return send(out({ok:true,message_id:sent.message_id,target}));
+ const sent=await tg(e,'sendMessage',{chat_id:'-1005727400446',text:message,disable_web_page_preview:true});
+ return send(out({ok:true,message_id:sent.message_id,target:'grupul oficial',confirmed:confirmed.length,pending:pending.length}));
 }catch(err){console.error('manual telegram test',err);return send(out({error:'Mesajul de test nu a putut fi trimis. Verifică legătura Telegram și accesul botului.'},502))}
 }
 /* One-time Telegram identity link for the independent assignment roster. */
