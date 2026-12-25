@@ -14,7 +14,7 @@ const st = (tone, text) => '<span class="st ' + (tone || '') + '">' + esc(text) 
 // Fereastra de confirmare a aplicației (în locul celei a browserului): același fundal și card ca la logare.
 function ask(title, text, okLabel) {
   return new Promise(res => {
-    if (!document.getElementById('insAskCss')) document.head.insertAdjacentHTML('beforeend', '<style id="insAskCss">.ins-ask{align-items:center;z-index:40}.ins-ask .auth-card{padding:24px 22px 22px}.ins-ask h2{margin:0 0 8px}.ins-ask p{margin:0;line-height:1.45}.ins-ask .btns{flex-wrap:nowrap;margin-top:20px}.ins-ask .btns>*{flex:1 1 0;margin-top:0;min-height:50px}</style>');
+    if (!document.getElementById('insAskCss')) document.head.insertAdjacentHTML('beforeend', '<style id="insAskCss">.ins-ask{align-items:center;z-index:40}.ins-ask .auth-card{padding:24px 22px 22px}.ins-ask h2{margin:0 0 8px}.ins-ask p{margin:0;line-height:1.45}.ins-ask .btns{flex-wrap:nowrap;margin-top:20px}.ins-ask .btns>*{flex:1 1 0;margin-top:0;min-height:50px;font-size:16px;font-weight:700}.ins-ask .pill-btn{color:var(--text)}</style>');
     const w = document.createElement('div'); w.className = 'auth-wrap ins-ask';
     w.innerHTML = '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="insAskT"><h2 id="insAskT">' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="btns"><button class="pill-btn" type="button" data-no>Anulează</button><button class="admin-submit" type="button" data-yes>' + esc(okLabel) + '</button></div></div>';
     const key = ev => { if (ev.key === 'Escape') done(false); };
