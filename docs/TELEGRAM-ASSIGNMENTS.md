@@ -1,6 +1,6 @@
 # Telegram – repartizări și notificări
 
-Status la 25.12.2026: schema Telegram a fost aplicată bazei D1 de producție; cele 8 roluri au fost inițializate. Secretele `TELEGRAM_BOT_TOKEN` și `TELEGRAM_WEBHOOK_SECRET` sunt prezente în Worker. Logica Telegram nu este încă implementată/publicată, webhook-ul nu este setat, iar notificările programate nu sunt active. Sursa Worker-ului existent a fost salvată în `cloudflare/ov-grupa-nr2-api.js` ca bază de lucru.
+Status la 25.12.2026: migrațiile 0002 și 0003 au fost aplicate în D1 de producție; cele 8 roluri sunt inițializate. Worker-ul existent a fost actualizat și publicat cu webhook handler, conectare conturi, confirmări, înlocuiri, API pentru eligibilitate/repartizări și handler programat. Secretele `TELEGRAM_BOT_TOKEN` și `TELEGRAM_WEBHOOK_SECRET` sunt prezente. Cron Trigger `* * * * *` este activ. Webhook-ul Telegram nu este încă setat, iar interfața admin nouă este pe ramura `feature/telegram-assignments` și nu este încă publicată pe GitHub Pages. Eligibilitatea pe rol trebuie configurată de administrator; nu se deduce automat din repartizările istorice.
 
 ## Reguli confirmate
 - Un singur administrator al botului.
@@ -45,12 +45,12 @@ Migrarea `migrations/0002_telegram_assignments.sql` este aditivă. Adaugă:
 - „Acceptat/Schimbat” și „Am văzut/Neconfirmat” sunt stări distincte.
 
 ## Pași de implementare
-1. Migrarea D1 și rolurile inițiale – aplicate în producție.
-2. Endpoint-uri API protejate pentru roluri, eligibilitate, import, validare, confirmări și istoric.
-3. Integrarea webhook-ului și a notificărilor programate în Worker-ul API existent.
-4. Configurarea webhook-ului cu secret și a Cron Trigger, numai după publicarea și verificarea codului.
-5. Interfață admin în aplicația existentă.
-6. Teste end-to-end cu un cont admin și câțiva membri înainte de activare în grup.
+1. Migrațiile D1 și rolurile inițiale – aplicate în producție.
+2. Worker API – publicat; Cron Trigger activ la fiecare minut.
+3. Interfață admin pentru linkuri Telegram, eligibilitate și creare/validare repartizări – implementată pe ramura de lucru.
+4. Configurarea webhook-ului Telegram și publicarea ramurii în aplicația web.
+5. Importul graficului Excel/PDF cu previzualizare și validare explicită.
+6. Configurarea listelor de eligibilitate și testele end-to-end înainte de activarea pentru toți membrii.
 
 ## Configurație la activare
 - `TELEGRAM_BOT_TOKEN` – Worker Secret.
