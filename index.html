@@ -274,7 +274,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .stat{border:1px solid var(--linie);border-radius:14px;padding:10px 12px;min-width:0}
 .stat b{display:block;font-size:22px;line-height:1.2}
-.stat span{font-size:13px;overflow-wrap:anywhere}
+.stat span{font-size:13px;overflow-wrap:normal;word-break:normal;hyphens:none}#assignmentMonitor{scroll-margin-top:80px}@media(max-width:420px){.stat{padding:10px 9px}.stat span{font-size:12px}}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;white-space:nowrap}
 .st:before{content:"";width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:2px solid var(--text);background:transparent;flex:none}
 .st.ok:before,.st.wait:before,.st.bad:before,.st.adm:before{border:0}
@@ -809,7 +809,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   var insModule=null;
   async function setupAssignmentMonitorPage(){
     if(!currentUser||currentUser.role!=='admin'||insModule)return;
-    try{const m=await import('./insarcinari-admin.js?v=34');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    try{const m=await import('./insarcinari-admin.js?v=35');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
     catch(e){console.error('Însărcinări',e)}
   }
 

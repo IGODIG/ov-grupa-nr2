@@ -277,6 +277,8 @@ async function planView(e, plan) {
 
 async function resolveItem(e, plan, b) {
   if (plan.status !== 'draft') return [{ error: 'Graficul nu mai e ciornă.' }, 409];
+  // O ciornă fără datele citite din PDF (din versiunea veche a modulului) nu se poate activa.
+  if (!plan.raw_json) return [{ error: 'Această ciornă e din versiunea veche și nu are datele din PDF. Șterge-o și încarcă PDF-ul din nou.' }, 409];
   const items = JSON.parse(plan.items_json || '[]'), it = items.find(x => x.key === b.key);
   if (!it) return [{ error: 'Elementul nu există.' }, 404];
   const reg = await registry(e);
@@ -298,6 +300,7 @@ async function resolveItem(e, plan, b) {
 
 async function activatePlan(e, u, plan) {
   if (plan.status !== 'draft') return [{ error: 'Graficul nu mai e ciornă.' }, 409];
+  if (!plan.raw_json) return [{ error: 'Această ciornă e din versiunea veche și nu are datele din PDF. Șterge-o și încarcă PDF-ul din nou.' }, 409];
   const items = JSON.parse(plan.items_json || '[]'), raw = JSON.parse(plan.raw_json || '{"meetings":[]}');
   const open = items.filter(itemOpen);
   if (open.length) return [{ error: 'Mai sunt ' + open.length + ' nume de verificat.', open: open.length }, 409];
