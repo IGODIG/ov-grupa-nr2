@@ -385,7 +385,7 @@ async function notifyMeetingNow(e, meetingId) {
   return [{ ok: true, ...res, test_mode: await testMode(e) }];
 }
 
-// Raport public în grup: cine e confirmat, cine încă nu, ce înlocuiri se caută (cu buton „Vreau să ajut”).
+// Raport public în grup: cine e confirmat, cine încă nu, ce înlocuiri se caută (cu buton „Eu aș putea”).
 async function groupReport(e, meetingId, key) {
   const m = await one(e, `SELECT m.id,m.meeting_date d,m.meeting_time t FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE m.id=? AND ${ACTIVE}`, meetingId);
   if (!m) return [{ error: 'Întrunirea nu e în graficul activ.' }, 404];
@@ -400,7 +400,7 @@ async function groupReport(e, meetingId, key) {
     '✅ Confirmate (' + ok.length + ')', ...(ok.length ? ok.map(line) : ['—']), '',
     '⏳ Încă neconfirmate (' + wait.length + ')', ...(wait.length ? wait.map(line) : ['—']),
     ...(seeking.length ? ['', '🔄 Se caută înlocuitor (' + seeking.length + ')', ...seeking.map(x => '• ' + x.role + ' (' + x.current_name + ') — ' + (STATUS_LABELS[x.status] || x.status))] : [])].join('\n');
-  const rows = open.map(q => { const en = entries.find(x => x.id === q.entry_id); return [{ text: '🙋 Vreau să ajut · ' + (en?.role || '').slice(0, 26), callback_data: 'h:' + q.id }]; });
+  const rows = open.map(q => { const en = entries.find(x => x.id === q.entry_id); return [{ text: '🙋 Eu aș putea · ' + (en?.role || '').slice(0, 26), callback_data: 'h:' + q.id }]; });
   const g = await getSetting(e, 'assign_group_chat_id');
   if (!g) return [{ error: 'Grupul Telegram nu e legat. Scrie /leaga în grup.' }, 409];
   const res = await postGroup(e, key, text, rows.length ? kb(rows) : null);
@@ -474,7 +474,7 @@ async function startReplacement(e, entryId, person, chatId) {
   await setEntryStatus(e, entryId, 'seeking');
   await logEvent(e, 'cannot_attend', { role: en.role, date: en.meeting_date, replacement: qid }, { meeting: en.meeting_id, person: person.id });
   // Mesaj public în grup, vizibil tuturor; butonul îl poate apăsa oricine, iar botul verifică cine e.
-  const g = await postGroup(e, 'grp:' + qid, groupHelpText(en, person.full_name), kb([[{ text: '🙋 Vreau să ajut', callback_data: 'h:' + qid }]]));
+  const g = await postGroup(e, 'grp:' + qid, groupHelpText(en, person.full_name), kb([[{ text: '🙋 Eu aș putea', callback_data: 'h:' + qid }]]));
   if (g?.ok) await run(e, 'UPDATE assignment_replacements SET group_chat_id=?,group_message_id=? WHERE id=?', await getSetting(e, 'assign_group_chat_id'), g.message_id, qid);
   // Solicitările interactive merg doar la persoanele eligibile, conectate și fără conflict.
   const cands = await all(e, "SELECT p.id,p.full_name,a.private_chat_id chat FROM assignment_person_roles pr JOIN assignment_people p ON p.id=pr.person_id LEFT JOIN assignment_monitor_telegram_accounts a ON a.person_id=p.id AND a.active=1 WHERE pr.role_id=? AND p.active=1 AND p.id<>? ORDER BY p.full_name", en.role_id, person.id);
