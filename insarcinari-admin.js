@@ -19,7 +19,7 @@ export function mount({ api, main }) {
   if (document.getElementById('assignmentMonitor')) return;
   const sec = document.createElement('section');
   sec.id = 'assignmentMonitor'; sec.className = 'view'; sec.setAttribute('aria-label', 'Însărcinări');
-  sec.innerHTML = '<div><div class="eyebrow">Administrare · Orhei Vest</div><h2 class="view-title">Însărcinări</h2></div><div class="tabs" role="tablist">' + ['Grafic', 'Întruniri', 'Înlocuiri', 'Persoane'].map((t, i) => '<button class="pill-btn" type="button" role="tab" data-tab="' + i + '">' + t + '</button>').join('') + '</div><div id="insBody" class="ins-body"></div>';
+  sec.innerHTML = '<div><div class="eyebrow">Administrare · Orhei Vest</div><h2 class="view-title">Însărcinări</h2></div><div class="tabs" role="tablist">' + [['Grafic', 'file-text'], ['Întruniri', 'calendar'], ['Înlocuiri', 'arrows-exchange'], ['Persoane', 'users']].map(([t, ic], i) => '<button class="tab" type="button" role="tab" data-tab="' + i + '"><svg class="ic" aria-hidden="true"><use href="#i-' + ic + '"/></svg>' + t + '</button>').join('') + '</div><div id="insBody" class="ins-body"></div>';
   main.appendChild(sec);
   const body = sec.querySelector('#insBody');
   let state = { tab: 0, overview: null, draft: null, date: null };

@@ -1,0 +1,12 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schiță: taburile din Însărcinări</title>
+<style>body{margin:0;padding:24px 16px 40px;font-family:system-ui,sans-serif;background:#F4F5F7;color:#292929}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 18px;color:#555}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.f h2{font-size:15px;margin:0 0 8px}
+.phone{width:390px;height:700px;border:1px solid #DFDFDF;border-radius:28px;overflow:hidden;background:#fff}
+.desk{width:864px;height:420px;border:1px solid #DFDFDF;border-radius:14px;overflow:hidden;background:#fff}
+.desk iframe{width:1440px;height:700px;transform:scale(.6);transform-origin:0 0}iframe{border:0;display:block}</style></head><body>
+<h1>Taburile din Însărcinări, propunere</h1><p>Se schimbă doar rândul de taburi. Restul paginii rămâne la fel.</p>
+<div class="row"><div class="f"><h2>Telefon (390 px)</h2><div class="phone"><iframe id="a" width="390" height="700" src="../"></iframe></div></div>
+<div class="f"><h2>Calculator (1440 px)</h2><div class="desk"><iframe id="b" src="../"></iframe></div></div></div>
+<script>
+for (const id of ['a','b']) { const f=document.getElementById(id); f.addEventListener('load',()=>{ const t=setInterval(()=>{ const d=f.contentDocument, b=d&&d.querySelector('#adminMenu [data-go="assignmentMonitor"]'); if(b&&!d.getElementById('adminMenuToggle').hidden){ clearInterval(t); b.click(); } },300); }); }
+</script></body></html>
