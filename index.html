@@ -361,6 +361,18 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
           <label for="eventRecurrence">Repetare</label><select id="eventRecurrence"><option value="">Fără repetare</option><option value="monthly">Lunar</option><option value="weekly">Săptămânal</option></select>
           <button class="admin-submit" type="submit">Publică evenimentul</button><button class="pill-btn" id="cancelEventEdit" type="button" hidden>Anulează editarea</button><p id="eventMsg" class="subtle" aria-live="polite"></p>
         </form>
+<section id="assignmentAdmin" class="panel" hidden>
+  <div class="eyebrow">Telegram și repartizări</div><h3>Administrarea repartizărilor</h3>
+  <p class="subtle">Configurează persoanele eligibile, conectează conturile Telegram și publică repartizările numai după verificare.</p>
+  <div class="admin-form">
+    <h3>Conectare administrator Telegram</h3><button class="admin-submit" id="telegramAdminLink" type="button">Generează link pentru administrator</button><p id="telegramAdminMsg" class="subtle" aria-live="polite"></p>
+    <h3>Conectare membru</h3><label for="telegramMemberSelect">Membru</label><select id="telegramMemberSelect"><option value="">Alege membrul</option></select><button class="action" id="telegramMemberLink" type="button">Generează link personal</button><p id="telegramMemberMsg" class="subtle" aria-live="polite"></p>
+    <h3>Persoane eligibile pe rol</h3><label for="eligRoleSelect">Rol</label><select id="eligRoleSelect"></select><div id="eligMemberList"></div><button class="action" id="saveEligibility" type="button">Salvează lista aprobată</button><p id="eligMsg" class="subtle" aria-live="polite"></p>
+    <h3>Planifică o întrunire</h3><div class="admin-two"><div><label for="meetingDate">Data</label><input id="meetingDate" type="date"></div><div><label for="meetingTime">Ora</label><input id="meetingTime" type="time" value="18:00"></div></div>
+    <div id="meetingAssignmentFields"></div><button class="admin-submit" id="createMeetingDraft" type="button">Salvează repartizarea ca proiect</button><p id="meetingMsg" class="subtle" aria-live="polite"></p>
+    <div id="meetingDraftPreview" hidden><div class="notice" id="meetingDraftText"></div><button class="admin-submit" id="validateMeetingDraft" type="button">Validează și publică repartizarea</button></div>
+  </div>
+</section>
       </section>
       <div class="notice" id="cleaningNotice" hidden>Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate.</div>
     </section>
@@ -714,14 +726,31 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   });
   function showPublicBar(){byId('accountBar').innerHTML='<button type="button" id="adminLogin">Logare</button>';byId('adminLogin').onclick=()=>{showLogin();openAuth()}}
   function setAdminUi(user){
-    const isAdmin=!!(user&&user.role==='admin');byId('adminCalendar').hidden=!isAdmin;mainApp.classList.toggle('admin-mode',isAdmin);
+    const isAdmin=!!(user&&user.role==='admin');byId('adminCalendar').hidden=!isAdmin;byId('assignmentAdmin').hidden=!isAdmin;mainApp.classList.toggle('admin-mode',isAdmin);
     const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;movePill();
   }
+  let assignmentRoles=[],assignmentMembers=[],assignmentEligibility=[],pendingMeetingId=null;
+  async function setupAssignmentsAdmin(){
+    const root=byId('assignmentAdmin');if(!root)return;root.hidden=false;
+    try{const [mr,rr,er]=await Promise.all([api('/api/group-members'),api('/api/assignment-roles'),api('/api/role-eligibility')]);assignmentMembers=mr.members||[];assignmentRoles=rr.roles||[];assignmentEligibility=er.eligibility||[];
+      byId('telegramMemberSelect').innerHTML='<option value="">Alege membrul</option>'+assignmentMembers.map(m=>'<option value="'+safeText(m.id)+'">'+safeText(m.display_name)+'</option>').join('');
+      byId('eligRoleSelect').innerHTML=assignmentRoles.map(r=>'<option value="'+safeText(r.id)+'">'+safeText(r.name)+'</option>').join('');
+      byId('meetingAssignmentFields').innerHTML=assignmentRoles.map(r=>'<label for="assign-'+safeText(r.id)+'">'+safeText(r.name)+'</label><select id="assign-'+safeText(r.id)+'"><option value="">Nerepartizat</option>'+assignmentMembers.map(m=>'<option value="'+safeText(m.id)+'">'+safeText(m.display_name)+'</option>').join('')+'</select>').join('');
+      renderEligibilityMembers();
+    }catch(e){byId('eligMsg').textContent=e.message||'Nu am putut încărca datele repartizărilor.'}
+  }
+  function renderEligibilityMembers(){const role=byId('eligRoleSelect').value,allowed=new Set(assignmentEligibility.filter(x=>x.role_id===role).map(x=>x.group_member_id));byId('eligMemberList').innerHTML=assignmentMembers.map(m=>'<label style="display:flex;align-items:center;gap:9px;padding:7px 0"><input type="checkbox" data-eligible-member="'+safeText(m.id)+'" '+(allowed.has(m.id)?'checked':'')+'><span>'+safeText(m.display_name)+'</span></label>').join('')}
+  byId('eligRoleSelect').addEventListener('change',renderEligibilityMembers);
+  byId('saveEligibility').addEventListener('click',async()=>{const b=byId('saveEligibility');b.disabled=true;try{const role_id=byId('eligRoleSelect').value,group_member_ids=[...byId('eligMemberList').querySelectorAll('[data-eligible-member]:checked')].map(x=>x.dataset.eligibleMember);await api('/api/role-eligibility',{method:'PUT',body:JSON.stringify({role_id,group_member_ids})});assignmentEligibility=assignmentEligibility.filter(x=>x.role_id!==role_id).concat(group_member_ids.map(id=>({role_id,group_member_id:id})));byId('eligMsg').textContent='Lista aprobată a fost salvată.'}catch(e){byId('eligMsg').textContent=e.message}finally{b.disabled=false}});
+  byId('telegramAdminLink').addEventListener('click',async()=>{try{const d=await api('/api/telegram/admin-link-code',{method:'POST',body:'{}'});byId('telegramAdminMsg').innerHTML='Link valabil 15 minute: <a href="'+safeText(d.deep_link)+'" target="_blank" rel="noopener">Deschide Telegram</a>'}catch(e){byId('telegramAdminMsg').textContent=e.message}});
+  byId('telegramMemberLink').addEventListener('click',async()=>{try{const group_member_id=byId('telegramMemberSelect').value;if(!group_member_id)throw new Error('Alege un membru.');const d=await api('/api/telegram/member-link-code',{method:'POST',body:JSON.stringify({group_member_id})});byId('telegramMemberMsg').innerHTML='Link pentru '+safeText(d.member)+' (valabil 15 minute): <a href="'+safeText(d.deep_link)+'" target="_blank" rel="noopener">Deschide Telegram</a>'}catch(e){byId('telegramMemberMsg').textContent=e.message}});
+  byId('createMeetingDraft').addEventListener('click',async()=>{const b=byId('createMeetingDraft');b.disabled=true;byId('meetingMsg').textContent='';byId('meetingDraftPreview').hidden=true;try{const assignments=assignmentRoles.map(r=>({role_id:r.id,group_member_id:byId('assign-'+r.id).value})).filter(x=>x.group_member_id);if(!assignments.length)throw new Error('Selectează cel puțin un membru pentru un rol.');const d=await api('/api/meetings',{method:'POST',body:JSON.stringify({meeting_date:byId('meetingDate').value,meeting_time:byId('meetingTime').value,assignments,source_name:'Administrare web'})});pendingMeetingId=d.id;byId('meetingDraftText').textContent='Proiect creat cu '+d.count+' repartizări. Verifică data, ora și fiecare persoană. Repartizarea nu este încă publicată.';byId('meetingDraftPreview').hidden=false;byId('meetingMsg').textContent='Proiect salvat. Urmează validarea explicită.'}catch(e){byId('meetingMsg').textContent=e.message}finally{b.disabled=false}});
+  byId('validateMeetingDraft').addEventListener('click',async()=>{if(!pendingMeetingId)return;const b=byId('validateMeetingDraft');b.disabled=true;try{await api('/api/meetings/'+encodeURIComponent(pendingMeetingId)+'/validate',{method:'POST',body:'{}'});byId('meetingDraftText').textContent='Repartizarea a fost validată și publicată. Notificările vor urma programul automat.';byId('meetingMsg').textContent='Publicare reușită.';pendingMeetingId=null}catch(e){byId('meetingMsg').textContent=e.message}finally{b.disabled=false}});
   async function enterApp(user){
     currentUser=user;
     byId('accountBar').innerHTML='<span class="account-status">'+safeText(user.display_name||user.name)+'</span><button type="button" id="accountLogout">Ieșire</button>';
     byId('accountLogout').onclick=logout;setAdminUi(user);renderEvents();
-    if(user.role==='admin'){await populateVisitMembers();await setupSupportPage()}
+    if(user.role==='admin'){await populateVisitMembers();await setupSupportPage();await setupAssignmentsAdmin()}
   }
   async function logout(){
     const pending=api('/api/logout',{method:'POST'}).catch(()=>{});
