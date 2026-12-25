@@ -729,7 +729,7 @@ ction>
     const roleIds=['order_entry','order_hall','microphone','stage','sound','meeting_attendance','cloakroom','kingdom_hall_opening'];
     const roleNames=['Om de Ordine / Intrare','Om de Ordine / Sala','Microfon','Scena / Pupitru','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
     const matchNames=(cell,people)=>{
-      const words=norm(cell).split(' ').filter(Boolean),out=[],unknown=[];let i=0;
+      const headerWords=new Set(['intrare','regatului','deschidere','garderoba','aerisire','sonorizare','microfon','scena','pupitru','prezenta','la','intru nir','ordine','om','de','sala','data']);const words=norm(cell).split(' ').filter(w=>w&&!headerWords.has(w)),out=[],unknown=[];let i=0;
       while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];if(parts.join(' ')==='persoana a')variants.push(['a','persoana'],['persoana','a']);for(const v of variants){if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}}if(found){out.push({person:found.name,role_id:null});i+=used}else i++}
       return out;
     };
