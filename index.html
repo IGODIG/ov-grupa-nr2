@@ -762,7 +762,7 @@ ction>
         let validation=null;if(!missing.length)validation=await api('/api/assignment-monitor/plans/'+encodeURIComponent(lastPlan)+'/validate',{method:'POST'});
         const issues=validation?.issues||[],valid=validation?.status==='checked';
         body.innerHTML='<p><strong>'+parsed.meetings.length+'</strong> date extrase · <strong>'+all.length+'</strong> repartizări detectate.</p><p>'+missing.length+' date au cel puțin un rol necompletat.</p><p>'+(valid?'Eligibilitatea a trecut verificarea.': 'Graficul rămâne în ciornă până la corectarea problemelor.')+'</p>'+(missing.length?'<h4>Roluri necompletate</h4><ul>'+missing.map(m=>'<li>'+safeText(m.date)+': '+safeText(m.missing_roles.join(', '))+'</li>').join('')+'</ul>':'')+(issues.length?'<h4>Neconcordanțe</h4><ul>'+issues.map(x=>'<li>'+safeText(x.person||'Persoană')+' — '+safeText(x.role||x.reason||x.type)+'</li>').join('')+'</ul>':'');
-        approve.hidden=!valid;status.textContent='Import efectuat. Graficul nu a fost publicat.';report.hidden=false;await refreshPlans();
+        approve.hidden=true;status.textContent='Import efectuat. Graficul rămâne nepublicat până la activarea fluxului de aprobare.';report.hidden=false;await refreshPlans();
       }catch(e){status.textContent='Import nereușit: '+e.message;}finally{btn.disabled=false;}
     };
     approve.onclick=()=>{status.textContent='Aprobarea și publicarea Telegram se activează după finalizarea modulului de notificări.'};
