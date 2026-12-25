@@ -804,10 +804,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         const parsed=await parsePdf(file,msg=>status.textContent=msg),all=parsed.meetings.flatMap(m=>m.assignments),missing=parsed.meetings.filter(m=>m.missing_roles.length);
         const dates=parsed.meetings.map(m=>m.date).sort(),payload={title:'Planificarea însărcinărilor — Orhei Vest',source_filename:file.name,period_start:dates[0],period_end:dates[dates.length-1],printed_at:null,notes:[],meetings:parsed.meetings};
         const created=await api('/api/assignment-monitor/plans',{method:'POST',body:JSON.stringify(payload)});lastPlan=created.id;
-        let validation=null;if(!missing.length)validation=await api('/api/assignment-monitor/plans/'+encodeURIComponent(lastPlan)+'/validate',{method:'POST'});
+        let validation=await api('/api/assignment-monitor/plans/'+encodeURIComponent(lastPlan)+'/validate',{method:'POST'});
         const issues=validation?.issues||[],valid=validation?.status==='checked';
         body.innerHTML='<p><strong>'+parsed.meetings.length+'</strong> date extrase · <strong>'+all.length+'</strong> repartizări detectate.</p><p>'+missing.length+' date au cel puțin un rol necompletat.</p><p>'+(valid?'Eligibilitatea a trecut verificarea.': 'Graficul rămâne în ciornă până la corectarea problemelor.')+'</p>'+(missing.length?'<h4>Roluri necompletate</h4><ul>'+missing.map(m=>'<li>'+safeText(m.date)+': '+safeText(m.missing_roles.join(', '))+'</li>').join('')+'</ul>':'')+(issues.length?'<h4>Neconcordanțe</h4><ul>'+issues.map(x=>'<li>'+safeText(x.person||'Persoană')+' — '+safeText(x.role||x.reason||x.type)+'</li>').join('')+'</ul>':'');
-        approve.hidden=true;status.textContent='Import efectuat. Graficul rămâne nepublicat până la activarea fluxului de aprobare.';report.hidden=false;await refreshPlans();
+        approve.hidden=true;status.textContent=valid?'Import verificat. Verifică raportul, apoi aprobă graficul din lista de mai jos.':'Import efectuat, dar există neconcordanțe. Graficul rămâne nepublicat.';report.hidden=false;await refreshPlans();
       }catch(e){status.textContent='Import nereușit: '+e.message;}finally{btn.disabled=false;}
     };
     approve.onclick=()=>{status.textContent='Aprobarea și publicarea Telegram se activează după finalizarea modulului de notificări.'};
