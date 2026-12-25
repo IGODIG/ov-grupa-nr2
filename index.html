@@ -326,7 +326,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   <p>Accesul este destinat exclusiv membrilor grupei.</p>
 </div></div>
 <div class="app" id="mainApp" data-view="home">
-  <header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" data-go="home" aria-label="Înapoi la Acasă"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button><button type="button" id="adminMenuToggle" class="header-home" aria-label="Deschide meniul administratorului" aria-expanded="false" hidden>☰</button><div class="accountbar" id="accountBar"><button type="button" id="adminLogin">Logare</button></div><div id="adminMenu" class="admin-menu" hidden><button type="button" data-go="calendar">Calendar</button><button type="button" data-go="members">Membrii</button><button type="button" data-go="preaching">Predicare</button><button type="button" data-go="info">Informații utile</button><button type="button" data-go="event">Administrare evenimente</button><button type="button" data-go="support">Sprijin</button></div></div></header>
+  <header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" data-go="home" aria-label="Înapoi la Acasă"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button><button type="button" id="adminMenuToggle" class="header-home" aria-label="Deschide meniul administratorului" aria-expanded="false" hidden>☰</button><div class="accountbar" id="accountBar"><button type="button" id="adminLogin">Logare</button></div><div id="adminMenu" class="admin-menu" hidden><button type="button" data-go="calendar">Calendar</button><button type="button" data-go="members">Membrii</button><button type="button" data-go="preaching">Predicare</button><button type="button" data-go="info">Informații utile</button><button type="button" data-go="event">Administrare evenimente</button><button type="button" data-go="assignmentMonitor">Însărcinări</button><button type="button" data-go="support">Sprijin</button></div></div></header>
   <main>
     <section id="home" class="view active" aria-label="Acasă">
       <button class="sun-card" id="sunCard" type="button"><span class="sky" aria-hidden="true"><span class="cloud"><svg viewBox="0 0 40 16"><path d="M9 16h21a6 6 0 0 0 1-11.9A9 9 0 0 0 14.5 3 6 6 0 0 0 7.5 6 5.2 5.2 0 0 0 9 16z"/></svg></span><span class="cloud"><svg viewBox="0 0 40 16"><path d="M9 16h21a6 6 0 0 0 1-11.9A9 9 0 0 0 14.5 3 6 6 0 0 0 7.5 6 5.2 5.2 0 0 0 9 16z"/></svg></span></span><svg class="sun-pic" viewBox="0 0 120 120" aria-hidden="true"><g id="sun"><g class="sun-rays" stroke="var(--soare)" stroke-width="8" stroke-linecap="round"><path d="M60 6v9M60 105v9M6 60h9M22 22l6 6M92 92l6 6M22 98l6-6M86 17l-4 8"/></g><g class="sun-face"><circle cx="60" cy="60" r="35" fill="var(--soare)"/><g class="sun-eyes" fill="var(--text)"><circle cx="48" cy="54" r="4.5"/><circle cx="72" cy="54" r="4.5"/></g><path d="M46 67q14 15 28 0" fill="none" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/></g><g class="sun-arm"><path d="M88 74L112 52" stroke="var(--soare)" stroke-width="10" stroke-linecap="round"/><circle cx="114" cy="50" r="8" fill="var(--soare)"/></g></g></svg><span><span class="sun-say" id="sunSay" aria-live="polite">Bună!</span><small>Grupa nr. 2</small></span></button>
@@ -410,7 +410,7 @@ ction>
     pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)';
   }
   function go(id,anchor){
-    if(id==='event'&&(!currentUser||currentUser.role!=='admin')){showLogin();openAuth();return;}
+    if((id==='event'||id==='assignmentMonitor'||id==='support')&&(!currentUser||currentUser.role!=='admin')){showLogin();openAuth();return;}
     // Căutăm paginile de fiecare dată: „Sprijin” apare abia după logarea administratorului.
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
     const tab=navParent[id]||id;
@@ -713,9 +713,62 @@ ction>
   function showPublicBar(){byId('accountBar').innerHTML='<button type="button" id="adminLogin">Logare</button>';byId('adminLogin').onclick=()=>{showLogin();openAuth()}}
   function setAdminUi(user){
     const isAdmin=!!(user&&user.role==='admin');const adminCalendar=byId('adminCalendar');if(adminCalendar)adminCalendar.hidden=!isAdmin;byId('adminMenuToggle').hidden=!isAdmin;if(!isAdmin){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}mainApp.classList.toggle('admin-mode',isAdmin);
-    const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;movePill();
+    const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;const monitor=document.querySelector('#adminMenu [data-go="assignmentMonitor"]');if(monitor)monitor.hidden=!isAdmin;if(isAdmin)setupAssignmentMonitorPage();movePill();
   }
   // Modulul de însărcinări este separat de aplicația grupei.
+
+
+  // ---------- Import automat al graficului PDF (modul independent) ----------
+  async function setupAssignmentMonitorPage(){
+    if(!currentUser||currentUser.role!=='admin'||document.getElementById('assignmentMonitor'))return;
+    const section=document.createElement('section');section.id='assignmentMonitor';section.className='view';
+    section.innerHTML='<div><div class="eyebrow">Administrare · Orhei Vest</div><h2 class="view-title">Însărcinări</h2><p class="subtle">Încarcă PDF-ul. Aplicația extrage graficul, verifică eligibilitatea și pregătește raportul înainte de publicare.</p></div><div class="panel"><h3>Importă un grafic nou</h3><p class="subtle" style="margin:6px 0 12px">Document PDF · recomandat graficul pe 3 luni</p><input id="assignmentPdf" type="file" accept="application/pdf,.pdf"><button class="action" id="assignmentImport" type="button" style="margin-top:12px">Citește și verifică PDF-ul</button><p id="assignmentImportStatus" class="subtle" role="status" style="margin-top:10px"></p></div><div class="panel" id="assignmentReport" hidden><h3>Raport de import</h3><div id="assignmentReportBody" style="margin-top:10px"></div><button class="action" id="assignmentApprove" type="button" hidden style="margin-top:12px">Aprobă și activează graficul</button></div><div class="panel"><div class="section-head"><h3>Grafice încărcate</h3><button class="small-action" id="assignmentRefresh" type="button">Reîncarcă</button></div><div id="assignmentPlans" class="empty-state">Se încarcă…</div></div>';
+    document.querySelector('main').appendChild(section);
+    const loadPdfJs=()=>new Promise((resolve,reject)=>{if(window.pdfjsLib)return resolve(window.pdfjsLib);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(pdfjsLib)};sc.onerror=()=>reject(new Error('Nu s-a putut încărca motorul de citire PDF.'));document.head.appendChild(sc)});
+    const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('ro').replace(/[^a-z ]/g,' ').trim().replace(/\s+/g,' ');
+    const roleIds=['order_entry','order_hall','microphone','stage','sound','meeting_attendance','cloakroom','kingdom_hall_opening'];
+    const roleNames=['Om de Ordine / Intrare','Om de Ordine / Sala','Microfon','Scena / Pupitru','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
+    const matchNames=(cell,people)=>{
+      const words=norm(cell).split(' ').filter(Boolean),out=[];let i=0;
+      while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];for(const v of variants){if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}}if(found){out.push({person:found.name,role_id:null});i+=used}else i++}
+      return out;
+    };
+    async function parsePdf(file){
+      const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,peopleData=await api('/api/assignment-monitor/people'),people=peopleData.people||[],meetings=[];
+      for(let pn=1;pn<=doc.numPages;pn++){
+        const page=await doc.getPage(pn),vp=page.getViewport({scale:1}),tc=await page.getTextContent(),items=tc.items.map(it=>{const pt=vp.convertToViewportPoint(it.transform[4],it.transform[5]);return {text:it.str.trim(),x:pt[0],y:pt[1]}}).filter(x=>x.text);
+        const dates=items.filter(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>a.y-b.y);
+        for(let di=0;di<dates.length;di++){
+          const d=dates[di],date=d.text.slice(6)+'-'+d.text.slice(3,5)+'-'+d.text.slice(0,2),top=di===0?d.y-36:(dates[di-1].y+d.y)/2,bottom=di===dates.length-1?d.y+37:(d.y+dates[di+1].y)/2;
+          const cells=Array.from({length:8},()=>[]),centers=[126,185,245,304,364,423,482,543];
+          for(const it of items){if(it.x<80||it.y<top||it.y>bottom)continue;let ci=0,dist=1e9;centers.forEach((c,i)=>{const z=Math.abs(it.x-c);if(z<dist){dist=z;ci=i}});if(dist<35)cells[ci].push(it)}
+          const assignments=[];
+          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleIds[ci],person:x.person});}
+          meetings.push({date,assignments,blank:assignments.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleIds[i]))});
+        }
+      }
+      if(!meetings.length)throw new Error('Nu am identificat date în tabelul PDF. Verifică dacă documentul conține text selectabil.');
+      return {meetings,people:people.length};
+    }
+    const status=document.getElementById('assignmentImportStatus'),report=document.getElementById('assignmentReport'),body=document.getElementById('assignmentReportBody'),approve=document.getElementById('assignmentApprove');
+    let lastPlan=null;
+    document.getElementById('assignmentImport').onclick=async()=>{
+      const file=document.getElementById('assignmentPdf').files[0];if(!file){status.textContent='Alege mai întâi un fișier PDF.';return;}
+      const btn=document.getElementById('assignmentImport');btn.disabled=true;status.textContent='Se citește PDF-ul…';report.hidden=true;
+      try{
+        const parsed=await parsePdf(file),all=parsed.meetings.flatMap(m=>m.assignments),missing=parsed.meetings.filter(m=>m.missing_roles.length);
+        const dates=parsed.meetings.map(m=>m.date).sort(),payload={title:'Planificarea însărcinărilor — Orhei Vest',source_filename:file.name,period_start:dates[0],period_end:dates[dates.length-1],printed_at:null,notes:[],meetings:parsed.meetings};
+        const created=await api('/api/assignment-monitor/plans',{method:'POST',body:JSON.stringify(payload)});lastPlan=created.id;
+        let validation=null;if(!missing.length)validation=await api('/api/assignment-monitor/plans/'+encodeURIComponent(lastPlan)+'/validate',{method:'POST'});
+        const issues=validation?.issues||[],valid=validation?.status==='checked';
+        body.innerHTML='<p><strong>'+parsed.meetings.length+'</strong> date extrase · <strong>'+all.length+'</strong> repartizări detectate.</p><p>'+missing.length+' date au cel puțin un rol necompletat.</p><p>'+(valid?'Eligibilitatea a trecut verificarea.': 'Graficul rămâne în ciornă până la corectarea problemelor.')+'</p>'+(missing.length?'<h4>Roluri necompletate</h4><ul>'+missing.map(m=>'<li>'+safeText(m.date)+': '+safeText(m.missing_roles.join(', '))+'</li>').join('')+'</ul>':'')+(issues.length?'<h4>Neconcordanțe</h4><ul>'+issues.map(x=>'<li>'+safeText(x.person||'Persoană')+' — '+safeText(x.role||x.reason||x.type)+'</li>').join('')+'</ul>':'');
+        approve.hidden=!valid;status.textContent='Import efectuat. Graficul nu a fost publicat.';report.hidden=false;await refreshPlans();
+      }catch(e){status.textContent='Import nereușit: '+e.message;}finally{btn.disabled=false;}
+    };
+    approve.onclick=()=>{status.textContent='Aprobarea și publicarea Telegram se activează după finalizarea modulului de notificări.'};
+    async function refreshPlans(){const host=document.getElementById('assignmentPlans');try{const d=await api('/api/assignment-monitor/plans');host.innerHTML=(d.plans||[]).map(p=>'<article class="support-note"><strong>'+safeText(p.title)+'</strong><p class="subtle">'+safeText(p.period_start||'')+' – '+safeText(p.period_end||'')+' · '+safeText(p.status)+'</p><small>'+safeText(p.source_filename||'')+'</small></article>').join('')||'Nu există grafice încărcate.'}catch(e){host.textContent='Nu s-au putut încărca graficele: '+e.message}}
+    document.getElementById('assignmentRefresh').onclick=refreshPlans;await refreshPlans();
+  }
 
   // ---------- Administrare: Sprijin (vizibil doar administratorilor) ----------
   async function setupSupportPage(){
