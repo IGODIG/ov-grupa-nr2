@@ -365,6 +365,19 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   <div class="eyebrow">Telegram și repartizări</div><h3>Administrarea repartizărilor</h3>
   <p class="subtle">Configurează persoanele eligibile, conectează conturile Telegram și publică repartizările numai după verificare.</p>
   <div class="admin-form">
+    <h3>Importă planificarea din PDF</h3>
+    <p class="subtle">Încarcă PDF-ul cu însărcinările Orhei Vest. Aplicația extrage datele și numele într-un proiect separat, fără să atingă membrii sau calendarul Grupei Nr. 2.</p>
+    <label for="assignmentPdf">Fișier PDF</label><input id="assignmentPdf" type="file" accept="application/pdf,.pdf">
+    <button class="admin-submit" id="parseAssignmentPdf" type="button">Citește și pregătește planificarea</button>
+    <p id="assignmentPdfMsg" class="subtle" aria-live="polite"></p>
+    <div id="assignmentPdfPreview" hidden>
+      <div class="notice" id="assignmentPdfSummary"></div>
+      <div id="assignmentPdfRows"></div>
+      <button class="admin-submit" id="saveAssignmentPlan" type="button">Salvează ca proiect</button>
+      <p id="assignmentPlanMsg" class="subtle" aria-live="polite"></p>
+    </div>
+    <div id="assignmentPlanHistory"></div>
+    <div class="divider"></div>
     <h3>Conectare administrator Telegram</h3><button class="admin-submit" id="telegramAdminLink" type="button">Generează link pentru administrator</button><p id="telegramAdminMsg" class="subtle" aria-live="polite"></p>
     <h3>Conectare membru</h3><label for="telegramMemberSelect">Membru</label><select id="telegramMemberSelect"><option value="">Alege membrul</option></select><button class="action" id="telegramMemberLink" type="button">Generează link personal</button><p id="telegramMemberMsg" class="subtle" aria-live="polite"></p>
     <h3>Persoane eligibile pe rol</h3><label for="eligRoleSelect">Rol</label><select id="eligRoleSelect"></select><div id="eligMemberList"></div><button class="action" id="saveEligibility" type="button">Salvează lista aprobată</button><p id="eligMsg" class="subtle" aria-live="polite"></p>
@@ -411,6 +424,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     <button class="navbtn" type="button" data-go="members"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Membrii</button>
   </div></nav>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" referrerpolicy="no-referrer"></script>
 <script>
   const byId=id=>document.getElementById(id);
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -730,8 +744,79 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;movePill();
   }
   let assignmentRoles=[],assignmentMembers=[],assignmentEligibility=[],pendingMeetingId=null;
+  const assignmentRoleLabels=['Om de Ordine / Intrare','Om de Ordine / Sala','Scena / Pupitru','Microfon','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
+  let parsedAssignmentPlan=null;
+  function isoDateFromRo(v){const m=String(v).match(/^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:null}
+  async function extractAssignmentPdf(file){
+    if(!window.pdfjsLib)throw new Error('Modulul PDF nu s-a încărcat. Reîncarcă pagina și încearcă din nou.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    let schedule=[],periodLabel='',warnings=[];
+    for(let pageNo=1;pageNo<=doc.numPages;pageNo++){
+      const page=await doc.getPage(pageNo),vp=page.getViewport({scale:1}),content=await page.getTextContent();
+      const items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({text:x.str.trim(),x:x.transform[4],y:x.transform[5]}));
+      const all=items.map(x=>x.text).join(' ');
+      const pm=all.match(/(decembrie\\s+2026\\s*[-–]\\s*martie\\s+2027|[\\p{L}]+\\s+\\d{4}\\s*[-–]\\s*[\\p{L}]+\\s+\\d{4})/iu);
+      if(pm)periodLabel=pm[1];
+      const dates=items.filter(x=>/^\\d{2}\\.\\d{2}\\.\\d{4}$/.test(x.text)).sort((a,b)=>b.y-a.y);
+      for(let di=0;di<dates.length;di++){
+        const d=dates[di],next=dates[di+1],date=isoDateFromRo(d.text);
+        const rowItems=items.filter(x=>x.y<=d.y+2&&(!next||x.y>next.y+2)&&x.text!==d.text&&x.x>35);
+        const cellTexts=Array.from({length:8},()=>[]);
+        for(const it of rowItems){
+          const col=Math.max(0,Math.min(7,Math.floor((it.x-105)/59)));
+          cellTexts[col].push(it);
+        }
+        const assignments=cellTexts.map((cell,i)=>({role_label:assignmentRoleLabels[i],person_name:cell.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.text).join(' ').replace(/\\s+/g,' ').trim()})).filter(x=>x.person_name);
+        if(assignments.length)schedule.push({date,assignments});
+      }
+    }
+    schedule.sort((a,b)=>a.date.localeCompare(b.date));
+    if(!schedule.length)throw new Error('Nu am găsit date în tabel. Verifică dacă PDF-ul conține text selectabil, nu doar imagini scanate.');
+    const seen=new Set();
+    for(const row of schedule){if(seen.has(row.date))warnings.push('Data apare de mai multe ori: '+row.date);seen.add(row.date);if(row.assignments.length<8)warnings.push('Unele roluri sunt necompletate la '+row.date+'.')}
+    return {title:'Planificarea însărcinărilor – Orhei Vest',period_label:periodLabel,period_start:schedule[0].date,period_end:schedule[schedule.length-1].date,source_filename:file.name,schedule,warnings};
+  }
+  function renderAssignmentPdfPreview(){
+    const root=byId('assignmentPdfRows');root.innerHTML='';
+    parsedAssignmentPlan.schedule.forEach((row,ri)=>{
+      const box=document.createElement('div');box.className='panel';box.style.margin='12px 0';
+      const h=document.createElement('h4');h.textContent=new Date(row.date+'T12:00:00').toLocaleDateString('ro-RO',{day:'2-digit',month:'long',year:'numeric'});box.append(h);
+      row.assignments.forEach((a,ai)=>{
+        const wrap=document.createElement('label');wrap.style.display='block';wrap.style.margin='8px 0';wrap.textContent=a.role_label;
+        const input=document.createElement('input');input.type='text';input.value=a.person_name;input.maxLength=180;input.dataset.row=String(ri);input.dataset.assignment=String(ai);input.setAttribute('aria-label',a.role_label+' – '+row.date);input.style.width='100%';wrap.append(input);box.append(wrap);
+      });
+      root.append(box);
+    });
+    byId('assignmentPdfSummary').textContent='Au fost identificate '+parsedAssignmentPlan.schedule.length+' date și '+parsedAssignmentPlan.schedule.reduce((n,r)=>n+r.assignments.length,0)+' repartizări. Perioada: '+(parsedAssignmentPlan.period_label||'nedeterminată')+'. '+parsedAssignmentPlan.warnings.length+' atenționări necesită verificare.';
+    byId('assignmentPdfPreview').hidden=false;
+  }
+  byId('parseAssignmentPdf').addEventListener('click',async()=>{
+    const file=byId('assignmentPdf').files?.[0];if(!file){byId('assignmentPdfMsg').textContent='Alege mai întâi un fișier PDF.';return}
+    if(file.size>12*1024*1024){byId('assignmentPdfMsg').textContent='Fișierul depășește limita de 12 MB.';return}
+    const b=byId('parseAssignmentPdf');b.disabled=true;byId('assignmentPdfMsg').textContent='Se citește PDF-ul…';
+    try{parsedAssignmentPlan=await extractAssignmentPdf(file);renderAssignmentPdfPreview();byId('assignmentPdfMsg').textContent='Extragerea s-a încheiat. Verifică fiecare persoană înainte de salvare.'}
+    catch(e){parsedAssignmentPlan=null;byId('assignmentPdfPreview').hidden=true;byId('assignmentPdfMsg').textContent=e.message}
+    finally{b.disabled=false}
+  });
+  byId('saveAssignmentPlan').addEventListener('click',async()=>{
+    if(!parsedAssignmentPlan)return;const b=byId('saveAssignmentPlan');b.disabled=true;
+    try{
+      byId('assignmentPdfRows').querySelectorAll('input[data-row]').forEach(input=>{const row=parsedAssignmentPlan.schedule[Number(input.dataset.row)],a=row.assignments[Number(input.dataset.assignment)];a.person_name=input.value.trim()});
+      parsedAssignmentPlan.schedule=parsedAssignmentPlan.schedule.map(row=>({...row,assignments:row.assignments.filter(a=>a.person_name)}));
+      const d=await api('/api/assignment-plans',{method:'POST',body:JSON.stringify(parsedAssignmentPlan)});
+      byId('assignmentPlanMsg').textContent='Proiect salvat: '+d.dates+' date și '+d.assignments+' repartizări. Nu este publicat.';
+      byId('assignmentPdfPreview').hidden=true;byId('assignmentPdf').value='';parsedAssignmentPlan=null;await loadAssignmentPlanHistory();
+    }catch(e){byId('assignmentPlanMsg').textContent=e.message}
+    finally{b.disabled=false}
+  });
+  async function loadAssignmentPlanHistory(){
+    try{const d=await api('/api/assignment-plans');const root=byId('assignmentPlanHistory');root.innerHTML='<h3>Planificări încărcate</h3>'+(d.plans||[]).map(p=>'<div class="notice" style="margin:8px 0"><strong>'+safeText(p.title)+'</strong><br>'+safeText(p.source_filename)+' · '+safeText(p.period_label||'Perioadă neprecizată')+' · '+(p.status==='validated'?'Validată':'Proiect')+'</div>').join('')}
+    catch(e){byId('assignmentPlanHistory').textContent=e.message}
+  }
   async function setupAssignmentsAdmin(){
     const root=byId('assignmentAdmin');if(!root)return;root.hidden=false;
+    loadAssignmentPlanHistory();
     try{const [mr,rr,er]=await Promise.all([api('/api/group-members'),api('/api/assignment-roles'),api('/api/role-eligibility')]);assignmentMembers=mr.members||[];assignmentRoles=rr.roles||[];assignmentEligibility=er.eligibility||[];
       byId('telegramMemberSelect').innerHTML='<option value="">Alege membrul</option>'+assignmentMembers.map(m=>'<option value="'+safeText(m.id)+'">'+safeText(m.display_name)+'</option>').join('');
       byId('eligRoleSelect').innerHTML=assignmentRoles.map(r=>'<option value="'+safeText(r.id)+'">'+safeText(r.name)+'</option>').join('');
