@@ -27,7 +27,7 @@ const ic=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 const extra=`
 .terr{display:grid;gap:6px}
 .minimap{position:relative;width:100%;height:130px;border-radius:16px;overflow:hidden;border:1px solid var(--linie);background:#e8eef6}
-.minimap .tiles{position:absolute;left:50%;top:50%;width:512px;height:256px;transform:translate(-50%,-50%);display:flex}
+.minimap .tiles{position:absolute;left:50%;top:50%;width:1024px;height:256px;transform:translate(-50%,-50%);display:flex}
 .minimap .tiles img{width:256px;height:256px}
 .minimap .pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);width:28px;height:28px;color:var(--albastru)}
 .minimap .pin .ic{width:28px;height:28px;fill:#fff}
@@ -42,7 +42,7 @@ const extra=`
 const header=admin=>'<header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" aria-label="Acasă">'+ic('home')+'</button>'+(admin?'<button type="button" class="header-home">☰</button><div class="accountbar"><button type="button">Ieșire</button></div>':'<div class="accountbar"><button type="button">Logare</button></div>')+'</div></header>';
 const nav='<nav aria-label="Meniu"><div class="navinner">'+[['home','Acasă'],['calendar','Calendar'],['heart','Destindere'],['users','Membrii']].map(([i,t])=>'<button class="navbtn" type="button">'+ic(i)+t+'</button>').join('')+'</div></nav>';
 const fact=(n,t,s)=>'<div class="fact"><div class="event-icon tint">'+ic(n)+'</div><div>'+t+'<small>'+s+'</small></div></div>';
-const map=(x,y)=>'<div class="minimap"><div class="tiles"><img alt="" src="https://tile.openstreetmap.org/14/'+(x-1)+'/'+y+'.png"><img alt="" src="https://tile.openstreetmap.org/14/'+x+'/'+y+'.png"></div><span class="pin">'+ic('map-pin')+'</span><small>© OpenStreetMap</small></div>';
+const map=(x,y)=>'<div class="minimap"><div class="tiles">'+[x-2,x-1,x,x+1].map(t=>'<img alt="" src="https://tile.openstreetmap.org/14/'+t+'/'+y+'.png">').join('')+'</div><span class="pin">'+ic('map-pin')+'</span><small>© OpenStreetMap</small></div>';
 const chips=admin=>'<h3 style="margin-top:14px">Următoarele date</h3><div class="dates">'+
   [['3 ianuarie','Sat · Pelivan',1],['10 ianuarie','Oraș · blocuri'],['17 ianuarie','Zoom',1],['24 ianuarie','Oraș · blocuri']].map(([d,s,set])=>'<button type="button" class="'+(admin&&set?'set':'')+'">'+d+'<small>'+s+'</small></button>').join('')+'</div>'+
   (admin?'<p class="hint">'+ic('pencil')+'Atinge o dată ca să setezi responsabilul și teritoriul doar pentru ea.</p>':'');
