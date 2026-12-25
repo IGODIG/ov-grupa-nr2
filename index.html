@@ -761,13 +761,13 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       const dates=items.filter(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>b.y-a.y);
       for(let di=0;di<dates.length;di++){
         const d=dates[di],next=dates[di+1],date=isoDateFromRo(d.text);
-        const rowItems=items.filter(x=>x.y<=d.y+2&&(!next||x.y>next.y+2)&&x.text!==d.text&&x.x>35);
+        const lowerBoundary=next?(d.y+next.y)/2:d.y-35;\n        const rowItems=items.filter(x=>x.y<=d.y+2&&x.y>lowerBoundary&&x.text!==d.text&&x.x>35);
         const cellTexts=Array.from({length:8},()=>[]);
         for(const it of rowItems){
           const col=Math.max(0,Math.min(7,Math.floor((it.x-105)/59)));
           cellTexts[col].push(it);
         }
-        const assignments=cellTexts.map((cell,i)=>({role_label:assignmentRoleLabels[i],person_name:cell.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.text).join(' ').replace(/\s+/g,' ').trim()}));
+        const assignments=cellTexts.map((cell,i)=>({role_label:assignmentRoleLabels[i],person_name:cell.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.text).join('\\n').replace(/[ \\t]+/g,' ').trim()}));
         schedule.push({date,assignments});
       }
     }
@@ -784,7 +784,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       const h=document.createElement('h4');h.textContent=new Date(row.date+'T12:00:00').toLocaleDateString('ro-RO',{day:'2-digit',month:'long',year:'numeric'});box.append(h);
       row.assignments.forEach((a,ai)=>{
         const wrap=document.createElement('label');wrap.style.display='block';wrap.style.margin='8px 0';wrap.textContent=a.role_label;
-        const input=document.createElement('input');input.type='text';input.value=a.person_name;input.maxLength=180;input.dataset.row=String(ri);input.dataset.assignment=String(ai);input.setAttribute('aria-label',a.role_label+' – '+row.date);input.style.width='100%';wrap.append(input);box.append(wrap);
+        const input=document.createElement('textarea');input.rows=2;input.value=a.person_name;input.maxLength=360;input.placeholder='Nume complet; separă persoanele diferite pe linii';input.dataset.row=String(ri);input.dataset.assignment=String(ai);input.setAttribute('aria-label',a.role_label+' – '+row.date);input.style.width='100%';wrap.append(input);box.append(wrap);
       });
       root.append(box);
     });
