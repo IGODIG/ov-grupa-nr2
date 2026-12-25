@@ -773,7 +773,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     const roleNames=['Om de Ordine / Intrare','Om de Ordine / Sala','Microfon','Scena / Pupitru','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
     const matchNames=(cell,people)=>{
       const headerWords=new Set(['intrare','regatului','deschidere','garderoba','aerisire','sonorizare','microfon','scena','pupitru','prezenta','la','intru nir','ordine','om','de','sala','data']);const words=norm(cell).split(' ').filter(w=>w&&!headerWords.has(w)),out=[],unknown=[];let i=0;
-      while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];if(parts.join(' ')==='persoana a')variants.push(['a','persoana'],['persoana','a']);for(const v of variants){if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}}if(found){out.push({person:found.name,role_id:null});i+=used}else i++}
+      while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];if(parts.join(' ')==='persoana a')variants.push(['a','persoana'],['persoana','a']);for(const v of variants){if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}}if(found){out.push({person:found.name,person_id:found.id});i+=used}else i++}
       return out;
     };
     async function parsePdf(file,onStage=()=>{}){
@@ -788,7 +788,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
           const cells=Array.from({length:8},()=>[]),centers=[126,185,245,304,364,423,482,543];
           for(const it of items){if(it.x<80||it.y<top||it.y>bottom)continue;let ci=0,dist=1e9;centers.forEach((c,i)=>{const z=Math.abs(it.x-c);if(z<dist){dist=z;ci=i}});if(dist<35)cells[ci].push(it)}
           const assignments=[];
-          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleNames[ci],person:x.person});}
+          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleNames[ci],person:x.person,person_id:x.person_id});}
           meetings.push({date,assignments,blank:assignments.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleNames[i]))});
         }
       }
