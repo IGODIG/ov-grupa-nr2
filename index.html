@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
-body{margin:0;overflow-x:clip;background:var(--alb);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;overflow-x:clip;background:#F5F8FC;color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
@@ -274,6 +274,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 .btns.ins-pair{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .ins-pair .action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 4px;font-size:13px;line-height:1.15;white-space:normal;text-align:center}
 .ins-pair .action .ic{width:22px;height:22px}
+/* Fundal pal și animații blânde (schița finală) */.notice,.support-private{background:var(--alb)}@keyframes ov-rise{from{opacity:0;transform:translateY(10px)}}.view.active>*{animation:ov-rise .45s ease both}.view.active>*:nth-child(2){animation-delay:.05s}.view.active>*:nth-child(3){animation-delay:.1s}.view.active>*:nth-child(4){animation-delay:.15s}.view.active>*:nth-child(5){animation-delay:.2s}.view.active>*:nth-child(n+6){animation-delay:.25s}.ins-body>*,#eventsList>*,#supportNotes>*{animation:ov-rise .4s ease both}.ins-body>*:nth-child(2),#eventsList>*:nth-child(2),#supportNotes>*:nth-child(2){animation-delay:.05s}.ins-body>*:nth-child(n+3),#eventsList>*:nth-child(n+3),#supportNotes>*:nth-child(n+3){animation-delay:.1s}.pill-btn,.action,.small-action,.admin-submit,.tabs .tab,.tint,.header-home{transition:transform .15s ease,background-color .2s,box-shadow .2s}.pill-btn:not(:disabled):active,.action:not(:disabled):active,.small-action:not(:disabled):active,.admin-submit:not(:disabled):active,.tabs .tab:active,.tint:not(:disabled):active,.header-home:active{transform:scale(.96)}@media(prefers-reduced-motion:reduce){.view.active>*,.ins-body>*,#eventsList>*,#supportNotes>*{animation:none}.pill-btn,.action,.small-action,.admin-submit,.tabs .tab,.tint,.header-home{transition:none}}
 .small-action{display:inline-flex;align-items:center;justify-content:center;gap:6px}.small-action .ic{width:18px;height:18px;color:var(--albastru)}.small-action.icon-btn{width:44px;padding:0}.event-actions .small-action.icon-btn{width:36px}
 @media(max-width:400px){.monthbar strong{font-size:16px}.site-brand h1{font-size:15px;white-space:nowrap}}
 @media(min-width:521px){.tabs .tab{flex-direction:row;gap:8px;min-height:46px;font-size:14px}.tabs .tab .ic{width:20px;height:20px}.ins-pair .action{flex-direction:row;gap:8px;min-height:48px;font-size:14px}.ins-pair .action .ic{width:20px;height:20px}}
