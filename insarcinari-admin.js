@@ -131,16 +131,16 @@ export function mount({ api, main }) {
       '<div class="stats"><div class="stat"><b>' + c(['confirmed', 'replaced']) + '</b><span>confirmate</span></div><div class="stat"><b>' + c(['unconfirmed']) + '</b><span>neconfirmate</span></div><div class="stat"><b>' + c(['seeking', 'request_sent', 'uncovered', 'needs_admin', 'awaiting_confirmation']) + '</b><span>în înlocuire</span></div></div>' +
       '<div class="rows" style="margin-top:12px">' + (d.entries.length ? d.entries.map(x => '<div class="row"><div><strong>' + esc(x.role) + '</strong><br><small>' + (x.current_person_id !== x.person_id ? esc(x.original_name) + ' → ' : '') + esc(x.current_name) + (x.linked ? '' : ' · fără Telegram') + '</small></div>' + st(TONE[x.status], x.label) + '</div>').join('') : '<p class="empty-state">Fără repartizări în această zi.</p>') + '</div>' +
       '<div class="legend"><span class="st ok">Confirmat</span><span class="st wait">În așteptare</span><span class="st adm">Aprobarea ta</span><span class="st bad">Problemă</span><span class="st">Fără răspuns</span></div>' +
-      '<div class="btns"><button class="action" type="button" id="insNotify">Trimite acum mesajele pentru această zi</button><button class="action" type="button" id="insReport">Trimite raportul în grup</button></div><p class="subtle ins-msg" id="insMmsg" role="status"></p></div>';
-    body.querySelector('#insReport').onclick = async ev => { if (!(await ask('Trimiți raportul în grup?', 'Dacă nu, pleacă singur cu 90 de minute înainte de întrunire.', 'Trimite'))) return; ev.target.disabled = true; try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/report', { method: 'POST' }); say(body.querySelector('#insMmsg'), r.ok ? 'Raportul a plecat în grup.' : 'Raportul nu a putut fi trimis.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); } ev.target.disabled = false; };
+      '<div class="btns ins-pair"><button class="action" type="button" id="insNotify"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Trimite mesajele</button><button class="action" type="button" id="insReport"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Raport în grup</button></div><p class="subtle ins-msg" id="insMmsg" role="status"></p></div>';
+    body.querySelector('#insReport').onclick = async ev => { const btn = ev.currentTarget; if (!(await ask('Trimiți raportul în grup?', 'Dacă nu, pleacă singur cu 90 de minute înainte de întrunire.', 'Trimite'))) return; btn.disabled = true; try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/report', { method: 'POST' }); say(body.querySelector('#insMmsg'), r.ok ? 'Raportul a plecat în grup.' : 'Raportul nu a putut fi trimis.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); } btn.disabled = false; };
     body.querySelector('#insPrev').onclick = () => { state.date = d.dates[i - 1]; render(); };
     body.querySelector('#insNext').onclick = () => { state.date = d.dates[i + 1]; render(); };
     body.querySelector('#insNotify').onclick = async ev => {
-      const tm = state.overview.settings.test_mode;
+      const btn = ev.currentTarget, tm = state.overview.settings.test_mode;
       if (!(await ask('Trimiți mesajele acum?', tm ? 'Botul e în test: mesajele pentru ceilalți ajung în grupul de test, cu numele lor.' : 'Toți cei repartizați în această zi primesc mesajul cu butoanele.', 'Trimite'))) return;
-      ev.target.disabled = true;
+      btn.disabled = true;
       try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/notify', { method: 'POST' }); say(body.querySelector('#insMmsg'), 'Trimise: ' + r.sent + (r.blocked ? ' · oprite de modul de test: ' + r.blocked : '') + (r.failed ? ' · fără Telegram sau eșuate: ' + r.failed : '') + (r.total ? '' : ' · nimeni nu mai așteaptă confirmare') + '.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); }
-      ev.target.disabled = false;
+      btn.disabled = false;
     };
   }
 
