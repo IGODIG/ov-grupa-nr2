@@ -11,6 +11,18 @@ const shortDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-')
 const when = ts => { if (!ts) return ''; const d = new Date(ts.endsWith('Z') || ts.includes('+') ? ts : ts.replace(' ', 'T') + 'Z'); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + '., ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const TONE = { confirmed: 'ok', replaced: 'ok', unconfirmed: '', seeking: 'bad', uncovered: 'bad', cannot: 'bad', request_sent: 'wait', candidate_interested: 'wait', awaiting_confirmation: 'wait', needs_admin: 'adm', rejected: '' };
 const st = (tone, text) => '<span class="st ' + (tone || '') + '">' + esc(text) + '</span>';
+// Fereastra de confirmare a aplicației (în locul celei a browserului): același fundal și card ca la logare.
+function ask(title, text, okLabel) {
+  return new Promise(res => {
+    if (!document.getElementById('insAskCss')) document.head.insertAdjacentHTML('beforeend', '<style id="insAskCss">.ins-ask{align-items:center;z-index:40}.ins-ask .auth-card{padding:24px 22px 22px}.ins-ask h2{margin:0 0 8px}.ins-ask p{margin:0;line-height:1.45}.ins-ask .btns{flex-wrap:nowrap;margin-top:20px}.ins-ask .btns>*{flex:1 1 0;margin-top:0;min-height:50px}</style>');
+    const w = document.createElement('div'); w.className = 'auth-wrap ins-ask';
+    w.innerHTML = '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="insAskT"><h2 id="insAskT">' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="btns"><button class="pill-btn" type="button" data-no>Anulează</button><button class="admin-submit" type="button" data-yes>' + esc(okLabel) + '</button></div></div>';
+    const key = ev => { if (ev.key === 'Escape') done(false); };
+    const done = v => { w.remove(); document.removeEventListener('keydown', key); res(v); };
+    w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('[data-no]')) done(false); else if (ev.target.closest('[data-yes]')) done(true); });
+    document.addEventListener('keydown', key); document.body.appendChild(w); w.querySelector('[data-yes]').focus();
+  });
+}
 const loadPdfJs = () => new Promise((res, rej) => { if (window.pdfjsLib) return res(window.pdfjsLib); const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror = () => rej(new Error('Nu s-a putut încărca cititorul de PDF. Verifică internetul.')); document.head.appendChild(s); });
 
 export function mount({ api, main }) {
@@ -109,12 +121,12 @@ export function mount({ api, main }) {
       f.querySelector('[data-undo]')?.addEventListener('click', () => post({ action: 'undo' }));
     });
     body.querySelector('#insActivate')?.addEventListener('click', async ev => {
-      if (!confirm('Activezi graficul? Din ziua fiecărei întruniri, botul trimite mesajele la 08:00.')) return;
+      if (!(await ask('Activezi graficul?', 'Din ziua fiecărei întruniri, botul trimite mesajele la 08:00.', 'Activează'))) return;
       ev.target.disabled = true; say(dmsg, 'Se activează…');
       try { await api('/api/insarcinari/plans/' + encodeURIComponent(d.plan.id) + '/activate', { method: 'POST' }); state.draft = null; render(); } catch (e) { say(dmsg, e.message); ev.target.disabled = false; }
     });
     body.querySelector('#insDelete')?.addEventListener('click', async () => {
-      if (!confirm('Ștergi această ciornă? Graficul activ nu se schimbă.')) return;
+      if (!(await ask('Ștergi ciorna?', 'Graficul activ nu se schimbă.', 'Șterge'))) return;
       try { await api('/api/insarcinari/plans/' + encodeURIComponent(d.plan.id), { method: 'DELETE' }); state.draft = null; render(); } catch (e) { say(dmsg, e.message); }
     });
   }
@@ -130,12 +142,12 @@ export function mount({ api, main }) {
       '<div class="rows" style="margin-top:12px">' + (d.entries.length ? d.entries.map(x => '<div class="row"><div><strong>' + esc(x.role) + '</strong><br><small>' + (x.current_person_id !== x.person_id ? esc(x.original_name) + ' → ' : '') + esc(x.current_name) + (x.linked ? '' : ' · fără Telegram') + '</small></div>' + st(TONE[x.status], x.label) + '</div>').join('') : '<p class="empty-state">Fără repartizări în această zi.</p>') + '</div>' +
       '<div class="legend"><span class="st ok">Confirmat</span><span class="st wait">În așteptare</span><span class="st adm">Aprobarea ta</span><span class="st bad">Problemă</span><span class="st">Fără răspuns</span></div>' +
       '<div class="btns"><button class="action" type="button" id="insNotify">Trimite acum mesajele pentru această zi</button><button class="action" type="button" id="insReport">Trimite raportul în grup</button></div><p class="subtle ins-msg" id="insMmsg" role="status"></p></div>';
-    body.querySelector('#insReport').onclick = async ev => { if (!confirm('Trimit acum în grup raportul pentru această zi? (Altfel pleacă singur cu 90 de minute înainte de întrunire.)')) return; ev.target.disabled = true; try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/report', { method: 'POST' }); say(body.querySelector('#insMmsg'), r.ok ? 'Raportul a plecat în grup.' : 'Raportul nu a putut fi trimis.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); } ev.target.disabled = false; };
+    body.querySelector('#insReport').onclick = async ev => { if (!(await ask('Trimiți raportul în grup?', 'Dacă nu, pleacă singur cu 90 de minute înainte de întrunire.', 'Trimite'))) return; ev.target.disabled = true; try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/report', { method: 'POST' }); say(body.querySelector('#insMmsg'), r.ok ? 'Raportul a plecat în grup.' : 'Raportul nu a putut fi trimis.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); } ev.target.disabled = false; };
     body.querySelector('#insPrev').onclick = () => { state.date = d.dates[i - 1]; render(); };
     body.querySelector('#insNext').onclick = () => { state.date = d.dates[i + 1]; render(); };
     body.querySelector('#insNotify').onclick = async ev => {
       const tm = state.overview.settings.test_mode;
-      if (!confirm(tm ? 'Botul e în modul de test: mesajele pentru ceilalți ajung în grupul de test, cu numele lor. Trimit acum?' : 'Trimit acum mesajul cu butoanele tuturor celor repartizați în această zi?')) return;
+      if (!(await ask('Trimiți mesajele acum?', tm ? 'Botul e în test: mesajele pentru ceilalți ajung în grupul de test, cu numele lor.' : 'Toți cei repartizați în această zi primesc mesajul cu butoanele.', 'Trimite'))) return;
       ev.target.disabled = true;
       try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/notify', { method: 'POST' }); say(body.querySelector('#insMmsg'), 'Trimise: ' + r.sent + (r.blocked ? ' · oprite de modul de test: ' + r.blocked : '') + (r.failed ? ' · fără Telegram sau eșuate: ' + r.failed : '') + (r.total ? '' : ' · nimeni nu mai așteaptă confirmare') + '.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); }
       ev.target.disabled = false;
@@ -185,12 +197,12 @@ export function mount({ api, main }) {
     body.querySelector('#insAdminLink')?.addEventListener('click', async () => { try { const r = await api('/api/insarcinari/admin-link', { method: 'POST' }); window.open(r.link, '_blank', 'noopener'); say(pmsg, 'Am deschis botul. Apasă Start acolo; linkul e valabil 15 minute.'); } catch (e) { say(pmsg, e.message); } });
     body.querySelector('#insTest').onclick = async () => {
       const on = !s.test_mode;
-      if (!on && !confirm('Pornești botul pentru toți? De acum, toți cei conectați primesc mesajele de la 08:00 și cererile de înlocuire.')) return;
+      if (!on && !(await ask('Pornești botul pentru toți?', 'De acum, toți cei conectați primesc mesajele de la 08:00 și cererile de înlocuire.', 'Pornește'))) return;
       try { await api('/api/insarcinari/settings', { method: 'POST', body: JSON.stringify({ test_mode: on }) }); render(); } catch (e) { say(pmsg, e.message); }
     };
-    body.querySelector('#insUngroup')?.addEventListener('click', async () => { if (!confirm('Dezlegi grupul? Cererile de înlocuire nu mai apar acolo până îl legi din nou.')) return; try { await api('/api/insarcinari/settings', { method: 'POST', body: JSON.stringify({ unlink_group: true }) }); render(); } catch (e) { say(pmsg, e.message); } });
+    body.querySelector('#insUngroup')?.addEventListener('click', async () => { if (!(await ask('Dezlegi grupul?', 'Cererile de înlocuire nu mai apar acolo până îl legi din nou.', 'Dezleagă'))) return; try { await api('/api/insarcinari/settings', { method: 'POST', body: JSON.stringify({ unlink_group: true }) }); render(); } catch (e) { say(pmsg, e.message); } });
     body.querySelectorAll('[data-link]').forEach(b => b.onclick = async () => { const p = o.people.find(x => x.id === b.dataset.link); try { const r = await api('/api/insarcinari/people/' + encodeURIComponent(p.id) + '/link', { method: 'POST' }); copy(r.link, p.name); } catch (e) { say(pmsg, e.message); } });
-    body.querySelectorAll('[data-unlink]').forEach(b => b.onclick = async () => { const p = o.people.find(x => x.id === b.dataset.unlink); if (!confirm('Deconectezi Telegramul lui ' + p.name + '?')) return; try { await api('/api/insarcinari/people/' + encodeURIComponent(p.id) + '/unlink', { method: 'POST' }); render(); } catch (e) { say(pmsg, e.message); } });
+    body.querySelectorAll('[data-unlink]').forEach(b => b.onclick = async () => { const p = o.people.find(x => x.id === b.dataset.unlink); if (!(await ask('Deconectezi Telegramul?', p.name + ' nu mai primește mesajele botului până se conectează din nou.', 'Deconectează'))) return; try { await api('/api/insarcinari/people/' + encodeURIComponent(p.id) + '/unlink', { method: 'POST' }); render(); } catch (e) { say(pmsg, e.message); } });
     body.querySelectorAll('[data-test]').forEach(c => c.onchange = async () => { try { await api('/api/insarcinari/people/' + encodeURIComponent(c.dataset.test) + '/test', { method: 'POST', body: JSON.stringify({ allowed: c.checked }) }); say(pmsg, 'Salvat.'); } catch (e) { c.checked = !c.checked; say(pmsg, e.message); } });
     body.querySelectorAll('[data-idok],[data-idno]').forEach(b => b.onclick = async () => { const ok = !!b.dataset.idok; try { await api('/api/insarcinari/identity/' + encodeURIComponent(b.dataset.idok || b.dataset.idno) + '/' + (ok ? 'approve' : 'reject'), { method: 'POST' }); render(); } catch (e) { say(pmsg, e.message); } });
   }
