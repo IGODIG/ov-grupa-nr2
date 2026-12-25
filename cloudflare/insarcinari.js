@@ -546,9 +546,10 @@ async function confirmTakeover(e, qid, person, chatId) {
   const orig = await personChat(e, q.original_person_id);
   await notify(e, 'done-orig:' + qid, 'done', orig?.chat || null, '🤝 ' + person.full_name + ' preia însărcinarea ta: ' + roleDate(en) + '. Nu mai trebuie să faci nimic.', null, { person: q.original_person_id, entry: en.id });
   await notifyAdmins(e, 'adm-done:' + qid, '🎉 Înlocuire confirmată: ' + roleDate(en) + '\n' + en.current_name + ' → ' + person.full_name);
-  const closed = '✅ Înlocuitor găsit\n📌 ' + en.role + ' · 📅 ' + niceDate(en.meeting_date) + '\n' + en.current_name + ' → ' + person.full_name + '\nMulțumim! 🙏';
-  if (q.group_message_id) await safeEdit(e, q.group_chat_id, q.group_message_id, closed);
-  else await postGroup(e, 'grp-done:' + qid, closed);
+  // În grup: cererea veche își pierde butonul și apare un mesaj nou, ca să vadă toți cine a preluat.
+  const closed = '✅ S-a găsit înlocuitor!\n📌 ' + en.role + ' · 📅 ' + niceDate(en.meeting_date) + '\n' + en.current_name + ' → ' + person.full_name + '\nMulțumim! 🙏';
+  if (q.group_message_id) await safeEdit(e, q.group_chat_id, q.group_message_id, groupHelpText(en, en.current_name) + '\n\n✅ Preluată de ' + person.full_name + '.');
+  await postGroup(e, 'grp-done:' + qid, closed);
   for (const o of await all(e, "SELECT chat_id,message_id FROM assignment_replacement_offers WHERE replacement_id=? AND person_id<>?", qid, person.id)) await safeEdit(e, o.chat_id, o.message_id, '✅ ' + roleDateP(en) + ': deja preluată de ' + person.full_name + '. Mulțumim! 🙏');
 }
 
