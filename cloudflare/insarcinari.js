@@ -429,7 +429,17 @@ export async function cron(e, now = new Date()) {
   for (const m of await all(e, `SELECT m.id,m.meeting_date d,m.meeting_time t FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE ${ACTIVE} AND m.meeting_date=?`, date)) {
     const time = m.t || MEETING_TIME[weekday(date)]; if (!time) continue;
     const left = (zonedInstant(date, time) - now) / 60000;
-    if (left <= GROUP_REPORT_BEFORE && left > GROUP_REPORT_BEFORE - 30) await groupReport(e, m.id, 'rep90:' + m.id);
+    if (left <= GROUP_REPORT_BEFORE && left > GROUP_REPORT_BEFORE - 30) { await groupReport(e, m.id, 'rep90:' + m.id); await sendReminders(e, m.id, time); }
+  }
+}
+
+// Memento personal cu 90 de minute înainte: fiecare titular, o singură dată (cheia include persoana).
+async function sendReminders(e, meetingId, time) {
+  for (const en of await all(e, `${ENTRY_SQL} WHERE m.id=? AND x.status IN ('unconfirmed','confirmed','replaced') ORDER BY r.sort_order`, meetingId)) {
+    const acc = await personChat(e, en.current_person_id);
+    const head = '⏰ Peste 90 de minute începe întrunirea' + (time ? ' (🕔 ' + time + ')' : '') + '.\n\n📌 Responsabilitatea ta: ' + en.role;
+    const open = en.status === 'unconfirmed';
+    await notify(e, 'rem90:' + en.id + ':' + en.current_person_id, 'reminder', acc?.chat || null, head + (open ? '\n\nÎncă n-ai confirmat. Poți fi prezent?' : '\n\nMulțumim că ești acolo! 🙏'), open ? dayButtons(en.id) : null, { person: en.current_person_id, entry: en.id, reason: 'Fără cont Telegram conectat' });
   }
 }
 
