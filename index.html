@@ -267,10 +267,16 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 #supportForm button.action{border:0;background:var(--albastru);color:var(--alb)}
 
 /* Însărcinări (doar admin): aceleași forme și culori ca restul aplicației */
-.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -2px 0;padding:2px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs .pill-btn{flex:none;color:var(--text)}
-.tabs .pill-btn.active{color:var(--albastru);box-shadow:inset 0 0 0 1px var(--albastru)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--linie);border-radius:16px;background:var(--alb)}
+.tabs .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:56px;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:12px;font-weight:650;line-height:1.15;white-space:nowrap}
+.tabs .tab .ic{width:22px;height:22px;color:var(--albastru)}
+.tabs .tab.active{background:#EDF2FA;color:var(--albastru)}
+.btns.ins-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ins-pair .action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 4px;font-size:13px;line-height:1.15;white-space:nowrap}
+.ins-pair .action .ic{width:22px;height:22px}
+.small-action{display:inline-flex;align-items:center;justify-content:center;gap:6px}.small-action .ic{width:18px;height:18px;color:var(--albastru)}.small-action.icon-btn{width:44px;padding:0}.event-actions .small-action.icon-btn{width:36px}
+@media(max-width:400px){.monthbar strong{font-size:16px}}
+@media(min-width:521px){.tabs .tab{flex-direction:row;gap:8px;min-height:46px;font-size:14px}.tabs .tab .ic{width:20px;height:20px}.ins-pair .action{flex-direction:row;gap:8px;min-height:48px;font-size:14px}.ins-pair .action .ic{width:20px;height:20px}}
 .ins-body{display:grid;gap:14px;min-width:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .stat{border:1px solid var(--linie);border-radius:14px;padding:10px 12px;min-width:0}
@@ -354,7 +360,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 <symbol id="i-pizza" viewBox="0 0 24 24"><path d="M12 21.5c-3.04 0 -5.952 -.714 -8.5 -1.983l8.5 -16.517l8.5 16.517a19.09 19.09 0 0 1 -8.5 1.983" /><path d="M5.38 15.866a14.94 14.94 0 0 0 6.815 1.634a14.944 14.944 0 0 0 6.502 -1.479" /><path d="M13 11.01v-.01" /><path d="M11 14v-.01" /></symbol>
 <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></symbol>
-<symbol id="i-walk" viewBox="0 0 24 24"><path d="M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 21l3 -4" /><path d="M16 21l-2 -4l-3 -3l1 -6" /><path d="M6 12l2 -3l4 -1l3 3l3 1" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9h1" /><path d="M9 13h6" /><path d="M9 17h6" /></symbol><symbol id="i-arrows-exchange" viewBox="0 0 24 24"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol><symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M16 19h6" /><path d="M19 16v6" /></symbol><symbol id="i-walk" viewBox="0 0 24 24"><path d="M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 21l3 -4" /><path d="M16 21l-2 -4l-3 -3l1 -6" /><path d="M6 12l2 -3l4 -1l3 3l3 1" /></symbol>
 </svg>
 <div class="auth-wrap" id="authWrap" hidden><div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h2 id="authTitle">Bine ai venit!</h2>
@@ -394,7 +400,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         <div class="monthbar"><button id="prev" class="tint" type="button" aria-label="Luna precedentă">‹</button><strong id="monthTitle" aria-live="polite"></strong><button id="next" class="tint" type="button" aria-label="Luna următoare">›</button></div>
         <div id="calendarGrid" class="calendar"></div><div id="selectedDate" class="day-detail" aria-live="polite"></div>
       </div>
-      <div class="panel" id="upcomingPanel"><div class="section-head"><h3>Ce urmează</h3><button id="refreshEvents" class="small-action" type="button">Reîncarcă</button></div>
+      <div class="panel" id="upcomingPanel"><div class="section-head"><h3>Ce urmează</h3><button id="refreshEvents" class="small-action icon-btn" type="button" aria-label="Reîncarcă" title="Reîncarcă"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
         <div class="page-tools"><label class="sr-only" for="eventFilter">Filtrează activitățile</label><select id="eventFilter" aria-label="Filtrează activitățile"><option value="all">Toate categoriile</option><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select></div>
         <div id="eventsList"><div class="empty-state">Se încarcă…</div></div></div>
       <div class="scene" id="broadcastingScene"><div><h3>Broadcasting</h3><p>Împreună, acasă la cineva</p><p class="hint">În prima zi de luni a fiecărei luni. Atinge televizorul și se deschide jw.org.</p></div><svg data-scene="broadcasting" role="group" aria-label="Cinci oameni pe canapea privesc împreună un program la televizor"></svg></div>
@@ -627,8 +633,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       e.visit_member?'<p>Membru: '+safeText(e.visit_member)+'</p>':'',
       e.food_format?'<p>Format: '+safeText(e.food_format)+'</p>':'',
       e.description?'<p>'+safeText(e.description)+'</p>':''].join('');
-    const actions=(ics&&!e.is_rule?'<button class="small-action" type="button" data-ics="'+safeText(e.id||'')+'" data-ics-date="'+safeText(e.event_date||'')+'">Adaugă în calendar</button>':'')+
-      (isAdmin?'<button class="small-action" type="button" data-edit-event="'+safeText(e.id||'')+'">Editează</button><button class="small-action" type="button" data-delete-event="'+safeText(e.id||'')+'">Șterge</button>':'');
+    const actions=(ics&&!e.is_rule?'<button class="small-action" type="button" data-ics="'+safeText(e.id||'')+'" data-ics-date="'+safeText(e.event_date||'')+'">'+icon('calendar-plus')+'În calendar</button>':'')+
+      (isAdmin?'<button class="small-action icon-btn" type="button" aria-label="Editează" title="Editează" data-edit-event="'+safeText(e.id||'')+'">'+icon('pencil')+'</button><button class="small-action icon-btn" type="button" aria-label="Șterge" title="Șterge" data-delete-event="'+safeText(e.id||'')+'">'+icon('trash')+'</button>':'');
     return '<article class="event-card"><div class="event-icon tint">'+icon(t.icon)+'</div><div class="event-main"><strong>'+safeText(e.title)+'</strong>'+lines+(actions?'<div class="event-actions">'+actions+'</div>':'')+'</div></article>';
   }
   const emptyState=text=>'<div class="empty-state">'+safeText(text)+'</div>';
@@ -733,7 +739,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     catch{if(!ovEvents.length)eventsState='error'}
     renderEvents();
   }
-  byId('refreshEvents').addEventListener('click',async ev=>{ev.target.disabled=true;await loadEvents();ev.target.disabled=false});
+  byId('refreshEvents').addEventListener('click',async ev=>{const b=ev.currentTarget;b.disabled=true;await loadEvents();b.disabled=false});
   function downloadICS(id,occurrenceDate){
     const source=ovEvents.find(x=>String(x.id||'')===String(id));if(!source||!source.event_date)return;const e={...source,event_date:occurrenceDate||source.event_date};
     const compact=s=>s.replace(/[-:]/g,'');
@@ -812,7 +818,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   var insModule=null;
   async function setupAssignmentMonitorPage(){
     if(!currentUser||currentUser.role!=='admin'||insModule)return;
-    try{const m=await import('./insarcinari-admin.js?v=37');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    try{const m=await import('./insarcinari-admin.js?v=38');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
     catch(e){console.error('Însărcinări',e)}
   }
 
