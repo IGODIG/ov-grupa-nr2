@@ -334,7 +334,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
  .sc-static{transform:translate(25px,17px) scale(.83)}
 }
-.header-actions{position:relative}.admin-menu{position:absolute;z-index:1000;right:0;top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));min-width:0;max-height:min(70vh,560px);overflow-y:auto;padding:8px;background:var(--alb);color:var(--text);border:1px solid var(--linie);border-radius:16px;box-shadow:0 12px 32px #0003;display:grid;gap:4px;isolation:isolate;opacity:1;backdrop-filter:none}.admin-menu[hidden]{display:none}.admin-menu button{width:100%;border:0;background:var(--alb);text-align:left;padding:13px 14px;border-radius:10px;color:var(--text);font:inherit;white-space:normal}.admin-menu button:active,.admin-menu button:focus-visible{background:var(--albastru-pal)}#adminMenuToggle{font-size:23px;font-weight:700;line-height:1}#adminMenuToggle:not([hidden]){display:grid}
+.header-actions{position:relative}.admin-menu{position:absolute;z-index:1000;right:0;top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));min-width:0;max-height:min(70vh,560px);overflow-y:auto;padding:8px;background:var(--alb);color:var(--text);border:1px solid var(--linie);border-radius:16px;box-shadow:0 12px 32px #0003;display:grid;gap:4px;isolation:isolate;opacity:1;backdrop-filter:none}.admin-menu[hidden]{display:none}.admin-menu button{width:100%;border:0;background:var(--alb);text-align:left;padding:13px 14px;border-radius:10px;color:var(--text);font:inherit;white-space:normal}.admin-menu button:active,.admin-menu button:focus-visible{background:var(--albastru-pal)}#adminMenuToggle{font-size:23px;font-weight:700;line-height:1}.m2-back{display:none;position:fixed;inset:0;z-index:5;background:rgba(41,41,41,.32)}.admin-menu.m2{width:300px;padding:10px;border-radius:20px;gap:2px;box-shadow:0 16px 40px rgba(41,41,41,.18);z-index:1000}.m2 .m2-label{padding:8px 12px 4px;font-size:12px;font-weight:700;color:#6b6b6b;letter-spacing:.02em}.m2 hr{border:0;border-top:1px solid var(--linie);margin:6px 8px}.admin-menu.m2 button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 12px;border-radius:14px;font-size:16px;font-weight:600;color:var(--text)}.admin-menu.m2 button .ic{width:24px;height:24px;color:var(--albastru);flex:none}.admin-menu.m2 button[aria-current]{background:#EDF2FA;color:var(--albastru)}#adminMenuToggle[aria-expanded="true"]{background:#EDF2FA;border-color:var(--albastru-pal)}@media(max-width:520px){body.menu-open .m2-back{display:block}.admin-menu.m2{position:fixed;left:14px;right:14px;top:72px;width:auto}}#adminMenuToggle:not([hidden]){display:grid}
 </style>
 </head>
 <body>
@@ -370,7 +370,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   <p>Accesul este destinat exclusiv membrilor grupei.</p>
 </div></div>
 <div class="app" id="mainApp" data-view="home">
-  <header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" data-go="home" aria-label="Înapoi la Acasă"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button><button type="button" id="adminMenuToggle" class="header-home" aria-label="Deschide meniul administratorului" aria-expanded="false" hidden>☰</button><div class="accountbar" id="accountBar"><button type="button" id="adminLogin">Logare</button></div><div id="adminMenu" class="admin-menu" hidden><button type="button" data-go="calendar">Calendar</button><button type="button" data-go="members">Membrii</button><button type="button" data-go="preaching">Predicare</button><button type="button" data-go="info">Informații utile</button><button type="button" data-go="event">Administrare evenimente</button><button type="button" data-go="assignmentMonitor">Însărcinări</button><button type="button" data-go="support">Sprijin</button></div></div></header>
+  <header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" data-go="home" aria-label="Înapoi la Acasă"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button><button type="button" id="adminMenuToggle" class="header-home" aria-label="Deschide meniul administratorului" aria-expanded="false" hidden>☰</button><div class="accountbar" id="accountBar"><button type="button" id="adminLogin">Logare</button></div><div id="adminMenu" class="admin-menu m2" hidden><div class="m2-label">Administrare</div><button type="button" data-go="event"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Evenimente</button><button type="button" data-go="assignmentMonitor"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Însărcinări</button><button type="button" data-go="support"><svg class="ic" aria-hidden="true"><use href="#i-heart-handshake"/></svg>Sprijin</button><hr><div class="m2-label">Pagini</div><button type="button" data-go="preaching"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg>Predicare</button><button type="button" data-go="info"><svg class="ic" aria-hidden="true"><use href="#i-info-circle"/></svg>Informații utile</button></div></div></header>
   <main>
     <section id="home" class="view active" aria-label="Acasă">
       <button class="sun-card" id="sunCard" type="button"><span class="sky" aria-hidden="true"><span class="cloud"><svg viewBox="0 0 40 16"><path d="M9 16h21a6 6 0 0 0 1-11.9A9 9 0 0 0 14.5 3 6 6 0 0 0 7.5 6 5.2 5.2 0 0 0 9 16z"/></svg></span><span class="cloud"><svg viewBox="0 0 40 16"><path d="M9 16h21a6 6 0 0 0 1-11.9A9 9 0 0 0 14.5 3 6 6 0 0 0 7.5 6 5.2 5.2 0 0 0 9 16z"/></svg></span></span><svg class="sun-pic" viewBox="0 0 120 120" aria-hidden="true"><g id="sun"><g class="sun-rays" stroke="var(--soare)" stroke-width="8" stroke-linecap="round"><path d="M60 6v9M60 105v9M6 60h9M22 22l6 6M92 92l6 6M22 98l6-6M86 17l-4 8"/></g><g class="sun-face"><circle cx="60" cy="60" r="35" fill="var(--soare)"/><g class="sun-eyes" fill="var(--text)"><circle cx="48" cy="54" r="4.5"/><circle cx="72" cy="54" r="4.5"/></g><path d="M46 67q14 15 28 0" fill="none" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/></g><g class="sun-arm"><path d="M88 74L112 52" stroke="var(--soare)" stroke-width="10" stroke-linecap="round"/><circle cx="114" cy="50" r="8" fill="var(--soare)"/></g></g></svg><span><span class="sun-say" id="sunSay" aria-live="polite">Bună!</span><small>Grupa nr. 2</small></span></button>
@@ -454,7 +454,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     <button class="navbtn" id="eventNav" type="button" data-go="event" hidden><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Eveniment</button>
     <button class="navbtn" type="button" data-go="relax"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Destindere</button>
     <button class="navbtn" type="button" data-go="members"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Membrii</button>
-  </div></nav>
+  </div></nav><div class="m2-back" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -465,8 +465,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   const icon=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
   function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-  byId('adminMenuToggle').addEventListener('click',()=>{const menu=byId('adminMenu'),open=menu.hidden;menu.hidden=!open;byId('adminMenuToggle').setAttribute('aria-expanded',String(open));});
-  document.addEventListener('click',ev=>{if(ev.target.closest('#adminMenu [data-go]')||(!ev.target.closest('#adminMenu')&&!ev.target.closest('#adminMenuToggle'))){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}});
+  byId('adminMenuToggle').addEventListener('click',()=>{const menu=byId('adminMenu'),open=menu.hidden;menu.hidden=!open;byId('adminMenuToggle').setAttribute('aria-expanded',String(open));document.body.classList.toggle('menu-open',open);if(open){const v=byId('mainApp').dataset.view;menu.querySelectorAll('[data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v));}});
+  document.addEventListener('click',ev=>{if(ev.target.closest('#adminMenu [data-go]')||(!ev.target.closest('#adminMenu')&&!ev.target.closest('#adminMenuToggle'))){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false');document.body.classList.remove('menu-open')}});
   // ---------- Navigare ----------
   const navParent={preaching:'home',info:'home'};
   function movePill(){
@@ -778,7 +778,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   });
   function showPublicBar(){byId('accountBar').innerHTML='<button type="button" id="adminLogin">Logare</button>';byId('adminLogin').onclick=()=>{showLogin();openAuth()}}
   function setAdminUi(user){
-    const isAdmin=!!(user&&user.role==='admin');const adminCalendar=byId('adminCalendar');if(adminCalendar)adminCalendar.hidden=!isAdmin;byId('adminMenuToggle').hidden=!isAdmin;if(!isAdmin){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}mainApp.classList.toggle('admin-mode',isAdmin);
+    const isAdmin=!!(user&&user.role==='admin');const adminCalendar=byId('adminCalendar');if(adminCalendar)adminCalendar.hidden=!isAdmin;byId('adminMenuToggle').hidden=!isAdmin;if(!isAdmin){byId('adminMenu').hidden=true;document.body.classList.remove('menu-open');byId('adminMenuToggle').setAttribute('aria-expanded','false')}mainApp.classList.toggle('admin-mode',isAdmin);
     const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;const monitor=document.querySelector('#adminMenu [data-go="assignmentMonitor"]');if(monitor)monitor.hidden=!isAdmin;if(isAdmin)setupAssignmentMonitorPage();movePill();
   }
   async function enterApp(user){
@@ -812,7 +812,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   var insModule=null;
   async function setupAssignmentMonitorPage(){
     if(!currentUser||currentUser.role!=='admin'||insModule)return;
-    try{const m=await import('./insarcinari-admin.js?v=36');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    try{const m=await import('./insarcinari-admin.js?v=37');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
     catch(e){console.error('Însărcinări',e)}
   }
 
