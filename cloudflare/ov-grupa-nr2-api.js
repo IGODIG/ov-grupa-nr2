@@ -40,6 +40,22 @@ const message='🧪 TEST – OV Grupa Nr. 2\n\nVerificăm conexiunea aplicației
 try{let sent=await tg(e,'sendMessage',{chat_id:chatId,text:message,disable_web_page_preview:true});return send(out({ok:true,message_id:sent.message_id,chat_id:String(sent.chat.id)}))}
 catch(err){console.error('assignment telegram test',err);return send(out({ok:false,error:'Telegram nu a acceptat mesajul de test. Verifică accesul botului în grup.'},502))}
 }
+/* Immediate admin-only Telegram test message; does not touch schedule data. */
+if(p==='/api/assignment-monitor/telegram-test-send'&&r.method==='POST'){
+if(u.role!=='admin')return send(out({error:'Interzis'},403));
+const b=await r.json(),recipient=String(b.recipient||'group');
+const message='🧪 TEST – OV Grupa Nr. 2\\n\\nAceasta este o notificare de test trimisă manual din panoul Admin.\\nNu modifică graficul și nu necesită confirmare.';
+try{
+ let chatId='-1005727400446',target='grupul oficial';
+ if(recipient!=='group'){
+  const person=await e.DB.prepare('SELECT p.full_name,l.telegram_user_id FROM assignment_people p JOIN assignment_monitor_telegram_links l ON l.person_id=p.id AND l.active=1 WHERE p.id=? AND p.active=1').bind(recipient).first();
+  if(!person)return send(out({error:'Persoana nu are cont Telegram conectat.'},404));
+  chatId=person.telegram_user_id;target=person.full_name;
+ }
+ const sent=await tg(e,'sendMessage',{chat_id:chatId,text:message,disable_web_page_preview:true});
+ return send(out({ok:true,message_id:sent.message_id,target}));
+}catch(err){console.error('manual telegram test',err);return send(out({error:'Mesajul de test nu a putut fi trimis. Verifică legătura Telegram și accesul botului.'},502))}
+}
 /* One-time Telegram identity link for the independent assignment roster. */
 if(p.startsWith('/api/assignment-monitor/people/')&&p.endsWith('/telegram-link')&&r.method==='POST'){if(u.role!=='admin')return send(out({error:'Interzis'},403));let personId=decodeURIComponent(p.slice('/api/assignment-monitor/people/'.length,-'/telegram-link'.length)),person=await e.DB.prepare('SELECT id,full_name FROM assignment_people WHERE id=? AND active=1').bind(personId).first();if(!person)return send(out({error:'Persoana nu există sau nu este activă'},404));let code=rand(24),expires=new Date(Date.now()+86400000).toISOString();await e.DB.prepare('INSERT INTO assignment_monitor_telegram_link_codes(id,person_id,code_hash,expires_at) VALUES(?,?,?,?)').bind(id(),personId,await sha(code),expires).run();return send(out({ok:true,person:person.full_name,expires_at:expires,deep_link:'https://t.me/OrheiVest_bot?start='+code}))}
 /* Independent assignment monitor; separate from group_members. */
