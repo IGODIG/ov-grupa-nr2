@@ -132,7 +132,7 @@ export function mount({ api, main }) {
     body.querySelector('#insNext').onclick = () => { state.date = d.dates[i + 1]; render(); };
     body.querySelector('#insNotify').onclick = async ev => {
       const tm = state.overview.settings.test_mode;
-      if (!confirm(tm ? 'Botul e în modul de test: mesajele pleacă doar la persoanele marcate de test. Trimit acum?' : 'Trimit acum mesajul cu butoanele tuturor celor repartizați în această zi?')) return;
+      if (!confirm(tm ? 'Botul e în modul de test: mesajele pentru ceilalți ajung în grupul de test, cu numele lor. Trimit acum?' : 'Trimit acum mesajul cu butoanele tuturor celor repartizați în această zi?')) return;
       ev.target.disabled = true;
       try { const r = await api('/api/insarcinari/meetings/' + encodeURIComponent(d.meeting_id) + '/notify', { method: 'POST' }); say(body.querySelector('#insMmsg'), 'Trimise: ' + r.sent + (r.blocked ? ' · oprite de modul de test: ' + r.blocked : '') + (r.failed ? ' · fără Telegram sau eșuate: ' + r.failed : '') + (r.total ? '' : ' · nimeni nu mai așteaptă confirmare') + '.'); } catch (e) { say(body.querySelector('#insMmsg'), e.message); }
       ev.target.disabled = false;
@@ -168,7 +168,7 @@ export function mount({ api, main }) {
   async function renderPeople() {
     const o = state.overview, s = o.settings, linked = o.people.filter(p => p.linked).length;
     body.innerHTML = '<div class="panel"><div class="section-head"><h3>Telegram</h3>' + (s.test_mode ? st('wait', 'Mod de test') : st('ok', 'Pentru toți')) + '</div>' +
-      '<p class="subtle">' + (s.test_mode ? 'Botul scrie doar ție, grupului legat și persoanelor marcate „de test”. Ceilalți nu primesc nimic.' : 'Botul trimite mesajele tuturor celor conectați.') + '</p>' +
+      '<p class="subtle">' + (s.test_mode ? 'Botul scrie doar ție, grupului legat și persoanelor marcate „de test”. Mesajele pentru ceilalți ajung în grup, cu numele lor, iar butoanele de acolo se pot apăsa în locul lor. Ceilalți nu primesc nimic.' : 'Botul trimite mesajele tuturor celor conectați.') + '</p>' +
       '<div class="stats"><div class="stat"><b>' + linked + '</b><span>din ' + o.people.length + ' conectați</span></div><div class="stat"><b>' + (s.group_linked ? 'Da' : 'Nu') + '</b><span>grup legat' + (s.group_title ? ': ' + esc(s.group_title) : '') + '</span></div><div class="stat"><b>' + (s.admin_linked ? 'Da' : 'Nu') + '</b><span>tu primești rapoarte</span></div></div>' +
       (s.group_linked ? '' : '<p class="notice" style="margin-top:12px">Ca să legi grupul: adaugă botul @' + esc(s.bot) + ' în grup și scrie acolo /leaga.</p>') +
       '<div class="btns">' + (s.admin_linked ? '' : '<button class="action" type="button" id="insAdminLink">Leagă contul meu de admin</button>') + '<button class="action" type="button" id="insTest">' + (s.test_mode ? 'Pornește pentru toți' : 'Treci înapoi în test') + '</button>' + (s.group_linked ? '<button class="action" type="button" id="insUngroup">Dezleagă grupul</button>' : '') + '</div><p class="subtle ins-msg" id="insPmsg" role="status"></p></div>' +

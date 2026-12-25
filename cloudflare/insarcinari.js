@@ -68,17 +68,37 @@ async function mayDeliver(e, chatId) {
   return !!(await one(e, 'SELECT 1 FROM assignment_monitor_telegram_accounts a JOIN assignment_people p ON p.id=a.person_id WHERE a.private_chat_id=? AND a.active=1 AND p.test_allowed=1', c));
 }
 
+// În modul de test, un mesaj personal pentru cineva care nu e „de test” (sau nu are Telegram) ajunge în grupul legat,
+// cu numele persoanei pentru care era. Așa se văd toate mesajele odată, fără să scrie nimănui altcuiva.
+async function testRedirect(e, chatId, personId) {
+  if (!personId || !(await testMode(e))) return null;
+  if (chatId && (await mayDeliver(e, chatId))) return null;
+  const g = await getSetting(e, 'assign_group_chat_id'); if (!g) return null;
+  const p = await one(e, 'SELECT full_name FROM assignment_people WHERE id=?', personId);
+  return { chat: g, name: p?.full_name || personId };
+}
+
 // Trimite o singură dată pentru aceeași cheie; jurnalizează trimis / eșuat / blocat de modul de test.
 export async function notify(e, key, kind, chatId, text, markup, meta = {}) {
+  const rd = await testRedirect(e, chatId, meta.person);
+  if (rd) { chatId = rd.chat; text = 'TEST · mesaj pentru ' + rd.name + '\n\n' + text; }
   const nid = uid();
   const ins = await run(e, "INSERT OR IGNORE INTO assignment_notifications(id,dedupe_key,kind,chat_id,person_id,entry_id,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)", nid, key, kind, chatId ? String(chatId) : null, meta.person || null, meta.entry || null, nowIso());
   if (!ins.meta?.changes) return { duplicate: true };
   if (!chatId) { await run(e, "UPDATE assignment_notifications SET status='failed',error_text=? WHERE id=?", meta.reason || 'Fără cont Telegram conectat', nid); return { ok: false }; }
   if (!(await mayDeliver(e, chatId))) { await run(e, "UPDATE assignment_notifications SET status='blocked',error_text='Mod de test: destinatar nepermis' WHERE id=?", nid); return { blocked: true }; }
   try {
-    const m = await tg(e, 'sendMessage', { chat_id: chatId, text, reply_markup: markup || undefined, disable_web_page_preview: true });
+    const payload = { chat_id: chatId, text, reply_markup: markup || undefined, disable_web_page_preview: true };
+    let m;
+    try { m = await tg(e, 'sendMessage', payload); }
+    catch (err) { // Telegram limitează ritmul (mai ales în grupuri): o singură reîncercare, dacă pauza cerută e scurtă
+      const wait = Number((String(err.message).match(/retry after (\d+)/) || [])[1]);
+      if (!wait || wait > 10) throw err;
+      await new Promise(res => setTimeout(res, wait * 1000 + 300));
+      m = await tg(e, 'sendMessage', payload);
+    }
     await run(e, "UPDATE assignment_notifications SET status='sent',sent_at=?,telegram_message_id=? WHERE id=?", nowIso(), m?.message_id ?? null, nid);
-    return { ok: true, message_id: m?.message_id };
+    return { ok: true, message_id: m?.message_id, chat_id: String(chatId), redirected: !!rd };
   } catch (err) {
     await run(e, "UPDATE assignment_notifications SET status='failed',error_text=? WHERE id=?", String(err.message || err).slice(0, 400), nid);
     return { ok: false };
@@ -402,12 +422,14 @@ async function startReplacement(e, entryId, person, chatId) {
   const g = await postGroup(e, 'grp:' + qid, groupHelpText(en, person.full_name), kb([[{ text: 'Vreau să ajut', callback_data: 'h:' + qid }]]));
   if (g?.ok) await run(e, 'UPDATE assignment_replacements SET group_chat_id=?,group_message_id=? WHERE id=?', await getSetting(e, 'assign_group_chat_id'), g.message_id, qid);
   // Solicitările interactive merg doar la persoanele eligibile, conectate și fără conflict.
-  const cands = await all(e, "SELECT p.id,p.full_name,a.private_chat_id chat FROM assignment_person_roles pr JOIN assignment_people p ON p.id=pr.person_id JOIN assignment_monitor_telegram_accounts a ON a.person_id=p.id AND a.active=1 WHERE pr.role_id=? AND p.active=1 AND p.id<>?", en.role_id, person.id);
+  const cands = await all(e, "SELECT p.id,p.full_name,a.private_chat_id chat FROM assignment_person_roles pr JOIN assignment_people p ON p.id=pr.person_id LEFT JOIN assignment_monitor_telegram_accounts a ON a.person_id=p.id AND a.active=1 WHERE pr.role_id=? AND p.active=1 AND p.id<>? ORDER BY p.full_name", en.role_id, person.id);
+  const toGroup = (await testMode(e)) && !!(await getSetting(e, 'assign_group_chat_id'));
   let sentCount = 0;
   for (const c of cands) {
+    if (!c.chat && !toGroup) continue;
     if (await hasConflict(e, c.id, en)) continue;
     const res = await notify(e, 'offer:' + qid + ':' + c.id, 'offer', c.chat, person.full_name + ' nu poate îndeplini însărcinarea de ' + en.role + ' (' + niceDate(en.meeting_date) + ').\n\nPoți prelua tu această responsabilitate?', kb([[{ text: 'Pot prelua', callback_data: 't:' + qid }, { text: 'Nu pot', callback_data: 'n:' + qid }]]), { person: c.id, entry: entryId });
-    if (res.ok) { sentCount++; await run(e, "INSERT OR IGNORE INTO assignment_replacement_offers(replacement_id,person_id,response,chat_id,message_id,sent_at) VALUES(?,?,'sent',?,?,?)", qid, c.id, c.chat, res.message_id, nowIso()); }
+    if (res.ok) { sentCount++; await run(e, "INSERT OR IGNORE INTO assignment_replacement_offers(replacement_id,person_id,response,chat_id,message_id,sent_at) VALUES(?,?,'sent',?,?,?)", qid, c.id, res.chat_id, res.message_id, nowIso()); }
   }
   if (sentCount) await setEntryStatus(e, entryId, 'request_sent');
   await notifyAdmins(e, 'adm-cannot:' + qid, person.full_name + ' nu poate la ' + en.role + ' (' + niceDate(en.meeting_date) + '). ' + (sentCount ? 'Am trimis solicitarea la ' + sentCount + ' persoane eligibile.' : 'Nu am cui trimite solicitarea: nicio persoană eligibilă conectată și liberă.'));
@@ -438,7 +460,7 @@ async function claim(e, qid, person, chatId, fromGroup, cbId) {
   const priv = (await personChat(e, person.id))?.chat;
   if (ok) {
     await setEntryStatus(e, q.entry_id, 'awaiting_confirmation');
-    if (cbId) await tg(e, 'answerCallbackQuery', { callback_query_id: cbId, text: 'Mulțumim! Confirmă în mesajul privat de la bot.' }).catch(() => { });
+    if (cbId) await tg(e, 'answerCallbackQuery', { callback_query_id: cbId, text: 'Mulțumim! Mai rămâne confirmarea finală, în mesajul de la bot.' }).catch(() => { });
     await notify(e, 'confirm:' + qid + ':' + person.id, 'confirm', priv, 'Confirmi că preiei însărcinarea de ' + en.role + ' (' + niceDate(en.meeting_date) + ') în locul lui ' + en.current_name + '?', kb([[{ text: 'Confirm preluarea', callback_data: 'k:' + qid }], [{ text: 'Renunț', callback_data: 'q:' + qid }]]), { person: person.id, entry: en.id });
     await notifyAdmins(e, 'adm-accept:' + qid + ':' + person.id, person.full_name + ' vrea să preia ' + en.role + ' (' + niceDate(en.meeting_date) + ') de la ' + en.current_name + '. Așteaptă confirmarea lui.');
   } else {
@@ -642,7 +664,14 @@ async function onCallback(e, c) {
     if (!res.error) await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n' + ({ ap: '✓ Aprobat', rj: '✗ Respins', idok: '✓ Confirmat', idno: '✗ Respins' })[act]);
     return;
   }
-  const me = await personByTg(e, from.id);
+  let me = await personByTg(e, from.id);
+  // Test în grup: butoanele de pe un mesaj redirecționat acționează pentru persoana căreia îi era destinat.
+  // Merge doar cât modul de test e pornit și doar în grupul legat (unde sunt doar cei care testează).
+  if (inGroup && (await testMode(e)) && String(chatId) === (await getSetting(e, 'assign_group_chat_id'))) {
+    const n = await one(e, 'SELECT person_id FROM assignment_notifications WHERE chat_id=? AND telegram_message_id=? AND person_id IS NOT NULL', String(chatId), msg.message_id);
+    const p = n && await one(e, 'SELECT id,full_name FROM assignment_people WHERE id=?', n.person_id);
+    if (p) { me = { id: p.id, full_name: p.full_name, test_allowed: 1, chat: chatId }; await logEvent(e, 'test_press', { act, by: from.username || String(from.id) }, { person: p.id }); }
+  }
   if (!me) {
     if (act === 'h') return answer('Ca să te poți oferi, deschide botul și spune-i cine ești.', false, 'https://t.me/' + botName(e) + '?start=help');
     return answer('Contul tău Telegram nu e legat de nicio persoană din registru.', true);
