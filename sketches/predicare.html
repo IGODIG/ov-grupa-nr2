@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>Schiță Predicare</title>
+<style>
+body{margin:0;padding:14px;font:14px system-ui,sans-serif;background:#eef1f5;color:#292929}
+h1{font-size:20px;margin:0 0 4px}p.d{margin:0 0 12px;color:#555}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.box b{display:block;font-size:12px;margin:0 0 4px}
+iframe{border:1px solid #cfd6e0;border-radius:14px;background:#F5F8FC}
+.pc{width:720px;height:470px;overflow:hidden;border:1px solid #cfd6e0;border-radius:14px;background:#F5F8FC}
+.pc iframe{border:0;border-radius:0;width:1440px;height:940px;transform:scale(.5);transform-origin:0 0}
+</style></head><body>
+<h1 id="t">Schiță: Predicare cu responsabil, teritoriu și hartă</h1>
+<p class="d" id="p">Telefon: pagina Predicare, o dată setată separat, formularul și lista cu Duplică. Mai jos, PC.</p>
+<div class="row" id="phones"></div>
+<div class="row" id="pcs" style="margin-top:14px"></div>
+<script>
+const q=new URLSearchParams(location.search);
+(async()=>{
+const src=await (await fetch('../index.html',{cache:'no-store'})).text();
+const css=[...src.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+const sprite=src.match(/<svg width="0" height="0"[\s\S]*?<\/svg>\n/)[0].replace('</svg>',
+ '<symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>'+
+ '<symbol id="i-user" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></symbol>'+
+ '<symbol id="i-video" viewBox="0 0 24 24"><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z"/><path d="M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z"/></symbol>'+
+ '<symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21l18 0"/><path d="M9 8l1 0"/><path d="M9 12l1 0"/><path d="M9 16l1 0"/><path d="M14 8l1 0"/><path d="M14 12l1 0"/><path d="M14 16l1 0"/><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16"/></symbol></svg>\n');
+const ic=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const extra=`
+.terr{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:12px;align-items:center}
+.minimap{position:relative;width:116px;height:88px;border-radius:16px;overflow:hidden;border:1px solid var(--linie);background:#e8eef6}
+.minimap img{position:absolute;left:-70px;top:-84px;width:256px;height:256px}
+.minimap .pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);width:28px;height:28px;color:var(--albastru)}
+.minimap .pin .ic{width:28px;height:28px;fill:#fff}
+.minimap small{position:absolute;right:4px;bottom:2px;font-size:9px;background:rgba(255,255,255,.85);padding:0 3px;border-radius:4px}
+.dates button{display:grid;gap:1px;padding:8px 14px;border-radius:16px;border:1px solid var(--linie);background:var(--alb);color:var(--albastru);font-size:15px;font-weight:650;text-align:left}
+.dates button small{font-size:12px;font-weight:600;color:var(--text)}
+.dates button.set{border-color:var(--albastru)}
+.hint{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text);margin-top:10px}.hint .ic{width:18px;height:18px;color:var(--albastru)}
+.inframe .auth-wrap{position:absolute}
+.admin-two3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+`;
+const header=admin=>'<header class="site-header"><div class="site-brand"><span class="brand-mark" aria-hidden="true">OV</span><h1>OV – Grupa Nr. 2</h1></div><div class="header-actions"><button type="button" class="header-home" aria-label="Acasă">'+ic('home')+'</button>'+(admin?'<button type="button" class="header-home">☰</button><div class="accountbar"><button type="button">Ieșire</button></div>':'<div class="accountbar"><button type="button">Logare</button></div>')+'</div></header>';
+const nav='<nav aria-label="Meniu"><div class="navinner">'+[['home','Acasă'],['calendar','Calendar'],['heart','Destindere'],['users','Membrii']].map(([i,t])=>'<button class="navbtn" type="button">'+ic(i)+t+'</button>').join('')+'</div></nav>';
+const fact=(n,t,s)=>'<div class="fact"><div class="event-icon tint">'+ic(n)+'</div><div>'+t+'<small>'+s+'</small></div></div>';
+const map=(x,y)=>'<div class="minimap"><img alt="" src="https://tile.openstreetmap.org/14/'+x+'/'+y+'.png"><span class="pin">'+ic('map-pin')+'</span><small>© OpenStreetMap</small></div>';
+const chips=admin=>'<h3 style="margin-top:14px">Următoarele date</h3><div class="dates">'+
+  [['3 ianuarie','Sat · Pelivan',1],['10 ianuarie','Oraș · blocuri'],['17 ianuarie','Zoom',1],['24 ianuarie','Oraș · blocuri']].map(([d,s,set])=>'<button type="button" class="'+(admin&&set?'set':'')+'">'+d+'<small>'+s+'</small></button>').join('')+'</div>'+
+  (admin?'<p class="hint">'+ic('pencil')+'Atinge o dată ca să setezi responsabilul și teritoriul doar pentru ea.</p>':'');
+const predicare=admin=>'<section class="view active" aria-label="Predicare"><div class="panel"><h3>Predicare cu grupa</h3>'+
+  fact('calendar','Duminică, 27 decembrie, ora 11:00','În fiecare duminică')+
+  fact('map-pin','Sala Regatului','Locul de întâlnire')+
+  fact('user','Membru de test A','Responsabil')+
+  '<div class="terr">'+fact('building','Oraș, blocuri','Teritoriul · Orhei Vest')+map(9502,5737)+'</div>'+
+  chips(admin)+'</div></section>';
+const sheet='<div class="auth-wrap ov-ask" style="align-items:end"><div class="auth-card"><h2>Duminică, 3 ianuarie</h2><p>Se schimbă doar această dată. Restul seriei rămâne la fel.</p><form class="admin-form">'+
+  '<label>Responsabil</label><select><option>Membru de test B</option></select>'+
+  '<div class="admin-two3"><div><label>Teritoriul</label><select><option>Sat</option><option>Oraș</option><option>Zoom</option></select></div><div><label>Tip</label><select><option>Case</option><option>Blocuri</option></select></div></div>'+
+  '<label>Zona</label><input value="Pelivan">'+
+  '</form><div class="btns"><button class="pill-btn" type="button">Anulează</button><button class="admin-submit" type="button">Salvează data</button></div></div></div>';
+const form='<section class="view active"><div><div class="eyebrow">Administrare</div><h2 class="view-title">Evenimente</h2></div>'+
+  '<div class="tabs two"><button class="tab" type="button">'+ic('calendar')+'Evenimente</button><button class="tab active" type="button">'+ic('calendar-plus')+'Adaugă eveniment</button></div>'+
+  '<section class="panel"><h3>Adaugă un eveniment</h3><form class="admin-form">'+
+  '<label>Titlu</label><input value="Predicare cu grupa"><label>Tipul evenimentului</label><select><option>Predicarea în grup</option></select>'+
+  '<label>Responsabil</label><select><option>Membru de test A</option></select>'+
+  '<div class="admin-two3"><div><label>Teritoriul</label><select><option>Oraș</option><option>Sat</option><option>Zoom</option></select></div><div><label>Tip</label><select><option>Blocuri</option><option>Case</option></select></div></div>'+
+  '<label>Zona</label><input value="Orhei Vest" placeholder="Satul sau cartierul">'+
+  '<div class="admin-two"><div><label>Data</label><input value="27.12.2026"></div><div><label>Ora</label><input value="11:00"></div></div>'+
+  '<label>Locul de întâlnire</label><input value="Sala Regatului"><label>Repetare</label><select><option>Săptămânal</option></select>'+
+  '<button class="admin-submit" type="button">Publică evenimentul</button></form></section></section>';
+const card=(icn,t,l)=>'<article class="event-card"><div class="event-icon tint">'+ic(icn)+'</div><div class="event-main"><strong>'+t+'</strong>'+l+'<div class="event-actions"><button class="small-action icon-btn" type="button" title="Editează">'+ic('pencil')+'</button><button class="small-action icon-btn" type="button" title="Duplică">'+ic('copy')+'</button><button class="small-action icon-btn" type="button" title="Șterge">'+ic('trash')+'</button></div></div></article>';
+const list='<section class="view active"><div><div class="eyebrow">Administrare</div><h2 class="view-title">Evenimente</h2></div>'+
+  '<div class="tabs two"><button class="tab active" type="button">'+ic('calendar')+'Evenimente</button><button class="tab" type="button">'+ic('calendar-plus')+'Adaugă eveniment</button></div>'+
+  '<div class="panel"><div class="section-head"><h3>Ce urmează</h3><span class="tag">2 evenimente</span></div><p class="subtle">Butonul din mijloc (două foi) duplică evenimentul: se deschide formularul completat, alegi doar data.</p>'+
+  card('walk','Predicare cu grupa','<p class="when">Duminică, 27 decembrie · 11:00</p><p>Sala Regatului</p><p>În fiecare duminică</p><p>Responsabil: Membru de test A</p>')+
+  card('pizza','Destindere cu grupa','<p class="when">Sâmbătă, 9 ianuarie · 17:00</p><p>Format: Pizza</p>')+'</div></section>';
+const doc=(body,admin)=>'<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+extra+'</style></head><body class="inframe">'+sprite+'<div class="app" style="position:relative;min-height:100vh">'+header(admin)+'<main>'+body+'</main>'+nav+'</div></body></html>';
+const frame=(host,label,html,w,h)=>{const d=document.createElement('div');d.className='box';d.innerHTML='<b>'+label+'</b>';const f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';f.srcdoc=html;d.appendChild(f);host.appendChild(d);return f;};
+const W=+(q.get('w')||375),H=+(q.get('h')||760);
+const P=document.getElementById('phones');
+const show=(q.get('v')||'pub,date,form,list').split(',');
+if(show.includes('pub'))frame(P,'Predicare · telefon',doc(predicare(false),false),W,H);
+if(show.includes('date'))frame(P,'Admin atinge 3 ianuarie · telefon',doc(predicare(true)+sheet,true),W,H);
+if(show.includes('form'))frame(P,'Adaugă eveniment · telefon',doc(form,true),W,H);
+if(show.includes('list'))frame(P,'Lista cu Duplică · telefon',doc(list,true),W,H);
+if(q.get('pc')){const C=document.getElementById('pcs');[['Predicare · PC',doc(predicare(true),true)],['Adaugă eveniment · PC',doc(form,true)]].forEach(([l,h])=>{const d=document.createElement('div');d.className='box';d.innerHTML='<b>'+l+'</b>';const w=document.createElement('div');w.className='pc';const f=document.createElement('iframe');f.srcdoc=h;w.appendChild(f);d.appendChild(w);C.appendChild(d);});}
+})();
+</script></body></html>
