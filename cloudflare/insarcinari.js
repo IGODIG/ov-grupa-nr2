@@ -7,6 +7,9 @@ const BOT_USERNAME_DEFAULT = 'OrheiVest_bot';
 const API_URL_DEFAULT = 'https://ov-grupa-nr2-api.igdigori.workers.dev';
 const NOTIFY_FROM = 8 * 60, NOTIFY_UNTIL = 9 * 60;   // 08:00–08:59 ora Chișinăului (reia dacă un minut lipsește)
 const REPORT_FROM = 12 * 60, REPORT_UNTIL = 13 * 60; // raportul pentru admin în ziua întrunirii
+// Raportul în grup cu 90 de minute înainte. PDF-ul nu are ora, așa că folosim orele obișnuite ale întrunirilor.
+const MEETING_TIME = { 3: '18:30', 6: '17:00' }; // miercuri, sâmbătă
+const GROUP_REPORT_BEFORE = 90;
 // Rolurile din timpul întrunirii se exclud între ele; celelalte se pot cumula (decizie implicită, vezi docs).
 const DURING_MEETING = new Set(['order_entry', 'order_hall', 'microphone', 'stage', 'sound']);
 
@@ -22,6 +25,9 @@ const uid = () => crypto.randomUUID();
 const tzParts = d => { const o = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d)) if (x.type !== 'literal') o[x.type] = x.value; return o; };
 export const localDate = d => { const p = tzParts(d); return p.year + '-' + p.month + '-' + p.day; };
 export const localMinute = d => { const p = tzParts(d); return Number(p.hour) * 60 + Number(p.minute); };
+// Momentul exact (UTC) pentru o dată și o oră din Chișinău, cu ora de vară inclusă.
+const zonedInstant = (date, time) => { const [y, m, d] = date.split('-').map(Number), [hh, mm] = time.split(':').map(Number), target = Date.UTC(y, m - 1, d, hh, mm); let g = target; for (let i = 0; i < 3; i++) { const p = tzParts(new Date(g)); g += target - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute); } return new Date(g); };
+const weekday = date => new Date(date + 'T12:00:00Z').getUTCDay();
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const DAYS = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
 export const niceDate = iso => { const [y, m, d] = iso.split('-').map(Number); const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); return DAYS[w] + ', ' + d + ' ' + MONTHS[m - 1]; };
@@ -174,6 +180,7 @@ export async function api(r, e, u, p) {
   }
   if (seg[0] === 'meetings' && !seg[1] && m === 'GET') return json(await meetingsView(e, new URL(r.url).searchParams.get('date')));
   if (seg[0] === 'meetings' && seg[2] === 'notify' && m === 'POST') return json(...(await notifyMeetingNow(e, seg[1])));
+  if (seg[0] === 'meetings' && seg[2] === 'report' && m === 'POST') return json(...(await groupReport(e, seg[1], 'rep-now:' + seg[1] + ':' + Math.floor(Date.now() / 60000))));
   if (seg[0] === 'replacements' && !seg[1] && m === 'GET') return json(await replacementsView(e));
   if (seg[0] === 'replacements' && seg[1] && (seg[2] === 'approve' || seg[2] === 'reject') && m === 'POST') return json(...(await adminDecision(e, seg[1], seg[2] === 'approve', 'app')));
   if (seg[0] === 'people' && seg[1] && seg[2] === 'link' && m === 'POST') {
@@ -368,6 +375,29 @@ async function notifyMeetingNow(e, meetingId) {
   return [{ ok: true, ...res, test_mode: await testMode(e) }];
 }
 
+// Raport public în grup: cine e confirmat, cine încă nu, ce înlocuiri se caută (cu buton „Vreau să ajut”).
+async function groupReport(e, meetingId, key) {
+  const m = await one(e, `SELECT m.id,m.meeting_date d,m.meeting_time t FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE m.id=? AND ${ACTIVE}`, meetingId);
+  if (!m) return [{ error: 'Întrunirea nu e în graficul activ.' }, 404];
+  const entries = await all(e, `${ENTRY_SQL} WHERE m.id=? ORDER BY r.sort_order`, meetingId);
+  if (!entries.length) return [{ error: 'Întrunirea nu are repartizări.' }, 409];
+  const time = m.t || MEETING_TIME[weekday(m.d)] || '';
+  const ok = entries.filter(x => ['confirmed', 'replaced'].includes(x.status)), wait = entries.filter(x => x.status === 'unconfirmed');
+  const open = await all(e, "SELECT q.id,q.entry_id FROM assignment_replacements q JOIN assignment_schedule_entries x ON x.id=q.entry_id WHERE x.meeting_id=? AND q.status='open'", meetingId);
+  const seeking = entries.filter(x => !ok.includes(x) && !wait.includes(x));
+  const line = x => '• ' + x.role + ': ' + x.current_name;
+  const text = ['Raport însărcinări — ' + niceDate(m.d) + (time ? ', ora ' + time : ''), '',
+    'Confirmate (' + ok.length + '):', ...(ok.length ? ok.map(line) : ['—']), '',
+    'Încă neconfirmate (' + wait.length + '):', ...(wait.length ? wait.map(line) : ['—']),
+    ...(seeking.length ? ['', 'Se caută înlocuitor (' + seeking.length + '):', ...seeking.map(x => '• ' + x.role + ' (' + x.current_name + ') — ' + (STATUS_LABELS[x.status] || x.status))] : [])].join('\n');
+  const rows = open.map(q => { const en = entries.find(x => x.id === q.entry_id); return [{ text: 'Vreau să ajut · ' + (en?.role || '').slice(0, 28), callback_data: 'h:' + q.id }]; });
+  const g = await getSetting(e, 'assign_group_chat_id');
+  if (!g) return [{ error: 'Grupul Telegram nu e legat. Scrie /leaga în grup.' }, 409];
+  const res = await postGroup(e, key, text, rows.length ? kb(rows) : null);
+  await logEvent(e, 'group_report', { date: m.d, sent: !!res?.ok }, { meeting: meetingId });
+  return [{ ok: !!res?.ok, duplicate: !!res?.duplicate }];
+}
+
 async function adminReport(e, date, force) {
   const entries = await all(e, `${ENTRY_SQL} WHERE ${ACTIVE} AND m.meeting_date=? ORDER BY r.sort_order`, date);
   if (!entries.length) return false;
@@ -385,6 +415,12 @@ export async function cron(e, now = new Date()) {
     if (res.missing.length) await notifyAdmins(e, 'missing:' + date, 'Nu au Telegram conectat, așa că n-au primit mesajul de azi:\n' + [...new Set(res.missing)].map(n => '• ' + n).join('\n'));
   }
   if (minute >= REPORT_FROM && minute < REPORT_UNTIL) await adminReport(e, date);
+  // Raportul din grup: în fereastra 90–60 de minute înainte, o singură dată (cheia nu se repetă).
+  for (const m of await all(e, `SELECT m.id,m.meeting_date d,m.meeting_time t FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE ${ACTIVE} AND m.meeting_date=?`, date)) {
+    const time = m.t || MEETING_TIME[weekday(date)]; if (!time) continue;
+    const left = (zonedInstant(date, time) - now) / 60000;
+    if (left <= GROUP_REPORT_BEFORE && left > GROUP_REPORT_BEFORE - 30) await groupReport(e, m.id, 'rep90:' + m.id);
+  }
 }
 
 async function ensureWebhook(e) {
