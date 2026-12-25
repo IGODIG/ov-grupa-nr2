@@ -11,18 +11,8 @@ const shortDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-')
 const when = ts => { if (!ts) return ''; const d = new Date(ts.endsWith('Z') || ts.includes('+') ? ts : ts.replace(' ', 'T') + 'Z'); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + '., ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const TONE = { confirmed: 'ok', replaced: 'ok', unconfirmed: '', seeking: 'bad', uncovered: 'bad', cannot: 'bad', request_sent: 'wait', candidate_interested: 'wait', awaiting_confirmation: 'wait', needs_admin: 'adm', rejected: '' };
 const st = (tone, text) => '<span class="st ' + (tone || '') + '">' + esc(text) + '</span>';
-// Fereastra de confirmare a aplicației (în locul celei a browserului): același fundal și card ca la logare.
-function ask(title, text, okLabel) {
-  return new Promise(res => {
-    if (!document.getElementById('insAskCss')) document.head.insertAdjacentHTML('beforeend', '<style id="insAskCss">.ins-ask{align-items:center;z-index:40}.ins-ask .auth-card{padding:24px 22px 22px}.ins-ask h2{margin:0 0 8px}.ins-ask p{margin:0;line-height:1.45}.ins-ask .btns{flex-wrap:nowrap;margin-top:20px}.ins-ask .btns>*{flex:1 1 0;margin-top:0;min-height:50px;font-size:16px;font-weight:700}.ins-ask .pill-btn{color:var(--text)}</style>');
-    const w = document.createElement('div'); w.className = 'auth-wrap ins-ask';
-    w.innerHTML = '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="insAskT"><h2 id="insAskT">' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="btns"><button class="pill-btn" type="button" data-no>Anulează</button><button class="admin-submit" type="button" data-yes>' + esc(okLabel) + '</button></div></div>';
-    const key = ev => { if (ev.key === 'Escape') done(false); };
-    const done = v => { w.remove(); document.removeEventListener('keydown', key); res(v); };
-    w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('[data-no]')) done(false); else if (ev.target.closest('[data-yes]')) done(true); });
-    document.addEventListener('keydown', key); document.body.appendChild(w); w.querySelector('[data-yes]').focus();
-  });
-}
+// Fereastra de confirmare a aplicației (definită în index.html, aceeași peste tot).
+const ask = (title, text, okLabel) => window.ovAsk(title, text, okLabel);
 const loadPdfJs = () => new Promise((res, rej) => { if (window.pdfjsLib) return res(window.pdfjsLib); const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror = () => rej(new Error('Nu s-a putut încărca cititorul de PDF. Verifică internetul.')); document.head.appendChild(s); });
 
 export function mount({ api, main }) {
