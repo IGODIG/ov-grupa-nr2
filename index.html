@@ -712,7 +712,7 @@ ction>
   });
   function showPublicBar(){byId('accountBar').innerHTML='<button type="button" id="adminLogin">Logare</button>';byId('adminLogin').onclick=()=>{showLogin();openAuth()}}
   function setAdminUi(user){
-    const isAdmin=!!(user&&user.role==='admin');byId('adminCalendar').hidden=!isAdmin;byId('adminMenuToggle').hidden=!isAdmin;if(!isAdmin){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}mainApp.classList.toggle('admin-mode',isAdmin);
+    const isAdmin=!!(user&&user.role==='admin');const adminCalendar=byId('adminCalendar');if(adminCalendar)adminCalendar.hidden=!isAdmin;byId('adminMenuToggle').hidden=!isAdmin;if(!isAdmin){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}mainApp.classList.toggle('admin-mode',isAdmin);
     const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;movePill();
   }
   let assignmentRoles=[],assignmentMembers=[],assignmentEligibility=[],pendingMeetingId=null;
