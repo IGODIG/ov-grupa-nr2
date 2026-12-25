@@ -347,25 +347,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         <div id="eventsList"><div class="empty-state">Se încarcă…</div></div></div>
       <div class="scene" id="broadcastingScene"><div><h3>Broadcasting</h3><p>Împreună, acasă la cineva</p><p class="hint">În prima zi de luni a fiecărei luni. Atinge televizorul și se deschide jw.org.</p></div><svg data-scene="broadcasting" role="group" aria-label="Cinci oameni pe canapea privesc împreună un program la televizor"></svg></div>
 
-      <div class="notice" id="cleaningNotice" hidden>Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate.</div>
-    </section>
-    <section id="event" class="view" aria-label="Adaugă eveniment">
-      <section id="adminCalendar" class="panel" hidden>
-        <div class="eyebrow">Administrare</div>
-        <h3 id="eventFormHeading">Adaugă un eveniment</h3>
-        <p class="subtle">Completează detaliile și publică activitatea în calendarul grupei.</p>
-        <form id="eventForm" class="admin-form">
-          <label for="eventTitle">Titlu</label><input id="eventTitle" required maxlength="120" placeholder="Ex. Destindere cu grupa">
-          <label for="eventType">Tipul evenimentului</label><select id="eventType" required><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select>
-          <div id="visitMemberWrap"><label for="visitMember">Membrul vizitat</label><select id="visitMember"><option value="">Alege membrul grupei</option></select></div>
-          <div id="foodFormatWrap" hidden><label for="foodFormat">Formatul destinderii</label><select id="foodFormat"><option value="">Alege formatul</option><option value="Pizza">Pizza</option><option value="Burger">Burger</option><option value="Sushi">Sushi</option><option value="Desert">Desert</option></select></div>
-          <div class="admin-two"><div><label for="eventDate">Data</label><input id="eventDate" type="date" required></div><div><label for="eventTime">Ora</label><input id="eventTime" type="time"></div></div>
-          <label for="eventLocation">Locație</label><input id="eventLocation" maxlength="160" placeholder="Locul desfășurării">
-          <label for="eventDescription">Descriere</label><textarea id="eventDescription" rows="3" maxlength="1200" placeholder="Detalii utile pentru participanți"></textarea>
-          <label for="eventRecurrence">Repetare</label><select id="eventRecurrence"><option value="">Fără repetare</option><option value="monthly">Lunar</option><option value="weekly">Săptămânal</option></select>
-          <button class="admin-submit" type="submit">Publică evenimentul</button><button class="pill-btn" id="cancelEventEdit" type="button" hidden>Anulează editarea</button><p id="eventMsg" class="subtle" aria-live="polite"></p>
-        </form>
-<section id="assignmentAdmin" class="panel" hidden>
+      <section id="assignmentAdmin" class="panel" hidden>
   <div class="eyebrow">Telegram și repartizări</div><h3>Administrarea repartizărilor</h3>
   <p class="subtle">Configurează persoanele eligibile, conectează conturile Telegram și publică repartizările numai după verificare.</p>
   <div class="admin-form">
@@ -394,6 +376,25 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     <div id="meetingDraftPreview" hidden><div class="notice" id="meetingDraftText"></div><button class="admin-submit" id="validateMeetingDraft" type="button">Validează și publică repartizarea</button></div>
   </div>
 </section>
+      <div class="notice" id="cleaningNotice" hidden>Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate.</div>
+    </section>
+    <section id="event" class="view" aria-label="Adaugă eveniment">
+      <section id="adminCalendar" class="panel" hidden>
+        <div class="eyebrow">Administrare</div>
+        <h3 id="eventFormHeading">Adaugă un eveniment</h3>
+        <p class="subtle">Completează detaliile și publică activitatea în calendarul grupei.</p>
+        <form id="eventForm" class="admin-form">
+          <label for="eventTitle">Titlu</label><input id="eventTitle" required maxlength="120" placeholder="Ex. Destindere cu grupa">
+          <label for="eventType">Tipul evenimentului</label><select id="eventType" required><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select>
+          <div id="visitMemberWrap"><label for="visitMember">Membrul vizitat</label><select id="visitMember"><option value="">Alege membrul grupei</option></select></div>
+          <div id="foodFormatWrap" hidden><label for="foodFormat">Formatul destinderii</label><select id="foodFormat"><option value="">Alege formatul</option><option value="Pizza">Pizza</option><option value="Burger">Burger</option><option value="Sushi">Sushi</option><option value="Desert">Desert</option></select></div>
+          <div class="admin-two"><div><label for="eventDate">Data</label><input id="eventDate" type="date" required></div><div><label for="eventTime">Ora</label><input id="eventTime" type="time"></div></div>
+          <label for="eventLocation">Locație</label><input id="eventLocation" maxlength="160" placeholder="Locul desfășurării">
+          <label for="eventDescription">Descriere</label><textarea id="eventDescription" rows="3" maxlength="1200" placeholder="Detalii utile pentru participanți"></textarea>
+          <label for="eventRecurrence">Repetare</label><select id="eventRecurrence"><option value="">Fără repetare</option><option value="monthly">Lunar</option><option value="weekly">Săptămânal</option></select>
+          <button class="admin-submit" type="submit">Publică evenimentul</button><button class="pill-btn" id="cancelEventEdit" type="button" hidden>Anulează editarea</button><p id="eventMsg" class="subtle" aria-live="polite"></p>
+        </form>
+
       </section>
     </section>
     <section id="relax" class="view" aria-label="Destindere">
