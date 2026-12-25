@@ -1,4 +1,4 @@
-const CACHE = "ov-grupa-nr2-v32";
+const CACHE = "ov-grupa-nr2-v33";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./ov-grupa-icon.svg","./ov-grupa-icon-192.png","./ov-grupa-icon-512.png"];
 
 self.addEventListener("install", event => {
@@ -54,7 +54,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   if (url.origin !== self.location.origin || url.pathname.includes("/api/")) return;
 
-  if (request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/ov-grupa-nr2/") {
+  // Pagina și modulele JS se iau întâi din rețea, ca o versiune nouă să ajungă imediat.
+  if (request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith(".js") || url.pathname === "/ov-grupa-nr2/") {
     event.respondWith(
       fetch(request).then(response => {
         if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));

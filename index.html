@@ -264,6 +264,48 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
 #supportForm textarea{min-height:104px;resize:vertical}
 #supportForm button.action{border:0;background:var(--albastru);color:var(--alb)}
 
+/* Însărcinări (doar admin): aceleași forme și culori ca restul aplicației */
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -2px 0;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .pill-btn{flex:none;color:var(--text)}
+.tabs .pill-btn.active{color:var(--albastru);box-shadow:inset 0 0 0 1px var(--albastru)}
+.ins-body{display:grid;gap:14px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{border:1px solid var(--linie);border-radius:14px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:13px;overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;white-space:nowrap}
+.st:before{content:"";width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:2px solid var(--text);background:transparent;flex:none}
+.st.ok:before,.st.wait:before,.st.bad:before,.st.adm:before{border:0}
+.st.ok:before{background:var(--albastru)}.st.wait:before{background:var(--soare)}.st.bad:before{background:var(--portocaliu)}.st.adm:before{background:var(--liliac)}
+.rows{margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--linie);overflow-wrap:anywhere}
+.row:first-child{border-top:0}
+.row strong{font-size:15px;line-height:1.3}
+.row small{font-size:13px}
+.meet h4{margin:14px 0 4px;font-size:16px}
+.meet h4:first-child{margin-top:4px}
+.flag{border:1px solid var(--portocaliu);border-radius:14px;padding:12px;margin-top:10px}
+.flag.adm{border-color:var(--liliac)}.flag.done{border-color:var(--linie)}
+.flag .section-head{flex-wrap:wrap;gap:4px 12px;margin:0}
+.flag .src{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.flag select{width:100%;min-height:48px;margin-top:10px;border:1px solid var(--linie);border-radius:14px;padding:10px 12px;background:var(--alb);color:var(--text);font-size:16px}
+.flag label,.ins-test{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+.flag input[type=checkbox],.ins-test input{width:22px;height:22px;accent-color:var(--albastru);margin:0;flex:none}
+.ins-test{margin-top:6px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns .admin-submit{margin-top:0;flex:1 1 200px}
+.btns .action{flex:1 1 140px}
+.btns.ins-inline{margin:0;align-items:center;justify-content:flex-end}
+.file-pick{display:flex;align-items:center;gap:12px;margin-top:12px;border:1px dashed var(--linie);border-radius:14px;padding:12px;cursor:pointer}
+.file-pick:focus-within{outline:3px solid var(--albastru);outline-offset:2px}
+.file-pick .ic{font-size:30px;color:var(--albastru)}
+.file-pick div{flex:1;min-width:0;font-size:14px}
+.file-pick strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 10px;border:1px solid var(--linie);border-radius:99px;font-size:13px;font-weight:650;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
+.ins-msg{margin-top:10px;min-height:1em}
+.ins-err{border-color:var(--portocaliu)}
 @media(max-width:350px){
  .admin-mode .navbtn{font-size:11px;letter-spacing:-.03em}
  .navbtn{font-size:11px;letter-spacing:-.04em;gap:2px}.navbtn .ic{font-size:28px}
@@ -435,6 +477,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     const tab=navParent[id]||id;
     document.querySelectorAll('.navbtn').forEach(n=>{const on=n.dataset.go===tab;n.classList.toggle('active',on);if(on)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
     byId('mainApp').dataset.view=id;movePill();
+    if(id==='assignmentMonitor'){if(insModule)insModule.show();else setupAssignmentMonitorPage();}
     const target=anchor&&byId(anchor);
     if(target)target.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});
   }
@@ -744,7 +787,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     const pending=api('/api/logout',{method:'POST'}).catch(()=>{});
     sessionStorage.removeItem('ov_token');currentUser=null;
     // Nu lăsăm în pagină nici parola, nici formularele și butoanele administratorului.
-    authForm.reset();resetEventForm();byId('eventMsg').textContent='';byId('support')?.remove();byId('assignmentMonitor')?.remove();
+    authForm.reset();resetEventForm();byId('eventMsg').textContent='';byId('support')?.remove();byId('assignmentMonitor')?.remove();insModule=null;
     setAdminUi(null);showPublicBar();renderEvents();go('home');await pending;
   }
   authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':byId('setupKey').value},body:JSON.stringify({name:byId('authName').value,email:byId('authEmail').value,password:byId('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});authForm.reset();showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:byId('authEmail').value,password:byId('authPassword').value})});sessionStorage.setItem('ov_token',d.token);closeAuth();go('home');await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
@@ -761,56 +804,12 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   eventForm.addEventListener('submit',async ev=>{ev.preventDefault();const msg=document.getElementById('eventMsg'),btn=eventForm.querySelector('button[type=submit]');const body={title:document.getElementById('eventTitle').value.trim(),event_type:document.getElementById('eventType').value,event_date:document.getElementById('eventDate').value,event_time:document.getElementById('eventTime').value,location:document.getElementById('eventLocation').value.trim(),description:document.getElementById('eventDescription').value.trim(),recurrence:document.getElementById('eventRecurrence').value,visit_member:document.getElementById('eventType').value==='vizita'?document.getElementById('visitMember').value:'',food_format:document.getElementById('foodFormat').value};const norm=v=>String(v||'').trim().toLocaleLowerCase('ro');const duplicate=ovEvents.find(e=>String(e.id)!==String(editingEventId||'')&&eventType(e)===body.event_type&&norm(e.event_time)===norm(body.event_time)&&norm(e.location)===norm(body.location)&&((e.recurrence==='weekly'&&body.event_date>=e.event_date&&daysBetween(parseLocalDate(e.event_date),parseLocalDate(body.event_date))%7===0)||(e.recurrence==='monthly'&&body.event_date>=e.event_date&&(()=>{const a=parseLocalDate(e.event_date),b=parseLocalDate(body.event_date),firstMonday=a.getDay()===1&&a.getDate()<=7,last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return firstMonday?(b.getDay()===1&&b.getDate()<=7):b.getDate()===Math.min(a.getDate(),last)})())||e.event_date===body.event_date));if(duplicate&&!confirm('Există deja o activitate de același tip, la aceeași dată/oră și locație. Vrei să continui?'))return;const editedSource=editingEventId?ovEvents.find(e=>String(e.id)===String(editingEventId)):null;if(editedSource&&editedSource.recurrence&&!confirm('Acest eveniment face parte dintr-o serie '+(editedSource.recurrence==='weekly'?'săptămânală':'lunară')+'. Modificările se aplică întregii serii, nu doar unei apariții. Continui?'))return;msg.textContent=editingEventId?'Se salvează modificările…':'Se publică…';btn.disabled=true;try{await api('/api/events'+(editingEventId?'/'+encodeURIComponent(editingEventId):''),{method:editingEventId?'PUT':'POST',body:JSON.stringify(body)});resetEventForm();msg.textContent='Evenimentul a fost salvat.';await loadEvents();}catch(e){msg.textContent='Nu s-a putut salva: '+e.message;}finally{btn.disabled=false;}});
 
 
-  // ---------- Import automat al graficului PDF (modul independent) ----------
+  // ---------- Însărcinări: modulul se încarcă doar pentru administrator ----------
+  var insModule=null;
   async function setupAssignmentMonitorPage(){
-    if(!currentUser||currentUser.role!=='admin'||document.getElementById('assignmentMonitor'))return;
-    const section=document.createElement('section');section.id='assignmentMonitor';section.className='view';
-    section.innerHTML='<div><div class="eyebrow">Administrare · Orhei Vest</div><h2 class="view-title">Însărcinări</h2><p class="subtle">Încarcă PDF-ul. Aplicația extrage graficul, verifică eligibilitatea și pregătește raportul înainte de publicare.</p></div><div class="panel"><h3>Importă un grafic nou</h3><p class="subtle" style="margin:6px 0 12px">Document PDF · recomandat graficul pe 3 luni</p><input id="assignmentPdf" type="file" accept="application/pdf,.pdf"><button class="action" id="assignmentImport" type="button" style="margin-top:12px">Citește și verifică PDF-ul</button><p id="assignmentImportStatus" class="subtle" role="status" style="margin-top:10px"></p></div><div class="panel" id="assignmentReport" hidden><h3>Raport de import</h3><div id="assignmentReportBody" style="margin-top:10px"></div><button class="action" id="assignmentApprove" type="button" hidden style="margin-top:12px">Aprobă și activează graficul</button></div><div class="panel"><div class="section-head"><h3>Grafice încărcate</h3><button class="small-action" id="assignmentRefresh" type="button">Reîncarcă</button></div><div id="assignmentPlans" class="empty-state">Se încarcă…</div></div>';
-    document.querySelector('main').appendChild(section);
-    const loadPdfJs=()=>new Promise((resolve,reject)=>{if(window.pdfjsLib)return resolve(window.pdfjsLib);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(pdfjsLib)};sc.onerror=()=>reject(new Error('Nu s-a putut încărca motorul de citire PDF.'));document.head.appendChild(sc)});
-    const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('ro').replace(/[^a-z ]/g,' ').trim().replace(/\s+/g,' ');
-    const roleIds=['order_entry','order_hall','microphone','stage','sound','meeting_attendance','cloakroom','kingdom_hall_opening'];
-    const roleNames=['Om de Ordine / Intrare','Om de Ordine / Sala','Microfon','Scena / Pupitru','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
-    const matchNames=(cell,people)=>{
-      const headerWords=new Set(['intrare','regatului','deschidere','garderoba','aerisire','sonorizare','microfon','scena','pupitru','prezenta','la','intru nir','ordine','om','de','sala','data']);const words=norm(cell).split(' ').filter(w=>w&&!headerWords.has(w)),out=[],unknown=[];let i=0;
-      while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];if(parts.join(' ')==='persoana a')variants.push(['a','persoana'],['persoana','a']);for(const v of variants){if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}}if(found){out.push({person:found.name,role_id:null});i+=used}else i++}
-      return out;
-    };
-    async function parsePdf(file){
-      const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,peopleData=await api('/api/assignment-monitor/people'),people=peopleData.people||[],meetings=[];
-      for(let pn=1;pn<=doc.numPages;pn++){
-        const page=await doc.getPage(pn),vp=page.getViewport({scale:1}),tc=await page.getTextContent(),items=tc.items.map(it=>{const pt=vp.convertToViewportPoint(it.transform[4],it.transform[5]);return {text:it.str.trim(),x:pt[0],y:pt[1]}}).filter(x=>x.text);
-        const dates=items.filter(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>a.y-b.y);
-        for(let di=0;di<dates.length;di++){
-          const d=dates[di],date=d.text.slice(6)+'-'+d.text.slice(3,5)+'-'+d.text.slice(0,2),top=di===0?d.y-36:(dates[di-1].y+d.y)/2,bottom=di===dates.length-1?d.y+37:(d.y+dates[di+1].y)/2;
-          const cells=Array.from({length:8},()=>[]),centers=[126,185,245,304,364,423,482,543];
-          for(const it of items){if(it.x<80||it.y<top||it.y>bottom)continue;let ci=0,dist=1e9;centers.forEach((c,i)=>{const z=Math.abs(it.x-c);if(z<dist){dist=z;ci=i}});if(dist<35)cells[ci].push(it)}
-          const assignments=[];
-          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleNames[ci],person:x.person});}
-          meetings.push({date,assignments,blank:assignments.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleNames[i]))});
-        }
-      }
-      if(!meetings.length)throw new Error('Nu am identificat date în tabelul PDF. Verifică dacă documentul conține text selectabil.');
-      return {meetings,people:people.length};
-    }
-    const status=document.getElementById('assignmentImportStatus'),report=document.getElementById('assignmentReport'),body=document.getElementById('assignmentReportBody'),approve=document.getElementById('assignmentApprove');
-    let lastPlan=null;
-    document.getElementById('assignmentImport').onclick=async()=>{
-      const file=document.getElementById('assignmentPdf').files[0];if(!file){status.textContent='Alege mai întâi un fișier PDF.';return;}
-      const btn=document.getElementById('assignmentImport');btn.disabled=true;status.textContent='Se citește PDF-ul…';report.hidden=true;
-      try{
-        const parsed=await parsePdf(file),all=parsed.meetings.flatMap(m=>m.assignments),missing=parsed.meetings.filter(m=>m.missing_roles.length);
-        const dates=parsed.meetings.map(m=>m.date).sort(),payload={title:'Planificarea însărcinărilor — Orhei Vest',source_filename:file.name,period_start:dates[0],period_end:dates[dates.length-1],printed_at:null,notes:[],meetings:parsed.meetings};
-        const created=await api('/api/assignment-monitor/plans',{method:'POST',body:JSON.stringify(payload)});lastPlan=created.id;
-        let validation=null;if(!missing.length)validation=await api('/api/assignment-monitor/plans/'+encodeURIComponent(lastPlan)+'/validate',{method:'POST'});
-        const issues=validation?.issues||[],valid=validation?.status==='checked';
-        body.innerHTML='<p><strong>'+parsed.meetings.length+'</strong> date extrase · <strong>'+all.length+'</strong> repartizări detectate.</p><p>'+missing.length+' date au cel puțin un rol necompletat.</p><p>'+(valid?'Eligibilitatea a trecut verificarea.': 'Graficul rămâne în ciornă până la corectarea problemelor.')+'</p>'+(missing.length?'<h4>Roluri necompletate</h4><ul>'+missing.map(m=>'<li>'+safeText(m.date)+': '+safeText(m.missing_roles.join(', '))+'</li>').join('')+'</ul>':'')+(issues.length?'<h4>Neconcordanțe</h4><ul>'+issues.map(x=>'<li>'+safeText(x.person||'Persoană')+' — '+safeText(x.role||x.reason||x.type)+'</li>').join('')+'</ul>':'');
-        approve.hidden=true;status.textContent='Import efectuat. Graficul rămâne nepublicat până la activarea fluxului de aprobare.';report.hidden=false;await refreshPlans();
-      }catch(e){status.textContent='Import nereușit: '+e.message;}finally{btn.disabled=false;}
-    };
-    approve.onclick=()=>{status.textContent='Aprobarea și publicarea Telegram se activează după finalizarea modulului de notificări.'};
-    async function refreshPlans(){const host=document.getElementById('assignmentPlans');try{const d=await api('/api/assignment-monitor/plans');host.innerHTML=(d.plans||[]).map(p=>'<article class="support-note"><strong>'+safeText(p.title)+'</strong><p class="subtle">'+safeText(p.period_start||'')+' – '+safeText(p.period_end||'')+' · '+safeText(p.status)+'</p><small>'+safeText(p.source_filename||'')+'</small></article>').join('')||'Nu există grafice încărcate.'}catch(e){host.textContent='Nu s-au putut încărca graficele: '+e.message}}
-    document.getElementById('assignmentRefresh').onclick=refreshPlans;await refreshPlans();
+    if(!currentUser||currentUser.role!=='admin'||insModule)return;
+    try{const m=await import('./insarcinari-admin.js?v=33');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    catch(e){console.error('Însărcinări',e)}
   }
 
   // ---------- Administrare: Sprijin (vizibil doar administratorilor) ----------
