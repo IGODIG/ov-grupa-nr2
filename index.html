@@ -782,7 +782,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       onStage('Se încarcă lista persoanelor…');const peopleData=await Promise.race([api('/api/assignment-monitor/people'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Serverul nu a răspuns la lista persoanelor în 15 secunde.')),15000))]);const people=peopleData.people||[],meetings=[];
       for(let pn=1;pn<=doc.numPages;pn++){
         const page=await doc.getPage(pn),vp=page.getViewport({scale:1}),tc=await page.getTextContent(),items=tc.items.map(it=>{const pt=vp.convertToViewportPoint(it.transform[4],it.transform[5]);return {text:it.str.trim(),x:pt[0],y:pt[1]}}).filter(x=>x.text);
-        const dates=items.filter(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>a.y-b.y);
+        const dates=items.filter(x=>x.x<80&&/^\d{2}\.\d{2}\.\d{4}$/.test(x.text)).sort((a,b)=>a.y-b.y);
         for(let di=0;di<dates.length;di++){
           const d=dates[di],date=d.text.slice(6)+'-'+d.text.slice(3,5)+'-'+d.text.slice(0,2),top=di===0?d.y-36:(dates[di-1].y+d.y)/2,bottom=di===dates.length-1?d.y+37:(d.y+dates[di+1].y)/2;
           const cells=Array.from({length:8},()=>[]),centers=[126,185,245,304,364,423,482,543];
