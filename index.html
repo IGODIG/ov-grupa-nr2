@@ -355,7 +355,26 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         <div id="eventsList"><div class="empty-state">Se încarcă…</div></div></div>
       <div class="scene" id="broadcastingScene"><div><h3>Broadcasting</h3><p>Împreună, acasă la cineva</p><p class="hint">În prima zi de luni a fiecărei luni. Atinge televizorul și se deschide jw.org.</p></div><svg data-scene="broadcasting" role="group" aria-label="Cinci oameni pe canapea privesc împreună un program la televizor"></svg></div>
 
-ction>
+      <div class="notice" id="cleaningNotice" hidden>Programul pentru curățenia sălii Regatului va fi adăugat după ce primim calendarul cu săptămânile repartizate.</div>
+    </section>
+    <section id="event" class="view" aria-label="Adaugă eveniment">
+      <section id="adminCalendar" class="panel" hidden>
+        <div class="eyebrow">Administrare</div>
+        <h3 id="eventFormHeading">Adaugă un eveniment</h3>
+        <p class="subtle">Completează detaliile și publică activitatea în calendarul grupei.</p>
+        <form id="eventForm" class="admin-form">
+          <label for="eventTitle">Titlu</label><input id="eventTitle" required maxlength="120" placeholder="Ex. Destindere cu grupa">
+          <label for="eventType">Tipul evenimentului</label><select id="eventType" required><option value="vizita">Vizită</option><option value="destindere">Destindere</option><option value="broadcasting">Broadcasting</option><option value="curatenie">Curățenie la Sala Regatului</option><option value="predicare">Predicarea în grup</option></select>
+          <div id="visitMemberWrap"><label for="visitMember">Membrul vizitat</label><select id="visitMember"><option value="">Alege membrul grupei</option></select></div>
+          <div id="foodFormatWrap" hidden><label for="foodFormat">Formatul destinderii</label><select id="foodFormat"><option value="">Alege formatul</option><option value="Pizza">Pizza</option><option value="Burger">Burger</option><option value="Sushi">Sushi</option><option value="Desert">Desert</option></select></div>
+          <div class="admin-two"><div><label for="eventDate">Data</label><input id="eventDate" type="date" required></div><div><label for="eventTime">Ora</label><input id="eventTime" type="time"></div></div>
+          <label for="eventLocation">Locație</label><input id="eventLocation" maxlength="160" placeholder="Locul desfășurării">
+          <label for="eventDescription">Descriere</label><textarea id="eventDescription" rows="3" maxlength="1200" placeholder="Detalii utile pentru participanți"></textarea>
+          <label for="eventRecurrence">Repetare</label><select id="eventRecurrence"><option value="">Fără repetare</option><option value="monthly">Lunar</option><option value="weekly">Săptămânal</option></select>
+          <button class="admin-submit" type="submit">Publică evenimentul</button><button class="pill-btn" id="cancelEventEdit" type="button" hidden>Anulează editarea</button><p id="eventMsg" class="subtle" aria-live="polite"></p>
+        </form>
+
+      </section>
     </section>
     <section id="relax" class="view" aria-label="Destindere">
       <div class="scene"><div><h2>Destindere</h2><p>Fiecare aduce ceva bun</p></div><svg data-scene="destindere" role="img" aria-label="Patru oameni merg împreună la o întâlnire, cu pizza, tort, chitară și un coș"></svg></div>
@@ -715,7 +734,31 @@ ction>
     const isAdmin=!!(user&&user.role==='admin');const adminCalendar=byId('adminCalendar');if(adminCalendar)adminCalendar.hidden=!isAdmin;byId('adminMenuToggle').hidden=!isAdmin;if(!isAdmin){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}mainApp.classList.toggle('admin-mode',isAdmin);
     const nav=document.querySelector('.navbtn[data-go="support"]');if(nav)nav.hidden=!isAdmin;const monitor=document.querySelector('#adminMenu [data-go="assignmentMonitor"]');if(monitor)monitor.hidden=!isAdmin;if(isAdmin)setupAssignmentMonitorPage();movePill();
   }
-  // Modulul de însărcinări este separat de aplicația grupei.
+  async function enterApp(user){
+    currentUser=user;
+    byId('accountBar').innerHTML='<span class="account-status">'+safeText(user.display_name||user.name)+'</span><button type="button" id="accountLogout">Ieșire</button>';
+    byId('accountLogout').onclick=logout;setAdminUi(user);renderEvents();
+    if(user.role==='admin'){await populateVisitMembers();await setupSupportPage()}
+  }
+  async function logout(){
+    const pending=api('/api/logout',{method:'POST'}).catch(()=>{});
+    sessionStorage.removeItem('ov_token');currentUser=null;
+    // Nu lăsăm în pagină nici parola, nici formularele și butoanele administratorului.
+    authForm.reset();resetEventForm();byId('eventMsg').textContent='';byId('support')?.remove();byId('assignmentMonitor')?.remove();
+    setAdminUi(null);showPublicBar();renderEvents();go('home');await pending;
+  }
+  authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':byId('setupKey').value},body:JSON.stringify({name:byId('authName').value,email:byId('authEmail').value,password:byId('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});authForm.reset();showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:byId('authEmail').value,password:byId('authPassword').value})});sessionStorage.setItem('ov_token',d.token);closeAuth();go('home');await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
+
+  // ---------- Administrare: evenimente ----------
+  const adminCalendar=byId('adminCalendar'),eventForm=byId('eventForm');
+  let editingEventId=null;
+  function resetEventForm(){editingEventId=null;eventForm.reset();byId('eventFormHeading').textContent='Adaugă un eveniment';eventForm.querySelector('button[type=submit]').textContent='Publică evenimentul';byId('cancelEventEdit').hidden=true;updateVisitField()}
+  function updateVisitField(){const type=byId('eventType').value;byId('visitMemberWrap').hidden=type!=='vizita';byId('foodFormatWrap').hidden=type!=='destindere';byId('foodFormat').required=type==='destindere';}
+  byId('eventType').addEventListener('change',updateVisitField);updateVisitField();
+  byId('cancelEventEdit').addEventListener('click',()=>{resetEventForm();byId('eventMsg').textContent='Editarea a fost anulată.'});
+  async function populateVisitMembers(){try{const d=await api('/api/group-members');byId('visitMember').innerHTML='<option value="">Alege membrul grupei</option>'+(d.members||[]).map(m=>'<option value="'+safeText(m.display_name)+'">'+safeText(m.display_name)+'</option>').join('');}catch(e){byId('eventMsg').textContent='Lista membrilor nu a putut fi încărcată.';}}
+  function startEventEdit(id){const e=ovEvents.find(x=>String(x.id)===String(id));if(!e)return;editingEventId=String(id);document.getElementById('eventTitle').value=e.title||'';document.getElementById('eventType').value=e.event_type||'altele';document.getElementById('eventDate').value=e.event_date||'';document.getElementById('eventTime').value=(e.event_time||'').slice(0,5);document.getElementById('eventLocation').value=e.location||'';document.getElementById('eventDescription').value=e.description||'';document.getElementById('eventRecurrence').value=e.recurrence||'';document.getElementById('visitMember').value=e.visit_member_id||e.visit_member||'';document.getElementById('foodFormat').value=e.food_format||'';document.getElementById('eventFormHeading').textContent='Editează evenimentul';eventForm.querySelector('button[type=submit]').textContent='Salvează modificările';document.getElementById('cancelEventEdit').hidden=false;updateVisitField();adminCalendar.hidden=false;go('event');document.getElementById('eventTitle').focus();document.getElementById('eventMsg').textContent='Modifică detaliile și salvează.';}
+  eventForm.addEventListener('submit',async ev=>{ev.preventDefault();const msg=document.getElementById('eventMsg'),btn=eventForm.querySelector('button[type=submit]');const body={title:document.getElementById('eventTitle').value.trim(),event_type:document.getElementById('eventType').value,event_date:document.getElementById('eventDate').value,event_time:document.getElementById('eventTime').value,location:document.getElementById('eventLocation').value.trim(),description:document.getElementById('eventDescription').value.trim(),recurrence:document.getElementById('eventRecurrence').value,visit_member:document.getElementById('visitMember').value,food_format:document.getElementById('foodFormat').value};const norm=v=>String(v||'').trim().toLocaleLowerCase('ro');const duplicate=ovEvents.find(e=>String(e.id)!==String(editingEventId||'')&&eventType(e)===body.event_type&&norm(e.event_time)===norm(body.event_time)&&norm(e.location)===norm(body.location)&&((e.recurrence==='weekly'&&body.event_date>=e.event_date&&daysBetween(parseLocalDate(e.event_date),parseLocalDate(body.event_date))%7===0)||(e.recurrence==='monthly'&&body.event_date>=e.event_date&&(()=>{const a=parseLocalDate(e.event_date),b=parseLocalDate(body.event_date),firstMonday=a.getDay()===1&&a.getDate()<=7,last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return firstMonday?(b.getDay()===1&&b.getDate()<=7):b.getDate()===Math.min(a.getDate(),last)})())||e.event_date===body.event_date));if(duplicate&&!confirm('Există deja o activitate de același tip, la aceeași dată/oră și locație. Vrei să continui?'))return;const editedSource=editingEventId?ovEvents.find(e=>String(e.id)===String(editingEventId)):null;if(editedSource&&editedSource.recurrence&&!confirm('Acest eveniment face parte dintr-o serie '+(editedSource.recurrence==='weekly'?'săptămânală':'lunară')+'. Modificările se aplică întregii serii, nu doar unei apariții. Continui?'))return;msg.textContent=editingEventId?'Se salvează modificările…':'Se publică…';btn.disabled=true;try{await api('/api/events'+(editingEventId?'/'+encodeURIComponent(editingEventId):''),{method:editingEventId?'PUT':'POST',body:JSON.stringify(body)});resetEventForm();msg.textContent='Evenimentul a fost salvat.';await loadEvents();}catch(e){msg.textContent='Nu s-a putut salva: '+e.message;}finally{btn.disabled=false;}});
 
 
   // ---------- Import automat al graficului PDF (modul independent) ----------
