@@ -30,6 +30,12 @@ const zonedInstant = (date, time) => { const [y, m, d] = date.split('-').map(Num
 const weekday = date => new Date(date + 'T12:00:00Z').getUTCDay();
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const DAYS = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
+// „Digori Igor” → „Igor”: în registru numele de familie vine primul.
+const firstName = n => { const w = String(n || '').trim().split(/\s+/); return w.length > 1 ? w.slice(1).join(' ') : (w[0] || ''); };
+const peopleCount = n => n === 1 ? '1 persoană eligibilă' : n + (n % 100 === 0 || n % 100 >= 20 ? ' de' : '') + ' persoane eligibile';
+const roleDate = en => '📌 ' + en.role + ', 📅 ' + niceDate(en.meeting_date);
+const roleDateP = en => '📌 ' + en.role + ' (📅 ' + niceDate(en.meeting_date) + ')';
+const STATUS_ICON = { confirmed: '✅', unconfirmed: '⏳', replaced: '🎉', uncovered: '🚨', cannot: '❌' };
 export const niceDate = iso => { const [y, m, d] = iso.split('-').map(Number); const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); return DAYS[w] + ', ' + d + ' ' + MONTHS[m - 1]; };
 export const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().replace(/\s+/g, ' ');
 const realDate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return false; const [y, m, d] = s.split('-').map(Number), x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCFullYear() === y && x.getUTCMonth() === m - 1 && x.getUTCDate() === d; };
@@ -87,7 +93,7 @@ async function testRedirect(e, chatId, personId) {
 // Trimite o singură dată pentru aceeași cheie; jurnalizează trimis / eșuat / blocat de modul de test.
 export async function notify(e, key, kind, chatId, text, markup, meta = {}) {
   const rd = await testRedirect(e, chatId, meta.person);
-  if (rd) { chatId = rd.chat; text = 'TEST · mesaj pentru ' + rd.name + '\n\n' + text; }
+  if (rd) { chatId = rd.chat; text = '🧪 TEST · mesaj pentru ' + rd.name + '\n\n' + text; }
   const nid = uid();
   const ins = await run(e, "INSERT OR IGNORE INTO assignment_notifications(id,dedupe_key,kind,chat_id,person_id,entry_id,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)", nid, key, kind, chatId ? String(chatId) : null, meta.person || null, meta.entry || null, nowIso());
   if (!ins.meta?.changes) return { duplicate: true };
@@ -355,9 +361,10 @@ async function replacementsView(e) {
 
 // ---------------- notificarea de la 08:00 ----------------
 function dayMessage(entry) {
-  return 'Bună dimineața!\n\nAstăzi ai o însărcinare la întrunire:\n\nResponsabilitate: ' + entry.role + '\nData: ' + niceDate(entry.meeting_date) + (entry.meeting_time ? ', ' + entry.meeting_time : '') + '\n\nTe rugăm să confirmi dacă poți îndeplini însărcinarea.';
+  const fn = firstName(entry.current_name);
+  return '☀️ Bună dimineața' + (fn ? ', ' + fn : '') + '!\n\nAstăzi ai o însărcinare la întrunire:\n\n📌 Responsabilitate: ' + entry.role + '\n📅 Data: ' + niceDate(entry.meeting_date) + (entry.meeting_time ? ', ' + entry.meeting_time : '') + '\n\nTe rugăm să confirmi dacă poți. 🙏';
 }
-const dayButtons = entryId => kb([[{ text: 'Voi fi prezent', callback_data: 'c:' + entryId }], [{ text: 'Nu pot — Caut înlocuitor', callback_data: 'x:' + entryId }]]);
+const dayButtons = entryId => kb([[{ text: '✅ Voi fi prezent', callback_data: 'c:' + entryId }], [{ text: '🔄 Nu pot — caut înlocuitor', callback_data: 'x:' + entryId }]]);
 
 async function sendDayNotices(e, date, keyPrefix) {
   const entries = await all(e, `${ENTRY_SQL} WHERE ${ACTIVE} AND m.meeting_date=? AND x.status IN ('unconfirmed') ORDER BY r.sort_order`, date);
@@ -389,11 +396,11 @@ async function groupReport(e, meetingId, key) {
   const open = await all(e, "SELECT q.id,q.entry_id FROM assignment_replacements q JOIN assignment_schedule_entries x ON x.id=q.entry_id WHERE x.meeting_id=? AND q.status='open'", meetingId);
   const seeking = entries.filter(x => !ok.includes(x) && !wait.includes(x));
   const line = x => '• ' + x.role + ': ' + x.current_name;
-  const text = ['Raport însărcinări — ' + niceDate(m.d) + (time ? ', ora ' + time : ''), '',
-    'Confirmate (' + ok.length + '):', ...(ok.length ? ok.map(line) : ['—']), '',
-    'Încă neconfirmate (' + wait.length + '):', ...(wait.length ? wait.map(line) : ['—']),
-    ...(seeking.length ? ['', 'Se caută înlocuitor (' + seeking.length + '):', ...seeking.map(x => '• ' + x.role + ' (' + x.current_name + ') — ' + (STATUS_LABELS[x.status] || x.status))] : [])].join('\n');
-  const rows = open.map(q => { const en = entries.find(x => x.id === q.entry_id); return [{ text: 'Vreau să ajut · ' + (en?.role || '').slice(0, 28), callback_data: 'h:' + q.id }]; });
+  const text = ['📋 Raport însărcinări', '📅 ' + niceDate(m.d) + (time ? ' · 🕔 ' + time : ''), '',
+    '✅ Confirmate (' + ok.length + ')', ...(ok.length ? ok.map(line) : ['—']), '',
+    '⏳ Încă neconfirmate (' + wait.length + ')', ...(wait.length ? wait.map(line) : ['—']),
+    ...(seeking.length ? ['', '🔄 Se caută înlocuitor (' + seeking.length + ')', ...seeking.map(x => '• ' + x.role + ' (' + x.current_name + ') — ' + (STATUS_LABELS[x.status] || x.status))] : [])].join('\n');
+  const rows = open.map(q => { const en = entries.find(x => x.id === q.entry_id); return [{ text: '🙋 Vreau să ajut · ' + (en?.role || '').slice(0, 26), callback_data: 'h:' + q.id }]; });
   const g = await getSetting(e, 'assign_group_chat_id');
   if (!g) return [{ error: 'Grupul Telegram nu e legat. Scrie /leaga în grup.' }, 409];
   const res = await postGroup(e, key, text, rows.length ? kb(rows) : null);
@@ -404,8 +411,8 @@ async function groupReport(e, meetingId, key) {
 async function adminReport(e, date, force) {
   const entries = await all(e, `${ENTRY_SQL} WHERE ${ACTIVE} AND m.meeting_date=? ORDER BY r.sort_order`, date);
   if (!entries.length) return false;
-  const lines = entries.map(x => '• ' + x.role + ': ' + (x.current_person_id !== x.person_id ? x.original_name + ' → ' + x.current_name : x.current_name) + ' — ' + (STATUS_LABELS[x.status] || x.status));
-  await notifyAdmins(e, (force ? 'report-now:' + Date.now() : 'report:' + date), 'Raport însărcinări — ' + niceDate(date) + '\n\n' + lines.join('\n'));
+  const lines = entries.map(x => (STATUS_ICON[x.status] || '🔄') + ' ' + x.role + ': ' + (x.current_person_id !== x.person_id ? x.original_name + ' → ' + x.current_name : x.current_name) + (x.status === 'confirmed' ? '' : ' (' + (STATUS_LABELS[x.status] || x.status) + ')'));
+  await notifyAdmins(e, (force ? 'report-now:' + Date.now() : 'report:' + date), '📋 Raport însărcinări — ' + niceDate(date) + '\n\n' + lines.join('\n'));
   return true;
 }
 
@@ -415,7 +422,7 @@ export async function cron(e, now = new Date()) {
   const date = localDate(now), minute = localMinute(now);
   if (minute >= NOTIFY_FROM && minute < NOTIFY_UNTIL) {
     const res = await sendDayNotices(e, date, 'day:' + date);
-    if (res.missing.length) await notifyAdmins(e, 'missing:' + date, 'Nu au Telegram conectat, așa că n-au primit mesajul de azi:\n' + [...new Set(res.missing)].map(n => '• ' + n).join('\n'));
+    if (res.missing.length) await notifyAdmins(e, 'missing:' + date, '📵 N-au Telegram conectat, deci n-au primit mesajul de azi:\n' + [...new Set(res.missing)].map(n => '• ' + n).join('\n'));
   }
   if (minute >= REPORT_FROM && minute < REPORT_UNTIL) await adminReport(e, date);
   // Raportul din grup: în fereastra 90–60 de minute înainte, o singură dată (cheia nu se repetă).
@@ -444,21 +451,20 @@ async function hasConflict(e, personId, entry) {
 }
 async function eligible(e, personId, roleId) { return !!(await one(e, 'SELECT 1 FROM assignment_person_roles WHERE person_id=? AND role_id=?', personId, roleId)); }
 
-const groupHelpText = (en, origName) => origName + ' nu poate îndeplini însărcinarea de ' + en.role + ' (' + niceDate(en.meeting_date) + ') și caută un înlocuitor.\n\nEste nevoie de o persoană care să preia responsabilitatea.';
+const groupHelpText = (en, origName) => '🔄 Se caută înlocuitor\n\n' + origName + ' nu poate la 📌 ' + en.role + '\n📅 ' + niceDate(en.meeting_date) + '\n\nPoate cineva să preia? 🙌';
 
 async function startReplacement(e, entryId, person, chatId) {
   const en = await entryFull(e, entryId);
-  if (!en || en.current_person_id !== person.id) return reply(e, chatId, 'Această însărcinare nu mai este a ta.');
+  if (!en || en.current_person_id !== person.id) return reply(e, chatId, 'ℹ️ Această însărcinare nu mai este a ta.');
   if (en.status === 'replaced' && en.current_person_id === person.id && en.person_id !== person.id) { /* noul titular poate cere și el înlocuire */ }
   const qid = uid(), now = nowIso();
   try {
     await run(e, "INSERT INTO assignment_replacements(id,entry_id,original_person_id,requested_by,status,requested_at) VALUES(?,?,?,?,'open',?)", qid, entryId, person.id, person.id, now);
-  } catch { return reply(e, chatId, 'Căutarea unui înlocuitor pentru această însărcinare e deja în curs.'); }
+  } catch { return reply(e, chatId, '🔄 Căutarea unui înlocuitor pentru această însărcinare e deja în curs.'); }
   await setEntryStatus(e, entryId, 'seeking');
   await logEvent(e, 'cannot_attend', { role: en.role, date: en.meeting_date, replacement: qid }, { meeting: en.meeting_id, person: person.id });
-  await reply(e, chatId, 'Am notat că nu poți. Caut un înlocuitor pentru ' + en.role + ' și te anunț când cineva preia.');
   // Mesaj public în grup, vizibil tuturor; butonul îl poate apăsa oricine, iar botul verifică cine e.
-  const g = await postGroup(e, 'grp:' + qid, groupHelpText(en, person.full_name), kb([[{ text: 'Vreau să ajut', callback_data: 'h:' + qid }]]));
+  const g = await postGroup(e, 'grp:' + qid, groupHelpText(en, person.full_name), kb([[{ text: '🙋 Vreau să ajut', callback_data: 'h:' + qid }]]));
   if (g?.ok) await run(e, 'UPDATE assignment_replacements SET group_chat_id=?,group_message_id=? WHERE id=?', await getSetting(e, 'assign_group_chat_id'), g.message_id, qid);
   // Solicitările interactive merg doar la persoanele eligibile, conectate și fără conflict.
   const cands = await all(e, "SELECT p.id,p.full_name,a.private_chat_id chat FROM assignment_person_roles pr JOIN assignment_people p ON p.id=pr.person_id LEFT JOIN assignment_monitor_telegram_accounts a ON a.person_id=p.id AND a.active=1 WHERE pr.role_id=? AND p.active=1 AND p.id<>? ORDER BY p.full_name", en.role_id, person.id);
@@ -467,11 +473,11 @@ async function startReplacement(e, entryId, person, chatId) {
   for (const c of cands) {
     if (!c.chat && !toGroup) continue;
     if (await hasConflict(e, c.id, en)) continue;
-    const res = await notify(e, 'offer:' + qid + ':' + c.id, 'offer', c.chat, person.full_name + ' nu poate îndeplini însărcinarea de ' + en.role + ' (' + niceDate(en.meeting_date) + ').\n\nPoți prelua tu această responsabilitate?', kb([[{ text: 'Pot prelua', callback_data: 't:' + qid }, { text: 'Nu pot', callback_data: 'n:' + qid }]]), { person: c.id, entry: entryId });
+    const res = await notify(e, 'offer:' + qid + ':' + c.id, 'offer', c.chat, '🔔 Poți ajuta?\n\n' + person.full_name + ' nu poate la ' + roleDate(en) + '.\nPoți prelua tu această responsabilitate?', kb([[{ text: '✅ Pot prelua', callback_data: 't:' + qid }, { text: '❌ Nu pot', callback_data: 'n:' + qid }]]), { person: c.id, entry: entryId });
     if (res.ok) { sentCount++; await run(e, "INSERT OR IGNORE INTO assignment_replacement_offers(replacement_id,person_id,response,chat_id,message_id,sent_at) VALUES(?,?,'sent',?,?,?)", qid, c.id, res.chat_id, res.message_id, nowIso()); }
   }
   if (sentCount) await setEntryStatus(e, entryId, 'request_sent');
-  await notifyAdmins(e, 'adm-cannot:' + qid, person.full_name + ' nu poate la ' + en.role + ' (' + niceDate(en.meeting_date) + '). ' + (sentCount ? 'Am trimis solicitarea la ' + sentCount + ' persoane eligibile.' : 'Nu am cui trimite solicitarea: nicio persoană eligibilă conectată și liberă.'));
+  await notifyAdmins(e, 'adm-cannot:' + qid, (sentCount ? '🔄 ' : '⚠️ ') + person.full_name + ' nu poate la ' + roleDate(en) + '.\n' + (sentCount ? 'Am trimis cererea la ' + peopleCount(sentCount) + '.' : 'Nu am cui trimite cererea: nicio persoană eligibilă liberă.'));
   if (!sentCount) await markUncovered(e, qid);
 }
 
@@ -481,32 +487,32 @@ async function markUncovered(e, qid) {
   await run(e, 'UPDATE assignment_replacements SET uncovered=1 WHERE id=?', qid);
   await setEntryStatus(e, q.entry_id, 'uncovered');
   await logEvent(e, 'uncovered', { role: en.role, date: en.meeting_date, replacement: qid }, { meeting: en.meeting_id, person: q.original_person_id });
-  await notifyAdmins(e, 'adm-uncovered:' + qid, 'Însărcinare neacoperită: ' + en.role + ' (' + niceDate(en.meeting_date) + '). Nimeni dintre cei eligibili nu a preluat-o.');
+  await notifyAdmins(e, 'adm-uncovered:' + qid, '🚨 Însărcinare neacoperită: ' + roleDate(en) + '. Nimeni dintre cei eligibili n-a preluat-o.');
 }
 
 // Cineva vrea să preia: din oferta privată (eligibil) sau din butonul din grup (oricine conectat).
 async function claim(e, qid, person, chatId, fromGroup, cbId) {
   const q = await one(e, 'SELECT * FROM assignment_replacements WHERE id=?', qid);
-  if (!q || q.status !== 'open') return answerOrReply(e, cbId, chatId, 'Această responsabilitate a fost deja preluată sau cererea s-a închis.', fromGroup);
-  if (q.original_person_id === person.id) return answerOrReply(e, cbId, chatId, 'Nu poți prelua propria însărcinare.', fromGroup);
+  if (!q || q.status !== 'open') return answerOrReply(e, cbId, chatId, 'ℹ️ Cererea s-a închis deja.', fromGroup);
+  if (q.original_person_id === person.id) return answerOrReply(e, cbId, chatId, '🙂 Nu poți prelua propria însărcinare.', fromGroup);
   const en = await entryFull(e, q.entry_id);
-  if (await hasConflict(e, person.id, en)) return answerOrReply(e, cbId, chatId, 'Ai deja o altă însărcinare în același timp la această întrunire.', fromGroup);
+  if (await hasConflict(e, person.id, en)) return answerOrReply(e, cbId, chatId, '⚠️ Ai deja altă însărcinare în același timp la această întrunire.', fromGroup);
   const ok = await eligible(e, person.id, en.role_id), now = nowIso();
   const x = await run(e, "UPDATE assignment_replacements SET status=?,candidate_person_id=?,candidate_eligible=?,accepted_at=? WHERE id=? AND status='open'", ok ? 'candidate' : 'admin', person.id, ok ? 1 : 0, now, qid);
-  if (!x.meta?.changes) return answerOrReply(e, cbId, chatId, 'Altcineva a preluat chiar acum această responsabilitate.', fromGroup);
+  if (!x.meta?.changes) return answerOrReply(e, cbId, chatId, '⏳ Altcineva a preluat chiar acum.', fromGroup);
   await run(e, "UPDATE assignment_replacement_offers SET response='accepted',responded_at=? WHERE replacement_id=? AND person_id=?", now, qid, person.id);
   await logEvent(e, ok ? 'candidate_accepted' : 'ineligible_request', { role: en.role, date: en.meeting_date, replacement: qid, eligible: ok }, { meeting: en.meeting_id, person: person.id });
   const priv = (await personChat(e, person.id))?.chat;
   if (ok) {
     await setEntryStatus(e, q.entry_id, 'awaiting_confirmation');
-    if (cbId) await tg(e, 'answerCallbackQuery', { callback_query_id: cbId, text: 'Mulțumim! Mai rămâne confirmarea finală, în mesajul de la bot.' }).catch(() => { });
-    await notify(e, 'confirm:' + qid + ':' + person.id, 'confirm', priv, 'Confirmi că preiei însărcinarea de ' + en.role + ' (' + niceDate(en.meeting_date) + ') în locul lui ' + en.current_name + '?', kb([[{ text: 'Confirm preluarea', callback_data: 'k:' + qid }], [{ text: 'Renunț', callback_data: 'q:' + qid }]]), { person: person.id, entry: en.id });
-    await notifyAdmins(e, 'adm-accept:' + qid + ':' + person.id, person.full_name + ' vrea să preia ' + en.role + ' (' + niceDate(en.meeting_date) + ') de la ' + en.current_name + '. Așteaptă confirmarea lui.');
+    if (cbId) await tg(e, 'answerCallbackQuery', { callback_query_id: cbId, text: '🙏 Mulțumim! Mai rămâne confirmarea finală, în mesajul de la bot.' }).catch(() => { });
+    await notify(e, 'confirm:' + qid + ':' + person.id, 'confirm', priv, '🤝 Ultimul pas\n\nConfirmi că preiei ' + roleDateP(en) + ' în locul lui ' + en.current_name + '?', kb([[{ text: '✅ Confirm preluarea', callback_data: 'k:' + qid }], [{ text: '↩️ Renunț', callback_data: 'q:' + qid }]]), { person: person.id, entry: en.id });
+    await notifyAdmins(e, 'adm-accept:' + qid + ':' + person.id, '🙋 ' + person.full_name + ' vrea să preia ' + roleDateP(en) + ' de la ' + en.current_name + '. Așteaptă confirmarea finală.');
   } else {
     await setEntryStatus(e, q.entry_id, 'needs_admin');
-    if (cbId) await tg(e, 'answerCallbackQuery', { callback_query_id: cbId, text: 'Mulțumim! Cererea ta merge la administrator pentru aprobare.' }).catch(() => { });
-    if (priv && !fromGroup) await reply(e, priv, 'Cererea ta a ajuns la administrator. Te anunț după ce decide.');
-    await notifyAdmins(e, 'adm-inelig:' + qid + ':' + person.id, 'Solicitare de la persoană neeligibilă — necesită aprobarea administratorului.\n\n' + person.full_name + ' vrea să preia ' + en.role + ' (' + niceDate(en.meeting_date) + ') de la ' + en.current_name + '.', kb([[{ text: 'Aprobă înlocuirea', callback_data: 'ap:' + qid }], [{ text: 'Respinge solicitarea', callback_data: 'rj:' + qid }]]));
+    if (cbId) await tg(e, 'answerCallbackQuery', { callback_query_id: cbId, text: '📨 Mulțumim! Cererea ta merge la administrator pentru aprobare.' }).catch(() => { });
+    if (priv && !fromGroup) await reply(e, priv, '📨 Cererea ta a ajuns la administrator. Te anunț după ce decide.');
+    await notifyAdmins(e, 'adm-inelig:' + qid + ':' + person.id, '🛂 Cere aprobarea ta\n\n' + person.full_name + ' vrea să preia ' + roleDateP(en) + ' de la ' + en.current_name + ', dar nu are acest rol în registru.', kb([[{ text: '✅ Aprobă înlocuirea', callback_data: 'ap:' + qid }], [{ text: '❌ Respinge solicitarea', callback_data: 'rj:' + qid }]]));
   }
 }
 async function answerOrReply(e, cbId, chatId, text, fromGroup) {
@@ -526,34 +532,34 @@ async function declineOffer(e, qid, person) {
 // Confirmarea finală a înlocuitorului: abia acum responsabilitatea trece la el.
 async function confirmTakeover(e, qid, person, chatId) {
   const q = await one(e, 'SELECT * FROM assignment_replacements WHERE id=?', qid);
-  if (!q || q.status !== 'candidate' || q.candidate_person_id !== person.id) return reply(e, chatId, 'Această cerere nu mai așteaptă confirmarea ta.');
+  if (!q || q.status !== 'candidate' || q.candidate_person_id !== person.id) return reply(e, chatId, 'ℹ️ Această cerere nu mai așteaptă confirmarea ta.');
   const en = await entryFull(e, q.entry_id);
-  if (await hasConflict(e, person.id, en)) return reply(e, chatId, 'Între timp ai primit altă însărcinare în același timp. Preluarea nu s-a făcut.');
+  if (await hasConflict(e, person.id, en)) return reply(e, chatId, '⚠️ Între timp ai primit altă însărcinare în același timp. Preluarea nu s-a făcut.');
   const now = nowIso();
   const res = await e.DB.batch([
     e.DB.prepare("UPDATE assignment_replacements SET status='done',confirmed_at=?,closed_at=? WHERE id=? AND status='candidate' AND candidate_person_id=?").bind(now, now, qid, person.id),
     e.DB.prepare("UPDATE assignment_schedule_entries SET current_person_id=?,status='replaced',status_at=? WHERE id=? AND current_person_id=? AND EXISTS (SELECT 1 FROM assignment_replacements WHERE id=? AND status='done' AND candidate_person_id=?)").bind(person.id, now, q.entry_id, q.original_person_id, qid, person.id)
   ]);
-  if (!res[0].meta?.changes || !res[1].meta?.changes) return reply(e, chatId, 'Preluarea nu s-a putut înregistra. Încearcă din nou sau anunță administratorul.');
+  if (!res[0].meta?.changes || !res[1].meta?.changes) return reply(e, chatId, '⚠️ Preluarea nu s-a putut înregistra. Încearcă din nou sau anunță administratorul.');
   await logEvent(e, 'replacement_confirmed', { role: en.role, date: en.meeting_date, from: en.current_name, to: person.full_name, eligible: !!q.candidate_eligible, replacement: qid }, { meeting: en.meeting_id, person: person.id });
-  await reply(e, chatId, 'Gata, de acum ' + en.role + ' (' + niceDate(en.meeting_date) + ') este însărcinarea ta. Mulțumim!');
+  await reply(e, chatId, '🎉 Gata! De acum ' + roleDateP(en) + ' e însărcinarea ta. Mulțumim!');
   const orig = await personChat(e, q.original_person_id);
-  await notify(e, 'done-orig:' + qid, 'done', orig?.chat || null, person.full_name + ' preia însărcinarea ta de ' + en.role + ' (' + niceDate(en.meeting_date) + ').', null, { person: q.original_person_id, entry: en.id });
-  await notifyAdmins(e, 'adm-done:' + qid, 'Înlocuire confirmată: ' + en.role + ' (' + niceDate(en.meeting_date) + '): ' + en.current_name + ' → ' + person.full_name + '.');
-  const closed = en.role + ' (' + niceDate(en.meeting_date) + '): preia ' + person.full_name + '. Mulțumim!';
+  await notify(e, 'done-orig:' + qid, 'done', orig?.chat || null, '🤝 ' + person.full_name + ' preia însărcinarea ta: ' + roleDate(en) + '. Nu mai trebuie să faci nimic.', null, { person: q.original_person_id, entry: en.id });
+  await notifyAdmins(e, 'adm-done:' + qid, '🎉 Înlocuire confirmată: ' + roleDate(en) + '\n' + en.current_name + ' → ' + person.full_name);
+  const closed = '✅ Înlocuitor găsit\n📌 ' + en.role + ' · 📅 ' + niceDate(en.meeting_date) + '\n' + en.current_name + ' → ' + person.full_name + '\nMulțumim! 🙏';
   if (q.group_message_id) await safeEdit(e, q.group_chat_id, q.group_message_id, closed);
   else await postGroup(e, 'grp-done:' + qid, closed);
-  for (const o of await all(e, "SELECT chat_id,message_id FROM assignment_replacement_offers WHERE replacement_id=? AND person_id<>?", qid, person.id)) await safeEdit(e, o.chat_id, o.message_id, en.role + ' (' + niceDate(en.meeting_date) + ') a fost preluată de ' + person.full_name + '.');
+  for (const o of await all(e, "SELECT chat_id,message_id FROM assignment_replacement_offers WHERE replacement_id=? AND person_id<>?", qid, person.id)) await safeEdit(e, o.chat_id, o.message_id, '✅ ' + roleDateP(en) + ': deja preluată de ' + person.full_name + '. Mulțumim! 🙏');
 }
 
 async function withdrawCandidate(e, qid, person, chatId) {
   const x = await run(e, "UPDATE assignment_replacements SET status='open',candidate_person_id=NULL,candidate_eligible=NULL,accepted_at=NULL WHERE id=? AND status='candidate' AND candidate_person_id=?", qid, person.id);
-  if (!x.meta?.changes) return reply(e, chatId, 'Această cerere nu mai așteaptă confirmarea ta.');
+  if (!x.meta?.changes) return reply(e, chatId, 'ℹ️ Această cerere nu mai așteaptă confirmarea ta.');
   const q = await one(e, 'SELECT * FROM assignment_replacements WHERE id=?', qid);
   await run(e, "UPDATE assignment_replacement_offers SET response='declined',responded_at=? WHERE replacement_id=? AND person_id=?", nowIso(), qid, person.id);
   await setEntryStatus(e, q.entry_id, q.uncovered ? 'uncovered' : 'request_sent');
   await logEvent(e, 'candidate_withdrew', { replacement: qid }, { person: person.id });
-  await reply(e, chatId, 'Am notat că renunți. Căutarea continuă.');
+  await reply(e, chatId, '↩️ Am notat că renunți. Căutarea continuă.');
   const left = await one(e, "SELECT COUNT(*) n FROM assignment_replacement_offers WHERE replacement_id=? AND response='sent'", qid);
   if (!left.n) await markUncovered(e, qid);
 }
@@ -568,13 +574,13 @@ export async function adminDecision(e, qid, approve, via) {
     await setEntryStatus(e, q.entry_id, 'awaiting_confirmation');
     await logEvent(e, 'admin_approved', { replacement: qid, role: en.role, date: en.meeting_date, via }, { meeting: en.meeting_id, person: cand.id });
     const priv = (await personChat(e, cand.id))?.chat;
-    await notify(e, 'confirm-adm:' + qid, 'confirm', priv, 'Administratorul a aprobat cererea ta. Confirmi că preiei însărcinarea de ' + en.role + ' (' + niceDate(en.meeting_date) + ') în locul lui ' + en.current_name + '?', kb([[{ text: 'Confirm preluarea', callback_data: 'k:' + qid }], [{ text: 'Renunț', callback_data: 'q:' + qid }]]), { person: cand.id, entry: en.id });
+    await notify(e, 'confirm-adm:' + qid, 'confirm', priv, '✅ Administratorul a aprobat cererea ta.\n\nConfirmi că preiei ' + roleDateP(en) + ' în locul lui ' + en.current_name + '?', kb([[{ text: '✅ Confirm preluarea', callback_data: 'k:' + qid }], [{ text: '↩️ Renunț', callback_data: 'q:' + qid }]]), { person: cand.id, entry: en.id });
   } else {
     const x = await run(e, "UPDATE assignment_replacements SET status='open',candidate_person_id=NULL,candidate_eligible=NULL,accepted_at=NULL,admin_decision='rejected',admin_decided_at=? WHERE id=? AND status='admin'", now, qid);
     if (!x.meta?.changes) return [{ error: 'Cererea s-a schimbat între timp.' }, 409];
     await setEntryStatus(e, q.entry_id, q.uncovered ? 'uncovered' : 'request_sent');
     await logEvent(e, 'admin_rejected', { replacement: qid, role: en.role, date: en.meeting_date, candidate: cand.full_name, via }, { meeting: en.meeting_id, person: cand.id });
-    await notify(e, 'rej:' + qid + ':' + cand.id, 'rejected', (await personChat(e, cand.id))?.chat || null, 'Mulțumim că te-ai oferit. De data aceasta administratorul a ales altă soluție pentru ' + en.role + ' (' + niceDate(en.meeting_date) + ').', null, { person: cand.id });
+    await notify(e, 'rej:' + qid + ':' + cand.id, 'rejected', (await personChat(e, cand.id))?.chat || null, '🙏 Mulțumim că te-ai oferit! De data aceasta administratorul a ales altă soluție pentru ' + roleDateP(en) + '.', null, { person: cand.id });
   }
   return [{ ok: true }];
 }
@@ -592,11 +598,11 @@ async function identityDecision(e, rid, approve) {
       e.DB.prepare("UPDATE assignment_identity_requests SET status='rejected',decided_at=? WHERE status='pending' AND id<>? AND (telegram_user_id=? OR claimed_person_id=?)").bind(nowIso(), rid, q.telegram_user_id, p.id)
     ]);
     await logEvent(e, 'telegram_linked', { via: 'admin_confirmed', username: q.username }, { person: p.id });
-    await reply(e, q.private_chat_id, 'Administratorul a confirmat: ești ' + p.full_name + '. De acum primești aici însărcinările tale.');
+    await reply(e, q.private_chat_id, '✅ Administratorul a confirmat: ești ' + p.full_name + '. De acum primești aici însărcinările tale.');
   } else {
     await run(e, "UPDATE assignment_identity_requests SET status='rejected',decided_at=? WHERE id=?", nowIso(), rid);
     await logEvent(e, 'identity_rejected', { username: q.username }, { person: p.id });
-    await reply(e, q.private_chat_id, 'Administratorul nu a putut confirma identitatea. Cere-i linkul personal.');
+    await reply(e, q.private_chat_id, 'ℹ️ Administratorul nu a putut confirma identitatea. Cere-i linkul personal.');
   }
   return [{ ok: true }];
 }
@@ -617,10 +623,10 @@ async function onMessage(e, m) {
   const text = String(m.text || '').trim(), from = m.from || {}, chat = m.chat || {};
   if (chat.type === 'group' || chat.type === 'supergroup') {
     if (/^\/leaga(@\w+)?$/i.test(text)) {
-      if (!(await isAdminTg(e, from.id))) return reply(e, chat.id, 'Doar administratorul poate lega grupul.');
+      if (!(await isAdminTg(e, from.id))) return reply(e, chat.id, '🔒 Doar administratorul poate lega grupul.');
       await setSetting(e, 'assign_group_chat_id', String(chat.id)); await setSetting(e, 'assign_group_title', String(chat.title || '').slice(0, 80));
       await logEvent(e, 'group_linked', { title: chat.title });
-      return reply(e, chat.id, 'Grupul a fost legat. Aici vor apărea cererile de înlocuire.');
+      return reply(e, chat.id, '✅ Grupul e legat. Aici apar cererile de înlocuire și raportul dinaintea întrunirii.');
     }
     return;
   }
@@ -630,66 +636,66 @@ async function onMessage(e, m) {
   if (cmd === '/start' && arg?.startsWith('a_')) return linkAdmin(e, arg.slice(2), from, chat);
   if (cmd === '/start' && arg && !arg.startsWith('help')) return linkLegacy(e, arg, from, chat);
   const me = await personByTg(e, from.id), admin = await isAdminTg(e, from.id);
-  if (cmd === '/raport' && admin) { const d = (await one(e, `SELECT m.meeting_date d FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE ${ACTIVE} AND m.meeting_date>=? ORDER BY m.meeting_date LIMIT 1`, localDate(new Date())))?.d; if (!d || !(await adminReport(e, d, true))) await reply(e, chat.id, 'Nu există întruniri viitoare în graficul activ.'); return; }
+  if (cmd === '/raport' && admin) { const d = (await one(e, `SELECT m.meeting_date d FROM assignment_schedule_meetings m JOIN assignment_schedule_plans pl ON pl.id=m.plan_id WHERE ${ACTIVE} AND m.meeting_date>=? ORDER BY m.meeting_date LIMIT 1`, localDate(new Date())))?.d; if (!d || !(await adminReport(e, d, true))) await reply(e, chat.id, '📭 Nu există întruniri viitoare în graficul activ.'); return; }
   if (cmd === '/mine') {
-    if (!me) return reply(e, chat.id, 'Contul tău nu e încă legat. Scrie-mi numele tău complet sau cere administratorului linkul personal.');
+    if (!me) return reply(e, chat.id, '🔗 Contul tău nu e încă legat. Scrie-mi numele tău complet sau cere administratorului linkul personal.');
     const rows = await all(e, `${ENTRY_SQL} WHERE ${ACTIVE} AND x.current_person_id=? AND m.meeting_date>=? ORDER BY m.meeting_date,r.sort_order LIMIT 20`, me.id, localDate(new Date()));
-    return reply(e, chat.id, rows.length ? 'Însărcinările tale următoare:\n' + rows.map(x => '• ' + niceDate(x.meeting_date) + ' — ' + x.role).join('\n') : 'Nu ai însărcinări viitoare în graficul activ.');
+    return reply(e, chat.id, rows.length ? '📋 Însărcinările tale următoare:\n' + rows.map(x => '• 📅 ' + niceDate(x.meeting_date) + ' — 📌 ' + x.role).join('\n') : '🙌 Nu ai însărcinări viitoare în grafic.');
   }
   if (cmd === '/start' || cmd === '/help') {
-    if (me) return reply(e, chat.id, 'Bună, ' + me.full_name + '! Aici primești însărcinările tale în ziua întrunirii, la 08:00. Comandă utilă: /mine – însărcinările tale următoare.');
-    if (admin) return reply(e, chat.id, 'Ești conectat ca administrator. Comenzi: /raport – raportul următoarei întruniri. În grupul de anunțuri scrie /leaga ca să-l legi.');
-    return reply(e, chat.id, 'Bun venit! Ca să te recunosc, scrie-mi numele tău complet, așa cum apare în grafic. Administratorul va confirma.');
+    if (me) return reply(e, chat.id, '👋 Bună, ' + firstName(me.full_name) + '! Aici primești însărcinările tale în ziua întrunirii, la 08:00.\n\n📋 /mine — însărcinările tale următoare');
+    if (admin) return reply(e, chat.id, '🛡️ Ești conectat ca administrator.\n\n📋 /raport — raportul următoarei întruniri\n🔗 /leaga — scris în grup, îl leagă de bot');
+    return reply(e, chat.id, '👋 Bun venit! Ca să te recunosc, scrie-mi numele tău complet, așa cum apare în grafic. Administratorul va confirma.');
   }
   if (me || admin || !text || text.startsWith('/')) return;
   // Cineva necunoscut își scrie numele: căutăm în registru și cerem confirmarea adminului.
   const reg = await registry(e), n = norm(text);
-  if (n.length < 3 || n.length > 60) return reply(e, chat.id, 'Scrie-mi numele tău complet, de exemplu „Ion Popa”.');
+  if (n.length < 3 || n.length > 60) return reply(e, chat.id, '✍️ Scrie-mi numele tău complet, de exemplu „Ion Popa”.');
   const words = n.split(' ');
   let hit = [...reg.people.values()].filter(p => p.norm === n || p.norm === words.slice().reverse().join(' '));
   if (!hit.length) { const al = reg.aliases.find(a => a.a === n); if (al) hit = [reg.people.get(al.p)].filter(Boolean); }
-  if (hit.length !== 1) return reply(e, chat.id, 'Nu am găsit exact acest nume în registru. Scrie-l cum apare în grafic sau cere administratorului linkul personal.');
+  if (hit.length !== 1) return reply(e, chat.id, '🤔 Nu am găsit exact acest nume în registru. Scrie-l cum apare în grafic sau cere administratorului linkul personal.');
   const p = hit[0];
-  if (await one(e, 'SELECT 1 FROM assignment_monitor_telegram_accounts WHERE person_id=? AND active=1', p.id)) return reply(e, chat.id, 'Această persoană are deja un cont Telegram legat. Dacă e o greșeală, anunță administratorul.');
-  if (await one(e, "SELECT 1 FROM assignment_identity_requests WHERE telegram_user_id=? AND status='pending'", String(from.id))) return reply(e, chat.id, 'Cererea ta așteaptă deja confirmarea administratorului.');
+  if (await one(e, 'SELECT 1 FROM assignment_monitor_telegram_accounts WHERE person_id=? AND active=1', p.id)) return reply(e, chat.id, 'ℹ️ Această persoană are deja un cont Telegram legat. Dacă e o greșeală, anunță administratorul.');
+  if (await one(e, "SELECT 1 FROM assignment_identity_requests WHERE telegram_user_id=? AND status='pending'", String(from.id))) return reply(e, chat.id, '⏳ Cererea ta așteaptă deja confirmarea administratorului.');
   const rid = uid(), tname = [from.first_name, from.last_name].filter(Boolean).join(' ').slice(0, 80);
   await run(e, "INSERT INTO assignment_identity_requests(id,telegram_user_id,private_chat_id,username,telegram_name,claimed_person_id,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)", rid, String(from.id), String(chat.id), from.username || null, tname, p.id, nowIso());
   await logEvent(e, 'identity_requested', { username: from.username || null, telegram_name: tname }, { person: p.id });
-  await notifyAdmins(e, 'adm-id:' + rid, 'Cerere de identificare: contul Telegram ' + (from.username ? '@' + from.username : tname || 'fără nume') + ' spune că este ' + p.name + '.', kb([[{ text: 'Confirmă că e ' + p.name.slice(0, 30), callback_data: 'idok:' + rid }], [{ text: 'Respinge', callback_data: 'idno:' + rid }]]));
-  return reply(e, chat.id, 'Mulțumesc! Am trimis cererea administratorului. Te anunț după ce confirmă.');
+  await notifyAdmins(e, 'adm-id:' + rid, '🪪 Cerere de identificare: ' + (from.username ? '@' + from.username : tname || 'un cont fără nume') + ' spune că este ' + p.name + '.', kb([[{ text: '✅ Confirmă că e ' + p.name.slice(0, 28), callback_data: 'idok:' + rid }], [{ text: '❌ Respinge', callback_data: 'idno:' + rid }]]));
+  return reply(e, chat.id, '📨 Mulțumesc! Am trimis cererea administratorului. Te anunț după ce confirmă.');
 }
 
 async function linkPerson(e, code, from, chat) {
   const now = nowIso(), row = await one(e, 'SELECT id,person_id FROM assignment_link_codes WHERE code_hash=? AND used_at IS NULL AND expires_at>?', await sha(code), now);
-  if (!row) return reply(e, chat.id, 'Linkul nu mai este valabil. Cere administratorului unul nou.');
+  if (!row) return reply(e, chat.id, '⌛ Linkul nu mai este valabil. Cere administratorului unul nou.');
   const other = await one(e, 'SELECT person_id FROM assignment_monitor_telegram_accounts WHERE telegram_user_id=? AND person_id<>?', String(from.id), row.person_id);
-  if (other) return reply(e, chat.id, 'Acest cont Telegram e deja legat de altă persoană. Anunță administratorul.');
+  if (other) return reply(e, chat.id, 'ℹ️ Acest cont Telegram e deja legat de altă persoană. Anunță administratorul.');
   const p = await one(e, 'SELECT full_name FROM assignment_people WHERE id=?', row.person_id);
   const res = await e.DB.batch([
     e.DB.prepare('UPDATE assignment_link_codes SET used_at=? WHERE id=? AND used_at IS NULL').bind(now, row.id),
     e.DB.prepare('INSERT INTO assignment_monitor_telegram_accounts(person_id,telegram_user_id,private_chat_id,username,active) VALUES(?,?,?,?,1) ON CONFLICT(person_id) DO UPDATE SET telegram_user_id=excluded.telegram_user_id,private_chat_id=excluded.private_chat_id,username=excluded.username,active=1').bind(row.person_id, String(from.id), String(chat.id), from.username || null)
   ]);
-  if (!res[0].meta?.changes) return reply(e, chat.id, 'Linkul a fost deja folosit.');
+  if (!res[0].meta?.changes) return reply(e, chat.id, '⌛ Linkul a fost deja folosit.');
   await logEvent(e, 'telegram_linked', { via: 'personal_link', username: from.username || null }, { person: row.person_id });
-  await notifyAdmins(e, 'adm-linked:' + row.id, p.full_name + ' și-a conectat contul Telegram' + (from.username ? ' (@' + from.username + ')' : '') + '.');
-  return reply(e, chat.id, 'Contul Telegram a fost conectat pentru ' + p.full_name + '. Vei primi aici însărcinările tale în ziua întrunirii, la 08:00. Comandă utilă: /mine');
+  await notifyAdmins(e, 'adm-linked:' + row.id, '🔗 ' + p.full_name + ' și-a conectat Telegramul' + (from.username ? ' (@' + from.username + ')' : '') + '.');
+  return reply(e, chat.id, '✅ Gata, ' + firstName(p.full_name) + ', contul tău e conectat! Primești aici însărcinările în ziua întrunirii, la 08:00.\n\n📋 /mine — însărcinările tale următoare');
 }
 
 async function linkAdmin(e, code, from, chat) {
   const now = nowIso(), row = await one(e, 'SELECT id,admin_user_id FROM telegram_admin_link_codes WHERE code_hash=? AND used_at IS NULL AND expires_at>?', await sha(code), now);
-  if (!row) return reply(e, chat.id, 'Linkul de administrator nu mai este valabil.');
+  if (!row) return reply(e, chat.id, '⌛ Linkul de administrator nu mai este valabil.');
   await e.DB.batch([
     e.DB.prepare('UPDATE telegram_admin_link_codes SET used_at=? WHERE id=? AND used_at IS NULL').bind(now, row.id),
     e.DB.prepare('INSERT INTO telegram_admin_accounts(id,admin_user_id,telegram_user_id,private_chat_id,username,active) VALUES(?,?,?,?,?,1) ON CONFLICT(admin_user_id) DO UPDATE SET telegram_user_id=excluded.telegram_user_id,private_chat_id=excluded.private_chat_id,username=excluded.username,active=1').bind(uid(), row.admin_user_id, String(from.id), String(chat.id), from.username || null)
   ]);
   await logEvent(e, 'admin_linked', { username: from.username || null });
-  return reply(e, chat.id, 'Contul de administrator Telegram a fost conectat. Comenzi: /raport.');
+  return reply(e, chat.id, '🛡️ Contul de administrator e conectat.\n\n📋 /raport — raportul următoarei întruniri');
 }
 // Linkuri de admin generate înainte de această versiune (fără prefix).
 async function linkLegacy(e, code, from, chat) {
   const row = await one(e, 'SELECT id FROM telegram_admin_link_codes WHERE code_hash=? AND used_at IS NULL AND expires_at>?', await sha(code), nowIso());
   if (row) return linkAdmin(e, code, from, chat);
-  return reply(e, chat.id, 'Linkul nu mai este valabil. Cere administratorului unul nou.');
+  return reply(e, chat.id, '⌛ Linkul nu mai este valabil. Cere administratorului unul nou.');
 }
 
 async function onCallback(e, c) {
@@ -697,10 +703,10 @@ async function onCallback(e, c) {
   const [act, id] = [data.slice(0, data.indexOf(':')), data.slice(data.indexOf(':') + 1)];
   const answer = (text, alert, url) => tg(e, 'answerCallbackQuery', { callback_query_id: c.id, text, show_alert: !!alert, url }).catch(() => { });
   if (act === 'ap' || act === 'rj' || act === 'idok' || act === 'idno') {
-    if (!(await isAdminTg(e, from.id))) return answer('Doar administratorul poate decide.', true);
+    if (!(await isAdminTg(e, from.id))) return answer('🔒 Doar administratorul poate decide.', true);
     const [res] = act === 'ap' || act === 'rj' ? await adminDecision(e, id, act === 'ap', 'telegram') : await identityDecision(e, id, act === 'idok');
     await answer(res.error || 'Gata.', !!res.error);
-    if (!res.error) await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n' + ({ ap: '✓ Aprobat', rj: '✗ Respins', idok: '✓ Confirmat', idno: '✗ Respins' })[act]);
+    if (!res.error) await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n' + ({ ap: '✅ Aprobat', rj: '❌ Respins', idok: '✅ Confirmat', idno: '❌ Respins' })[act]);
     return;
   }
   let me = await personByTg(e, from.id);
@@ -712,32 +718,32 @@ async function onCallback(e, c) {
     if (p) { me = { id: p.id, full_name: p.full_name, test_allowed: 1, chat: chatId }; await logEvent(e, 'test_press', { act, by: from.username || String(from.id) }, { person: p.id }); }
   }
   if (!me) {
-    if (act === 'h') return answer('Ca să te poți oferi, deschide botul și spune-i cine ești.', false, 'https://t.me/' + botName(e) + '?start=help');
-    return answer('Contul tău Telegram nu e legat de nicio persoană din registru.', true);
+    if (act === 'h') return answer('👋 Ca să te poți oferi, deschide botul și spune-i cine ești.', false, 'https://t.me/' + botName(e) + '?start=help');
+    return answer('🔗 Contul tău Telegram nu e legat de nicio persoană din registru.', true);
   }
   // În modul de test, doar persoanele marcate de test pot folosi butoanele.
-  if ((await testMode(e)) && !me.test_allowed) return answer('Botul e în test. Încă nu poți folosi aceste butoane.', true);
+  if ((await testMode(e)) && !me.test_allowed) return answer('🧪 Botul e în test. Încă nu poți folosi aceste butoane.', true);
   if (act === 'c') {
     const en = await entryFull(e, id);
-    if (!en || en.current_person_id !== me.id) return answer('Această însărcinare nu mai este a ta.', true);
-    if (!['unconfirmed', 'replaced', 'confirmed'].includes(en.status)) return answer('Statusul s-a schimbat între timp: ' + (STATUS_LABELS[en.status] || en.status), true);
+    if (!en || en.current_person_id !== me.id) return answer('ℹ️ Această însărcinare nu mai este a ta.', true);
+    if (!['unconfirmed', 'replaced', 'confirmed'].includes(en.status)) return answer('ℹ️ Statusul s-a schimbat între timp: ' + (STATUS_LABELS[en.status] || en.status), true);
     await setEntryStatus(e, id, 'confirmed');
     await logEvent(e, 'confirmed', { role: en.role, date: en.meeting_date }, { meeting: en.meeting_id, person: me.id });
-    await answer('Mulțumim! Am notat că vei fi prezent.');
-    await safeEdit(e, chatId, msg.message_id, dayMessage(en) + '\n\n✓ Ai confirmat că vei fi prezent.');
-    await notifyAdmins(e, 'adm-conf:' + id + ':' + me.id, me.full_name + ' a confirmat: ' + en.role + ' (' + niceDate(en.meeting_date) + ').');
+    await answer('✅ Mulțumim! Am notat că vei fi prezent.');
+    await safeEdit(e, chatId, msg.message_id, dayMessage(en) + '\n\n✅ Ai confirmat. Mulțumim!');
+    await notifyAdmins(e, 'adm-conf:' + id + ':' + me.id, '✅ ' + me.full_name + ' a confirmat: ' + roleDate(en) + '.');
     return;
   }
   if (act === 'x') {
     const en = await entryFull(e, id);
-    if (!en || en.current_person_id !== me.id) return answer('Această însărcinare nu mai este a ta.', true);
-    await answer('Am înțeles. Caut un înlocuitor.');
-    await safeEdit(e, chatId, msg.message_id, dayMessage(en) + '\n\nAi spus că nu poți. Caut un înlocuitor.');
+    if (!en || en.current_person_id !== me.id) return answer('ℹ️ Această însărcinare nu mai este a ta.', true);
+    await answer('🔄 Am înțeles. Caut un înlocuitor.');
+    await safeEdit(e, chatId, msg.message_id, dayMessage(en) + '\n\n🔄 Am notat că nu poți. Caut un înlocuitor și te anunț când cineva preia.');
     return startReplacement(e, id, me, me.chat);
   }
   if (act === 't' || act === 'h') return claim(e, id, me, me.chat, inGroup || act === 'h', c.id);
-  if (act === 'n') { await answer('Mulțumim pentru răspuns.'); await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\nAi răspuns: nu poți.'); return declineOffer(e, id, me); }
-  if (act === 'k') { await answer('Se înregistrează…'); await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n✓ Ai confirmat.'); return confirmTakeover(e, id, me, me.chat); }
-  if (act === 'q') { await answer('Am notat.'); await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\nAi renunțat.'); return withdrawCandidate(e, id, me, me.chat); }
-  return answer('Butonul nu mai este valabil.');
+  if (act === 'n') { await answer('🙏 Mulțumim pentru răspuns.'); await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n❌ Ai răspuns că nu poți. Mulțumim pentru răspuns!'); return declineOffer(e, id, me); }
+  if (act === 'k') { await answer('⏳ Se înregistrează…'); await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n✅ Ai confirmat.'); return confirmTakeover(e, id, me, me.chat); }
+  if (act === 'q') { await answer('↩️ Am notat.'); await safeEdit(e, chatId, msg.message_id, (msg.text || '') + '\n\n↩️ Ai renunțat.'); return withdrawCandidate(e, id, me, me.chat); }
+  return answer('⌛ Butonul nu mai este valabil.');
 }
