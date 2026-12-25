@@ -773,9 +773,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     const roleIds=['order_entry','order_hall','microphone','stage','sound','meeting_attendance','cloakroom','kingdom_hall_opening'];
     const roleNames=['Om de Ordine / Intrare','Om de Ordine / Sala','Microfon','Scena / Pupitru','Sonorizare','Prezența la întruniri','Garderoba / Aerisire','Deschidere Sala Regatului'];
     const matchNames=(cell,people)=>{
-      const headerWords=new Set(['intrare','regatului','deschidere','garderoba','aerisire','sonorizare','microfon','scena','pupitru','prezenta','la','intru nir','ordine','om','de','sala','data']);const words=norm(cell).split(' ').filter(w=>w&&!headerWords.has(w)),out=[],unknown=[];let i=0;
-      while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];if(parts.join(' ')==='persoana a')variants.push(['a','persoana'],['persoana','a']);for(const v of variants){if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}}if(found){out.push({person:found.name,person_id:found.id});i+=used}else i++}
-      return out;
+      const headerWords=new Set(['intrare','regatului','deschidere','garderoba','aerisire','sonorizare','microfon','scena','pupitru','prezenta','la','intru nir','ordine','om','de','sala','data']);
+      const words=norm(cell).split(' ').filter(w=>w&&!headerWords.has(w)),out=[],unmatched=[];let i=0;
+      while(i<words.length){let found=null,used=0;for(const p of people){const parts=norm(p.name).split(' '),variants=[parts,parts.slice().reverse()];if(parts.join(' ')==='persoana a')variants.push(['a','persoana'],['persoana','a']);for(const v of variants)if(v.length&&v.every((w,j)=>words[i+j]===w)&&v.length>used){found=p;used=v.length}}if(found){out.push({person:found.name,person_id:found.id});i+=used}else{unmatched.push(words[i]);i++}}
+      return {matches:out,unmatched:[...new Set(unmatched)].join(' ')};
     };
     async function parsePdf(file,onStage=()=>{}){
       onStage('Se încarcă motorul PDF…');const lib=await loadPdfJs();
@@ -788,9 +789,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
           const d=dates[di],date=d.text.slice(6)+'-'+d.text.slice(3,5)+'-'+d.text.slice(0,2),top=di===0?d.y-36:(dates[di-1].y+d.y)/2,bottom=di===dates.length-1?d.y+37:(d.y+dates[di+1].y)/2;
           const cells=Array.from({length:8},()=>[]),centers=[126,194,252,310,376,444,500,568];
           for(const it of items){if(it.x<80||it.y<top||it.y>bottom)continue;let ci=0,dist=1e9;centers.forEach((c,i)=>{const z=Math.abs(it.x-c);if(z<dist){dist=z;ci=i}});if(dist<35)cells[ci].push(it)}
-          const assignments=[];
-          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' ');const found=matchNames(txt,people);for(const x of found)assignments.push({role:roleNames[ci],person:x.person,person_id:x.person_id});}
-          meetings.push({date,assignments,blank:assignments.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleNames[i]))});
+          const assignments=[],unmatched=[];
+          for(let ci=0;ci<8;ci++){const txt=cells[ci].sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.text).join(' '),found=matchNames(txt,people);for(const x of found.matches)assignments.push({role:roleNames[ci],person:x.person,person_id:x.person_id});if(found.unmatched)unmatched.push({role:roleNames[ci],text:found.unmatched});}
+          const weekday=new Date(date+'T12:00:00Z').getUTCDay(),time=weekday===3?'18:30':weekday===6?'17:00':null;
+          meetings.push({date,time,assignments,unmatched,blank:assignments.length===0&&unmatched.length===0,missing_roles:roleNames.filter((_,i)=>!assignments.some(a=>a.role===roleNames[i]))});
         }
       }
       if(!meetings.length)throw new Error('Nu am identificat date în tabelul PDF. Verifică dacă documentul conține text selectabil.');
@@ -802,12 +804,12 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       const file=document.getElementById('assignmentPdf').files[0];if(!file){status.textContent='Alege mai întâi un fișier PDF.';return;}
       const btn=document.getElementById('assignmentImport');btn.disabled=true;status.textContent='Se citește PDF-ul…';report.hidden=true;
       try{
-        const parsed=await parsePdf(file,msg=>status.textContent=msg),all=parsed.meetings.flatMap(m=>m.assignments),missing=parsed.meetings.filter(m=>m.missing_roles.length);
+        const parsed=await parsePdf(file,msg=>status.textContent=msg),all=parsed.meetings.flatMap(m=>m.assignments),missing=parsed.meetings.filter(m=>m.missing_roles.length),unmatched=parsed.meetings.flatMap(m=>m.unmatched.map(x=>({date:m.date,role:x.role,text:x.text})));
         const dates=parsed.meetings.map(m=>m.date).sort(),payload={title:'Planificarea însărcinărilor — Orhei Vest',source_filename:file.name,period_start:dates[0],period_end:dates[dates.length-1],printed_at:null,notes:[],meetings:parsed.meetings};
         const created=await api('/api/assignment-monitor/plans',{method:'POST',body:JSON.stringify(payload)});lastPlan=created.id;
         let validation=await api('/api/assignment-monitor/plans/'+encodeURIComponent(lastPlan)+'/validate',{method:'POST'});
         const issues=validation?.issues||[],valid=validation?.status==='checked';
-        body.innerHTML='<p><strong>'+parsed.meetings.length+'</strong> date extrase · <strong>'+all.length+'</strong> repartizări detectate.</p><p>'+missing.length+' date au cel puțin un rol necompletat.</p><p>'+(valid?'Eligibilitatea a trecut verificarea.': 'Graficul rămâne în ciornă până la corectarea problemelor.')+'</p>'+(missing.length?'<h4>Roluri necompletate</h4><ul>'+missing.map(m=>'<li>'+safeText(m.date)+': '+safeText(m.missing_roles.join(', '))+'</li>').join('')+'</ul>':'')+(issues.length?'<h4>Neconcordanțe</h4><ul>'+issues.map(x=>'<li>'+safeText(x.person||'Persoană')+' — '+safeText(x.role||x.reason||x.type)+'</li>').join('')+'</ul>':'');
+        body.innerHTML='<p><strong>'+parsed.meetings.length+'</strong> date extrase · <strong>'+all.length+'</strong> repartizări recunoscute.</p><p>'+parsed.meetings.filter(m=>m.blank).length+' date fără repartizări · '+missing.length+' date cu roluri necompletate (informativ).</p><p>'+(valid?'Eligibilitatea repartizărilor recunoscute a trecut verificarea.': 'Graficul rămâne în ciornă până la corectarea neconcordanțelor.')+'</p>'+(unmatched.length?'<h4>Nume/text nerecunoscut — necesită verificare</h4><ul>'+unmatched.map(x=>'<li>'+safeText(x.date)+' · '+safeText(x.role)+': '+safeText(x.text)+'</li>').join('')+'</ul>':'')+(issues.length?'<h4>Neconcordanțe</h4><ul>'+issues.map(x=>'<li>'+safeText(x.date||'')+' '+safeText(x.person||x.text||'Persoană')+' — '+safeText(x.role||x.reason||x.type)+'</li>').join('')+'</ul>':'');
         approve.hidden=true;status.textContent=valid?'Import verificat. Verifică raportul, apoi aprobă graficul din lista de mai jos.':'Import efectuat, dar există neconcordanțe. Graficul rămâne nepublicat.';report.hidden=false;await refreshPlans();
       }catch(e){status.textContent='Import nereușit: '+e.message;}finally{btn.disabled=false;}
     };
