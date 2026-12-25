@@ -332,7 +332,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
  .sc-static{transform:translate(25px,17px) scale(.83)}
 }
-.header-actions{position:relative}.admin-menu{position:absolute;z-index:80;right:12px;top:calc(100% + 8px);min-width:220px;padding:8px;background:var(--card);border:1px solid var(--linie);border-radius:16px;box-shadow:0 12px 32px #0002;display:grid;gap:4px}.admin-menu[hidden]{display:none}.admin-menu button{border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:10px;color:var(--text);font:inherit}.admin-menu button:active,.admin-menu button:focus-visible{background:var(--soft)}#adminMenuToggle{font-size:23px;font-weight:700;line-height:1}#adminMenuToggle:not([hidden]){display:grid}
+.header-actions{position:relative}.admin-menu{position:absolute;z-index:80;right:12px;top:calc(100% + 8px);min-width:220px;padding:8px;background:var(--alb);border:1px solid var(--linie);border-radius:16px;box-shadow:0 12px 32px #0002;display:grid;gap:4px}.admin-menu[hidden]{display:none}.admin-menu button{border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:10px;color:var(--text);font:inherit}.admin-menu button:active,.admin-menu button:focus-visible{background:var(--soft)}#adminMenuToggle{font-size:23px;font-weight:700;line-height:1}#adminMenuToggle:not([hidden]){display:grid}
 </style>
 </head>
 <body>
@@ -462,7 +462,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
   byId('adminMenuToggle').addEventListener('click',()=>{const menu=byId('adminMenu'),open=menu.hidden;menu.hidden=!open;byId('adminMenuToggle').setAttribute('aria-expanded',String(open));});
-  document.addEventListener('click',ev=>{if(!ev.target.closest('#adminMenu')&&!ev.target.closest('#adminMenuToggle')){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}});
+  document.addEventListener('click',ev=>{if(ev.target.closest('#adminMenu [data-go]')||(!ev.target.closest('#adminMenu')&&!ev.target.closest('#adminMenuToggle'))){byId('adminMenu').hidden=true;byId('adminMenuToggle').setAttribute('aria-expanded','false')}});
   // ---------- Navigare ----------
   const navParent={preaching:'home',info:'home'};
   function movePill(){
