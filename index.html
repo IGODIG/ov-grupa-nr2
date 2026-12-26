@@ -473,16 +473,40 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
         </form>
       </div>
     </section>
-    <section id="usersAdmin" class="view" aria-label="Utilizatori">
+    <section id="usersAdmin" class="view" aria-label="Utilizatori" data-utab="list">
       <div><div class="eyebrow">Administrare</div><h2 class="view-title">Utilizatori</h2></div>
-      <div class="panel">
+      <div class="tabs two" role="tablist"><button class="tab active" type="button" role="tab" aria-selected="true" data-utab-go="list"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Utilizatori</button><button class="tab" type="button" role="tab" aria-selected="false" data-utab-go="add"><svg class="ic" aria-hidden="true"><use href="#i-pencil-plus"/></svg>Adaugă utilizator</button></div>
+      <div class="panel" data-utab-panel="list" data-upart="list">
         <div class="section-head"><h3>Conturi cu logare</h3><span class="tag" id="usersCount"></span></div>
         <div class="rows" id="usersList"><p class="subtle">Se încarcă…</p></div>
       </div>
-      <div class="panel">
+      <div class="panel" data-utab-panel="list" data-upart="edit" id="userEditPanel" hidden>
+        <h3 id="userEditTitle">Editează</h3><p class="subtle" id="userEditInfo"></p>
+        <form class="admin-form" id="userEditForm" onsubmit="return false">
+          <label for="userEditRole">Rol</label><select id="userEditRole"><option value="admin">Administrator</option><option value="member">Utilizator</option></select>
+          <label for="userEditPw">Parolă nouă</label><input id="userEditPw" type="text" autocomplete="new-password" maxlength="200" placeholder="Lasă gol ca să rămână aceeași"><p class="subtle" style="margin:4px 0 0">Când schimbi rolul sau parola, contul iese de pe toate telefoanele și omul intră din nou.</p>
+          <button class="admin-submit" type="button" id="userEditSave">Salvează modificările</button><button class="pill-btn" type="button" id="userEditStop" style="width:100%;margin-top:8px">Oprește contul</button>
+          <button class="pill-btn" type="button" id="userEditCancel" style="width:100%;margin-top:8px">Renunță</button><p id="userEditMsg" class="subtle" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="panel" data-utab-panel="list" data-upart="edit" hidden><h3>La contul tău</h3><p class="subtle">Nu-ți poți schimba singur rolul și nu-ți poți opri contul. Ultimul administrator nu poate fi scos, ca să nu rămână aplicația fără admin.</p></div>
+      <div class="panel" data-utab-panel="list" data-upart="list">
+        <div class="section-head"><h3>Ultimele schimbări</h3><span class="tag">jurnal</span></div>
+        <div class="rows" id="usersAudit"><p class="subtle">Se încarcă…</p></div>
+      </div>
+      <div class="panel" data-utab-panel="list" data-upart="list">
         <div class="section-head"><h3>Telefoane fără logare</h3><span class="tag">fără nume</span></div>
         <p class="subtle">Membrii nu se loghează. Telefonul se abonează singur la notificări, fără nume, așa că aici se vede doar câte sunt.</p>
         <div class="stats" id="usersStats"><div class="stat"><b>–</b><span>cu notificări</span></div><div class="stat"><b>–</b><span>cu aplicația pe ecran</span></div><div class="stat"><b>–</b><span>doar în browser</span></div></div>
+      </div>
+      <div class="panel" data-utab-panel="add" hidden><h3>Adaugă un utilizator</h3><p class="subtle">Omul intră în aplicație cu emailul și parola pe care le pui aici. Parola i-o dai tu.</p>
+        <form class="admin-form" id="userAddForm" onsubmit="return false">
+          <label for="userAddName">Nume</label><input id="userAddName" maxlength="80" autocomplete="off" placeholder="Nume și prenume">
+          <label for="userAddEmail">Email</label><input id="userAddEmail" type="email" maxlength="254" autocomplete="off" placeholder="nume@email.com">
+          <label for="userAddPw">Parolă</label><input id="userAddPw" type="text" autocomplete="new-password" maxlength="200" placeholder="Minimum 12 caractere"><p class="subtle" style="margin:4px 0 0">Minimum 12 caractere. Se păstrează criptată, nici tu nu o mai vezi după salvare.</p>
+          <label for="userAddRole">Rol</label><select id="userAddRole"><option value="member">Utilizator</option><option value="admin">Administrator</option></select><p class="subtle" style="margin:4px 0 0">Utilizatorul vede datele grupei. Administratorul poate și schimba: evenimente, însărcinări, notificări și conturi.</p>
+          <button class="admin-submit" type="button" id="userAddSave">Adaugă utilizatorul</button><p id="userAddMsg" class="subtle" aria-live="polite"></p>
+        </form>
       </div>
     </section>
     <section id="info" class="view" aria-label="Informații utile">
@@ -1000,10 +1024,28 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
       if(r.total&&!onlyMe){byId('pushText').value='';pushPreview()}loadPushAdmin();
     }catch(e){msg.textContent='Nu am putut trimite: '+e.message}finally{btn.disabled=false}}
   byId('pushSendAll').addEventListener('click',e=>pushSend(false,e.currentTarget));byId('pushSendMe').addEventListener('click',e=>pushSend(true,e.currentTarget));
-  async function loadUsersAdmin(){const host=byId('usersList');try{const d=await api('/api/push/users'),c=d.counts||{};byId('usersCount').textContent=d.users.length===1?'1 cont':d.users.length+' conturi';
-    host.innerHTML=d.users.map(x=>'<div class="row"><div><strong>'+safeText(x.display_name)+'</strong><div class="subtle">'+(x.role==='admin'?'Administrator':'Membru')+' · '+(x.last_login?'ultima intrare '+safeText(whenTxt(x.last_login)):'nu a intrat de curând')+'</div></div><span class="tag">'+phones(+x.phones||0)+'</span></div>').join('');
-    stats('usersStats',[[c.push,'cu notificări'],[c.app,'cu aplicația pe ecran'],[c.browser,'doar în browser']]);
+  // Utilizatori: listă, adăugare, editare. Regulile (rol propriu, ultimul admin) se verifică și pe server.
+  let usersData={users:[],me:''},userEditing=null;
+  const roleTxt=r=>r==='admin'?'Administrator':'Utilizator';
+  const actTxt=x=>x.action==='add'?x.target+' a fost adăugat ca '+roleTxt(x.detail):x.action==='role'?x.target+' a primit rolul '+roleTxt(x.detail):x.action==='password'?x.target+' are o parolă nouă':x.action==='stop'?'Contul lui '+x.target+' a fost oprit':x.action==='start'?'Contul lui '+x.target+' a fost pornit din nou':x.target;
+  function usersTab(v){const sec=byId('usersAdmin');sec.querySelectorAll('[data-utab-go]').forEach(b=>{const on=b.dataset.utabGo===v;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});sec.querySelectorAll('[data-utab-panel]').forEach(p=>p.hidden=p.dataset.utabPanel!==v||(v==='list'&&p.dataset.upart!==(userEditing?'edit':'list')))}
+  document.addEventListener('click',ev=>{const t=ev.target.closest('[data-utab-go]');if(t){userEditing=null;usersTab(t.dataset.utabGo);return}const e=ev.target.closest('[data-edit-user]');if(e)openUserEdit(e.dataset.editUser)});
+  async function loadUsersAdmin(){const host=byId('usersList');try{const [d,pu]=await Promise.all([api('/api/users'),api('/api/push/users')]),c=pu.counts||{};usersData=d;const act=d.users.filter(x=>+x.active);byId('usersCount').textContent=act.length===1?'1 cont':act.length+' conturi';
+    host.innerHTML=d.users.map(x=>'<div class="row"><div><strong>'+safeText(x.display_name)+(x.id===d.me?' (tu)':'')+'</strong><div class="subtle">'+(+x.active?roleTxt(x.role):'Cont oprit')+' · '+(x.last_login?'ultima intrare '+safeText(whenTxt(x.last_login)):'nu a intrat încă')+'</div></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">'+phones(+x.phones||0)+'</span><button class="small-action icon-btn" type="button" aria-label="Editează" title="Editează" data-edit-user="'+safeText(x.id)+'">'+icon('pencil')+'</button></div></div>').join('');
+    byId('usersAudit').innerHTML=d.log.length?d.log.map(x=>'<div class="row"><div><strong>'+safeText(actTxt(x))+'</strong><div class="subtle">de '+safeText(x.actor||'—')+' · '+safeText(whenTxt(x.at))+'</div></div></div>').join(''):'<p class="subtle">Încă nicio schimbare.</p>';
+    stats('usersStats',[[c.push,'cu notificări'],[c.app,'cu aplicația pe ecran'],[c.browser,'doar în browser']]);usersTab(byId('usersAdmin').dataset.utab||'list');
   }catch(e){host.innerHTML='<p class="subtle">Nu am putut încărca: '+safeText(e.message)+'</p>'}}
+  function openUserEdit(id){const x=usersData.users.find(u=>u.id===id);if(!x)return;userEditing=x;const self=x.id===usersData.me;
+    byId('userEditTitle').textContent='Editează: '+x.display_name+(self?' (tu)':'');byId('userEditInfo').textContent=x.email+' · '+(x.last_login?'ultima intrare '+whenTxt(x.last_login):'nu a intrat încă');
+    byId('userEditRole').value=x.role;byId('userEditRole').disabled=self;byId('userEditPw').value='';byId('userEditMsg').textContent='';
+    const st=byId('userEditStop');st.hidden=self;st.textContent=+x.active?'Oprește contul':'Pornește contul din nou';usersTab('list');window.scrollTo({top:0,behavior:'smooth'})}
+  byId('userEditCancel').onclick=()=>{userEditing=null;usersTab('list')};
+  async function saveUser(body,done){const msg=byId('userEditMsg');try{await api('/api/users/'+encodeURIComponent(userEditing.id),{method:'PUT',body:JSON.stringify(body)});userEditing=null;await loadUsersAdmin();await ovAsk('Gata',done,'Bine',true)}catch(e){msg.textContent=e.message}}
+  byId('userEditSave').onclick=()=>{if(!userEditing)return;const body={},pw=byId('userEditPw').value;if(byId('userEditRole').value!==userEditing.role)body.role=byId('userEditRole').value;if(pw){if(pw.length<12){byId('userEditMsg').textContent='Parola trebuie să aibă cel puțin 12 caractere.';return}body.password=pw}if(!Object.keys(body).length){userEditing=null;usersTab('list');return}saveUser(body,'Modificările sunt salvate.')};
+  byId('userEditStop').onclick=async()=>{if(!userEditing)return;const on=+userEditing.active;if(on&&!await ovAsk('Oprești contul?',userEditing.display_name+' nu va mai putea intra în aplicație. Îl poți porni din nou oricând.','Oprește contul'))return;saveUser({active:!on},on?'Contul e oprit.':'Contul e pornit din nou.')};
+  byId('userAddSave').onclick=async()=>{const msg=byId('userAddMsg'),btn=byId('userAddSave'),body={name:byId('userAddName').value.trim(),email:byId('userAddEmail').value.trim(),password:byId('userAddPw').value,role:byId('userAddRole').value};
+    if(body.name.length<2){msg.textContent='Scrie numele.';return}if(!/^\S+@\S+\.\S+$/.test(body.email)){msg.textContent='Emailul nu pare corect.';return}if(body.password.length<12){msg.textContent='Parola trebuie să aibă cel puțin 12 caractere.';return}
+    btn.disabled=true;msg.textContent='';try{await api('/api/users',{method:'POST',body:JSON.stringify(body)});byId('userAddForm').reset();usersTab('list');await loadUsersAdmin();await ovAsk('Contul e adăugat',body.name+' poate intra cu emailul '+body.email+' și parola pe care ai pus-o, ca '+roleTxt(body.role)+'.','Bine',true)}catch(e){msg.textContent=e.message}finally{btn.disabled=false}};
 
   // ---------- Instalează aplicația ----------
   let installEvt=null;
