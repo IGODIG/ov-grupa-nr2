@@ -1004,6 +1004,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     host.innerHTML=d.users.map(x=>'<div class="row"><div><strong>'+safeText(x.display_name)+'</strong><div class="subtle">'+(x.role==='admin'?'Administrator':'Membru')+' · '+(x.last_login?'ultima intrare '+safeText(whenTxt(x.last_login)):'nu a intrat de curând')+'</div></div><span class="tag">'+phones(+x.phones||0)+'</span></div>').join('');
     stats('usersStats',[[c.push,'cu notificări'],[c.app,'cu aplicația pe ecran'],[c.browser,'doar în browser']]);
   }catch(e){host.innerHTML='<p class="subtle">Nu am putut încărca: '+safeText(e.message)+'</p>'}}
+  byId('installApp').addEventListener('click',()=>ovAsk('Instalează aplicația pe iPhone','Apasă Partajează (pătratul cu săgeata în sus), apoi „Adaugă pe ecranul principal”. Aplicația apare pe ecran, ca oricare alta.','Am înțeles',true));
   // ---------- Pornire ----------
   showPublicBar();movePill();renderCalendar();
   loadEvents();loadGroupMembers();
