@@ -772,13 +772,15 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   // ---------- Membrii ----------
   async function loadGroupMembers(){
     const host=byId('groupsList'),count=byId('membersCount');
+    // Lista membrilor se vede doar după logare.
+    if(!ovToken.get()){count.textContent='';host.innerHTML='<p class="subtle">Lista membrilor se vede după ce intri în cont.</p>';return}
     try{
       const d=await api('/api/group-members'),members=Array.isArray(d.members)?d.members:[];
       count.textContent=members.length+(members.length%100===0||members.length%100>19?' de persoane':' persoane');
       const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
       host.innerHTML=members.map(m=>'<div class="member-item"><span class="member-avatar tint" aria-hidden="true">'+safeText(initials(m.display_name))+'</span><span>'+safeText(m.display_name)+'</span></div>').join('')||'<p class="subtle">Lista nu conține încă membri.</p>';
       filterMembers();
-    }catch(e){count.textContent='';host.innerHTML='<p class="subtle">Nu am putut încărca lista: '+safeText(e.message)+'</p>';}
+    }catch(e){count.textContent='';host.innerHTML='<p class="subtle">'+(e.status===401?'Lista membrilor se vede după ce intri în cont.':'Nu am putut încărca lista: '+safeText(e.message))+'</p>';}
   }
   function filterMembers(){const q=byId('memberSearch').value.trim().toLocaleLowerCase('ro');document.querySelectorAll('#groupsList .member-item').forEach(row=>{row.hidden=!row.lastChild.textContent.toLocaleLowerCase('ro').includes(q)})}
   byId('memberSearch').addEventListener('input',filterMembers);
@@ -807,7 +809,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   async function enterApp(user){
     currentUser=user;
     byId('accountBar').innerHTML='<span class="account-status">'+safeText(user.display_name||user.name)+'</span><button type="button" id="accountLogout">Ieșire</button>';
-    byId('accountLogout').onclick=logout;setAdminUi(user);renderEvents();
+    byId('accountLogout').onclick=logout;setAdminUi(user);renderEvents();loadEvents();loadGroupMembers();
     if(user.role==='admin'){await populateVisitMembers();await setupSupportPage()}
   }
   async function logout(){
@@ -815,7 +817,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     ovToken.del();currentUser=null;
     // Nu lăsăm în pagină nici parola, nici formularele și butoanele administratorului.
     authForm.reset();resetEventForm();byId('eventMsg').textContent='';byId('support')?.remove();byId('assignmentMonitor')?.remove();insModule=null;
-    setAdminUi(null);showPublicBar();renderEvents();go('home');await pending;
+    ovMembers=[];setAdminUi(null);showPublicBar();renderEvents();go('home');await pending;loadEvents();loadGroupMembers();
   }
   authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':byId('setupKey').value},body:JSON.stringify({name:byId('authName').value,email:byId('authEmail').value,password:byId('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});authForm.reset();showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:byId('authEmail').value,password:byId('authPassword').value})});ovToken.set(d.token);closeAuth();go('home');await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
 
@@ -855,7 +857,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   var insModule=null;
   async function setupAssignmentMonitorPage(){
     if(!currentUser||currentUser.role!=='admin'||insModule)return;
-    try{const m=await import('./insarcinari-admin.js?v=43');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    try{const m=await import('./insarcinari-admin.js?v=44');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
     catch(e){console.error('Însărcinări',e)}
   }
 

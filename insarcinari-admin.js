@@ -2,7 +2,8 @@
 // Se încarcă doar pentru administrator. Tot textul venit de la server trece prin esc().
 import { extractSchedule } from './insarcinari-pdf.js';
 
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+// pdf.js e găzduit împreună cu aplicația (vendor/pdfjs), nu se mai încarcă de pe alt site.
+const PDFJS = new URL('./vendor/pdfjs/', document.baseURI).href;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const DAYS = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
