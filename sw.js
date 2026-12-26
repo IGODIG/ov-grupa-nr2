@@ -1,4 +1,4 @@
-const CACHE = "ov-grupa-nr2-v53";
+const CACHE = "ov-grupa-nr2-v54";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./ov-grupa-icon.svg","./ov-grupa-icon-192.png","./ov-grupa-icon-512.png"];
 
 self.addEventListener("install", event => {
@@ -15,6 +15,8 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+const NOTIF_TYPES = ["vizita", "destindere", "broadcasting", "curatenie", "predicare", "vcp", "cuvantare", "tv"];
+
 // Push payloads must contain only non-sensitive event information.
 self.addEventListener("push", event => {
   let payload = {};
@@ -22,20 +24,27 @@ self.addEventListener("push", event => {
   catch { payload = { title: "OV – Grupa Nr. 2", body: event.data ? event.data.text() : "Ai o notificare nouă." }; }
 
   const title = payload.title || "OV – Grupa Nr. 2";
+  const at = p => new URL(p, self.registration.scope).href;
+  const url = payload.url || "./";
+  // Fără „icon”: telefonul pune o singură iconiță, cea a aplicației instalate.
   const options = {
     body: payload.body || "Există o noutate pentru grupă.",
-    icon: new URL("ov-grupa-icon-192.png", self.registration.scope).href,
+    badge: at("notif/notif-badge.png"),
     tag: payload.tag || "ov-grupa-notification",
     renotify: Boolean(payload.renotify),
-    data: { url: payload.url || "./" }
+    vibrate: [200, 100, 200],
+    data: { url }
   };
+  if (NOTIF_TYPES.includes(payload.type)) options.image = at("notif/notif-" + payload.type + ".png");
+  if (url.includes("go=calendar")) options.actions = [{ action: "open", title: "Deschide" }, { action: "calendar", title: "Calendar" }];
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   // Adresa se socotește față de folderul aplicației, nu față de rădăcina site-ului.
-  const target = new URL(event.notification.data?.url || "./", self.registration.scope).href;
+  // „Deschide” duce la prima pagină; restul (și apăsarea pe notificare) la ziua din calendar.
+  const target = new URL(event.action === "open" ? "./" : (event.notification.data?.url || "./"), self.registration.scope).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {

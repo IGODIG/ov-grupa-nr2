@@ -97,16 +97,20 @@ async function queue(env, { kind, event_id = null, occ_date = null, title, body,
   await env.DB.prepare("UPDATE push_sends SET total=?,done_at=CASE WHEN ?=0 THEN ? END WHERE id=?").bind(+n.n, +n.n, now(), id).run();
   return { id, total: +n.n, audience: aud };
 }
+// Emoji în titlu după tipul evenimentului; tipul alege și imaginea mare din notificare.
+const EMOJI = { vizita: "🤝", destindere: "🍕", broadcasting: "📺", curatenie: "🧹", predicare: "🚶", vcp: "👥", cuvantare: "🎤", tv: "👥" };
+
 // Pe planul gratuit un rulaj are voie la puține cereri externe, așa că trimitem câte o tranșă.
 export async function drain(env, max = 40) {
-  const rows = (await env.DB.prepare("SELECT q.send_id,q.device_id,d.endpoint,d.p256dh,d.auth,s.title,s.body,s.url,s.ttl,s.kind,s.event_id,s.occ_date FROM push_queue q JOIN push_sends s ON s.id=q.send_id LEFT JOIN push_devices d ON d.id=q.device_id ORDER BY s.created_at LIMIT ?").bind(max).all()).results;
+  const rows = (await env.DB.prepare("SELECT q.send_id,q.device_id,d.endpoint,d.p256dh,d.auth,s.title,s.body,s.url,s.ttl,s.kind,s.event_id,s.occ_date,ev.event_type FROM push_queue q JOIN push_sends s ON s.id=q.send_id LEFT JOIN push_devices d ON d.id=q.device_id LEFT JOIN events ev ON ev.id=s.event_id ORDER BY s.created_at LIMIT ?").bind(max).all()).results;
   const touched = new Set();
   for (const x of rows) {
     touched.add(x.send_id);
     let ok = false;
     if (x.endpoint) {
       try {
-        const payload = JSON.stringify({ title: x.title, body: x.body, url: x.url || "./", tag: x.kind + ":" + (x.event_id || x.send_id) + ":" + (x.occ_date || "") });
+        const em = EMOJI[x.event_type] || "";
+        const payload = JSON.stringify({ title: (em ? em + " " : "") + x.title, body: x.body, url: x.url || "./", type: EMOJI[x.event_type] ? x.event_type : "", tag: x.kind + ":" + (x.event_id || x.send_id) + ":" + (x.occ_date || "") });
         const s = await pushOne(env, x, payload, x.ttl);
         ok = s >= 200 && s < 300;
         // Abonamentul nu mai există pe telefon: îl ștergem.
