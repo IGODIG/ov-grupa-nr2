@@ -561,7 +561,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   const API='https://ov-grupa-nr2-api.igdigori.workers.dev';
   let currentUser=null,ovEvents=[],eventsState='loading';
   // Sesiunea rămâne după reîncărcare și după închiderea aplicației (7 zile pe server).
-  const ovToken={get:()=>{try{return localStorage.getItem('ov_token')||sessionStorage.getItem('ov_token')}catch{return sessionStorage.getItem('ov_token')}},set:v=>{try{localStorage.setItem('ov_token',v)}catch{}sessionStorage.setItem('ov_token',v)},del:()=>{try{localStorage.removeItem('ov_token')}catch{}sessionStorage.removeItem('ov_token')}};
+  const ovToken={get:()=>{const old=sessionStorage.getItem('ov_token');try{const v=localStorage.getItem('ov_token');if(!v&&old)localStorage.setItem('ov_token',old);return v||old}catch{return old}},set:v=>{try{localStorage.setItem('ov_token',v)}catch{}sessionStorage.setItem('ov_token',v)},del:()=>{try{localStorage.removeItem('ov_token')}catch{}sessionStorage.removeItem('ov_token')}};
   async function api(path,opts={}){const token=ovToken.get();const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok){const err=new Error(data.error||'A apărut o eroare');err.status=res.status;throw err}return data}
 
   // ---------- Activități ----------
