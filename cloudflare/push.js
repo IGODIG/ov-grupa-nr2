@@ -74,8 +74,8 @@ export function occursOn(ev, day) {
     default: return false;
   }
 }
-async function occurrences(env, from, days) {
-  const ev = (await env.DB.prepare("SELECT id,title,event_date,event_time,recurrence,event_type FROM events WHERE event_date<=?").bind(isoD(new Date(D(from).getTime() + days * 864e5))).all()).results;
+async function occurrences(env, from, days, onlyPush = false) {
+  const ev = (await env.DB.prepare("SELECT id,title,event_date,event_time,recurrence,event_type FROM events WHERE event_date<=?" + (onlyPush ? " AND COALESCE(push_enabled,1)=1" : "")).bind(isoD(new Date(D(from).getTime() + days * 864e5))).all()).results;
   const out = [];
   for (let i = 0; i <= days; i++) { const d = isoD(new Date(D(from).getTime() + i * 864e5)); for (const e of ev) if (occursOn(e, d)) out.push({ ...e, occ_date: d, event_time: e.event_time ? String(e.event_time).slice(0, 5) : "" }) }
   return out.sort((a, b) => (a.occ_date + a.event_time).localeCompare(b.occ_date + b.event_time));
@@ -126,7 +126,8 @@ const urlFor = (date) => "./?go=calendar&d=" + date;
 export async function cron(env) {
   if (!env.VAPID_PRIVATE_JWK) return;
   const L = local();
-  const today = await occurrences(env, L.date, 0);
+  // Doar evenimentele cu bifa „Trimite notificare push”.
+  const today = await occurrences(env, L.date, 0, true);
   for (const o of today) {
     if (L.min >= 480 && L.min < 510) {
       const ttl = Math.max(3600, (22 * 60 - L.min) * 60);
