@@ -962,11 +962,13 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
     if(pushOn){if(!await ovAsk('Oprești notificările?','Nu vei mai primi mesaje despre evenimente pe acest telefon.','Oprește'))return;try{const sub=await pushSub();if(sub)await sub.unsubscribe()}catch{}try{await api('/api/push/subscribe',{method:'POST',body:JSON.stringify({device:pushDev,off:true})})}catch{}pushOn=false;setOptIn();return}
     if(pushPlatform==='ios'&&!isStandalone()){await ovAsk('Adaugă întâi aplicația pe ecran','Pe iPhone, notificările merg doar din aplicația de pe ecran. Apasă Partajează, apoi „Adaugă pe ecranul principal”, deschide aplicația de acolo și apasă din nou aici.','Am înțeles',true);return}
     if(!pushSupported()||!pushDev){await ovAsk('Notificările nu merg aici','Acest browser nu poate primi notificări. Încearcă din Chrome sau Safari.','Am înțeles',true);return}
-    if(Notification.permission==='denied'){await ovAsk('Notificările sunt blocate','Ai blocat notificările pentru acest site. Permite-le din setările browserului, apoi apasă din nou aici.','Am înțeles',true);return}
+    
     setOptIn('Se pornește…');
     try{
       // Telefonul întreabă de permisiune chiar la atingere, cum cer iPhone și Chrome.
-      if(await Notification.requestPermission()!=='granted'){setOptIn();return}
+      // Unele telefoane nu arată fereastra (întrebare ascunsă sau notificări oprite pentru aplicație): spunem ce e de făcut.
+      const perm=await Promise.race([Notification.requestPermission(),new Promise(r=>setTimeout(()=>r('timeout'),10000))]);
+      if(perm!=='granted'){setOptIn();const how=pushPlatform==='android'?(isStandalone()?'Ține apăsat pe iconița aplicației OV, alege „Informații aplicație” → Notificări și pornește-le. Apoi apasă din nou aici.':'În Chrome apasă ⋮ → Setări → Setări site → Notificări și permite site-ul igodig.github.io. Apoi apasă din nou aici.'):pushPlatform==='ios'?'Deschide Setări → Notificări → OV și pornește „Permite notificări”. Apoi apasă din nou aici.':'Apasă pe lacătul de lângă adresa site-ului și permite notificările. Apoi apasă din nou aici.';await ovAsk(perm==='denied'?'Notificările sunt blocate pe telefon':'Telefonul nu a arătat întrebarea',how,'Am înțeles',true);return}
       const reg=await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;
       const {key}=await api('/api/push/key');if(!key)throw new Error('Notificările nu sunt încă pregătite pe server.');
       const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4));
