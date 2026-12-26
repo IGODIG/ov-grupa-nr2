@@ -560,7 +560,9 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   // ---------- API ----------
   const API='https://ov-grupa-nr2-api.igdigori.workers.dev';
   let currentUser=null,ovEvents=[],eventsState='loading';
-  async function api(path,opts={}){const token=sessionStorage.getItem('ov_token');const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok)throw new Error(data.error||'A apărut o eroare');return data}
+  // Sesiunea rămâne după reîncărcare și după închiderea aplicației (7 zile pe server).
+  const ovToken={get:()=>{try{return localStorage.getItem('ov_token')||sessionStorage.getItem('ov_token')}catch{return sessionStorage.getItem('ov_token')}},set:v=>{try{localStorage.setItem('ov_token',v)}catch{}sessionStorage.setItem('ov_token',v)},del:()=>{try{localStorage.removeItem('ov_token')}catch{}sessionStorage.removeItem('ov_token')}};
+  async function api(path,opts={}){const token=ovToken.get();const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body)headers['Content-Type']='application/json';const res=await fetch(API+path,{...opts,headers});const data=await res.json().catch(()=>({error:'Răspuns invalid de la server'}));if(!res.ok){const err=new Error(data.error||'A apărut o eroare');err.status=res.status;throw err}return data}
 
   // ---------- Activități ----------
   const types={
@@ -799,12 +801,12 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   }
   async function logout(){
     const pending=api('/api/logout',{method:'POST'}).catch(()=>{});
-    sessionStorage.removeItem('ov_token');currentUser=null;
+    ovToken.del();currentUser=null;
     // Nu lăsăm în pagină nici parola, nici formularele și butoanele administratorului.
     authForm.reset();resetEventForm();byId('eventMsg').textContent='';byId('support')?.remove();byId('assignmentMonitor')?.remove();insModule=null;
     setAdminUi(null);showPublicBar();renderEvents();go('home');await pending;
   }
-  authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':byId('setupKey').value},body:JSON.stringify({name:byId('authName').value,email:byId('authEmail').value,password:byId('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});authForm.reset();showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:byId('authEmail').value,password:byId('authPassword').value})});sessionStorage.setItem('ov_token',d.token);closeAuth();go('home');await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
+  authForm.addEventListener('submit',async ev=>{ev.preventDefault();authMsg.textContent='';authSubmit.disabled=true;try{if(setupMode){await fetch(API+'/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-OV-Setup-Key':byId('setupKey').value},body:JSON.stringify({name:byId('authName').value,email:byId('authEmail').value,password:byId('authPassword').value})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error((d.error||'Configurarea a eșuat')+(d.detail?' — '+d.detail:''))});authForm.reset();showLogin();authMsg.textContent='Administrator creat. Autentifică-te.';}else{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:byId('authEmail').value,password:byId('authPassword').value})});ovToken.set(d.token);closeAuth();go('home');await enterApp(d.user);}}catch(e){authMsg.textContent=e.message;}finally{authSubmit.disabled=false;}});
 
   // ---------- Administrare: evenimente ----------
   const adminCalendar=byId('adminCalendar'),eventForm=byId('eventForm');
@@ -825,7 +827,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   var insModule=null;
   async function setupAssignmentMonitorPage(){
     if(!currentUser||currentUser.role!=='admin'||insModule)return;
-    try{const m=await import('./insarcinari-admin.js?v=41');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
+    try{const m=await import('./insarcinari-admin.js?v=42');insModule=m.mount({api,main:document.querySelector('main')});if(byId('mainApp').dataset.view==='assignmentMonitor')insModule.show();}
     catch(e){console.error('Însărcinări',e)}
   }
 
@@ -850,7 +852,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:6px 10px calc(8px +
   loadEvents();loadGroupMembers();
   (async()=>{
     // Nu schimbăm pagina după încărcare: pe internet lent, omul poate fi deja în altă parte.
-    if(sessionStorage.getItem('ov_token')){try{const me=await api('/api/me');await enterApp(me.user);return}catch{sessionStorage.removeItem('ov_token')}}
+    if(ovToken.get()){try{const me=await api('/api/me');await enterApp(me.user);return}catch(e){if(e.status===401||e.status===403)ovToken.del();else{const retry=async()=>{try{const me=await api('/api/me');await enterApp(me.user)}catch(x){if(x.status===401||x.status===403)ovToken.del();else setTimeout(retry,5000)}};setTimeout(retry,3000);return}}}
     try{const d=await fetch(API+'/api/setup-status').then(r=>r.json());if(d.setupRequired){showSetup();openAuth()}}catch{}
   })();
 
