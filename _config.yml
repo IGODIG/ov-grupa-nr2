@@ -1,0 +1,8 @@
+# Site-ul de pe GitHub Pages publică doar fișierele aplicației.
+# Serverul, migrările și documentele rămân doar în repo.
+exclude:
+  - README.md
+  - cloudflare
+  - docs
+  - migrations
+  - design-lab.html
